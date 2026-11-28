@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""The lab gates run before the one-shot installer, in the reviewed order."""
+
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parent.parent
+SPEC = importlib.util.spec_from_file_location("lab_install", ROOT / "tools/lab-install.py")
+LAB = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(LAB)
+
+
+def args(**overrides):
+    values = {
+        "release_dir": "/builds/v1", "release_tag": "lidar-build-abc1234",
+        "published": None, "amonet_zip": "/downloads/amonet.zip",
+        "fastboot_serial": "auto", "slots": "both",
+    }
+    values.update(overrides)
+    return SimpleNamespace(**values)
+
+
+class PrepareCommandTests(unittest.TestCase):
+    def test_gates_run_identify_backup_drill_stock_boot(self):
+        session = Path("/private/session")
+        commands = LAB.prepare_commands(session)
+        stages = [command[6] if command[6] != "--dry-run" else command[7]
+                  for command in commands]
+        self.assertEqual(stages, ["identify", "backup", "drill", "stock-boot"])
+        for command in commands:
+            self.assertEqual(command[:5], [
+                LAB.sys.executable, str(LAB.LAB_TOOL),
+                "--amonet", str(LAB.AMONET), "--log"])
+        self.assertIn("--report", commands[2])
+        self.assertIn("--yes", commands[2])
+        self.assertEqual(commands[2][commands[2].index("--report") + 1],
+                         str(session / "drill-report.json"))
+        self.assertEqual(commands[3][commands[3].index("--report") + 1],
+                         str(session / "stock-boot-report.json"))
+        self.assertNotIn("--drill-report", commands[2])
+
+    def test_dry_run_adds_the_prepare_dry_run_flag(self):
+        commands = LAB.prepare_commands(Path("/private/session"), dry_run=True)
+        for command in commands:
+            self.assertIn("--dry-run", command)
+
+
+class HandoffTests(unittest.TestCase):
+    def test_local_handoff_installs_the_lab_build(self):
+        command = LAB.installer_command(args())
+        self.assertIn("one-shot", command)
+        self.assertIn("--execute-hardware", command)
+        self.assertIn("--target", command)
+        self.assertEqual(command[command.index("--target") + 1], "lidar")
+        self.assertEqual(command[command.index("--release-tag") + 1], "lidar-build-abc1234")
+        self.assertTrue(command[command.index("--release-dir") + 1].endswith("/builds/v1"))
+
+    def test_published_handoff_uses_run_one_shot(self):
+        command = LAB.published_command(args(published="lidar-build-abc1234"))
+        self.assertEqual(command[0], str(LAB.RUN_ONE_SHOT))
+        self.assertEqual(command[1], "lidar-build-abc1234")
+        self.assertIn("--amonet-zip", command)
+
+
+class SessionLocationTests(unittest.TestCase):
+    def test_outside_the_checkout_is_allowed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            self.assertEqual(LAB.require_private_output(Path(temporary)),
+                             Path(temporary).resolve())
+
+    def test_private_inside_the_checkout_is_allowed(self):
+        self.assertEqual(LAB.require_private_output(ROOT / "private" / "session"),
+                         (ROOT / "private" / "session").resolve())
+
+    def test_tracked_location_is_refused(self):
+        with self.assertRaisesRegex(LAB.Fail, "private/"):
+            LAB.require_private_output(ROOT / "lab-notes" / "session")
+
+
+class MainTests(unittest.TestCase):
+    def test_dry_run_runs_nothing(self):
+        calls = []
+        original = LAB.subprocess.run
+        LAB.subprocess.run = lambda *a, **k: calls.append(a) or SimpleNamespace(returncode=0)
+        try:
+            with tempfile.TemporaryDirectory() as temporary:
+                code = LAB.main([
+                    temporary, "--release-dir", "/builds/v1",
+                    "--release-tag", "lidar-build-abc1234",
+                    "--amonet-zip", __file__, "--dry-run"])
+        finally:
+            LAB.subprocess.run = original
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [])
+
+    def test_write_stages_need_yes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            code = LAB.main([
+                temporary, "--release-dir", "/builds/v1",
+                "--release-tag", "lidar-build-abc1234",
+                "--amonet-zip", __file__])
+        self.assertEqual(code, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -37,34 +37,28 @@ Follow the
 of the LibreEcho installation guide. In short: reach the USB pads on the base
 board, hold the Action button and apply power to enter the MT8167 BROM, and
 run the one command from that section. The installer identifies the unit,
-takes the boot-chain backup, performs the restore drill, stops for the
-stock-boot check (power-cycle, confirm the unit still boots stock), installs
-the chain from the pinned third-party boot-chain kit ZIP, waits for Kaeru
-fastboot to report product `LIDAR`, and flashes LibreEcho. A unit already on
-the Kaeru chain skips the chain steps.
+installs the chain from the pinned Amonet ZIP, waits for Kaeru fastboot to
+report product `LIDAR`, and flashes LibreEcho. A unit already on the Kaeru
+chain skips the chain steps.
 
-### The boot-chain kit ZIP
+The restore drill and the stock-boot power-cycle check are lab gates, not
+part of that one-command path. This port's lab flow runs them first, as below.
 
-The kit ZIP replaces the raw 2019-preloader download this guide used before.
-It is a third-party download that LibreEcho does not redistribute. The
-installer verifies the whole archive and extracts only three members (the 2019
-preloader, Kaeru and Koboreru); it never runs the kit's own tools.
+### The Amonet ZIP
 
-```sh
-curl -fL -o ~/Downloads/echo-plus-2-bootchain-v0.2.1.zip \
-  "https://github.com/davidwatters/echo-plus-2-unlock/releases/download/v0.2.1/echo-plus-2-bootchain-v0.2.1.zip"
-sha256sum ~/Downloads/echo-plus-2-bootchain-v0.2.1.zip
-```
+The chain comes from `amonet-lidar-v1.0.0.zip`, passed as `--amonet-zip`. It is
+built the way upstream builds `amonet-biscuit-v2.0.0.zip`: the Amonet fork's
+`makedist.sh` packs a gitignored `bin/` and the built BROM payload and modules
+into the archive. The zip carries the Amazon-signed 2019 preloader (the first
+2 MiB of BOOT0 area 1), the Kaeru and Koboreru images built from the stock
+donors, and the MT8167 payload. The owner confirmed that redistributing the
+signed images in this zip is allowed. The installer verifies the archive and
+extracts only its members; it never runs the zip's own tools.
 
-The digest must be
-`331c4cf9df4276375a4dfa67ec83be040846ec9e2ff135fcfd2997b17e859dd4`. The
-redistribution of the firmware inside is not cleared, so this guide links to
-the archive instead of shipping it. For the manual lab path below, extract the
-member `lidar_2019_preloader_downgrade_boot0.bin` from the ZIP; it must hash
-to `ab0869c0820131920bbbc9a4a74d754ac222e7ca232e76cc21a81b3fe4a70cd1` (the
-reviewed 2019 signed image, string `20190926_195940`). A stock unit's backup
-holds a 2023 preloader, which is kept for the way back to stock and never
-written.
+`./bootrom-step.sh` in the extracted `amonet/` directory is the Lidar BROM
+flow: handshake, MT8167 payload, chip identify, GPT and boot0 checks, clear the
+preloader header, write `expdb`, then `tee1`, then BOOT0 area 1 with sector 0
+last, verify every readback and reboot. It never writes BOOT1, RPMB or MISC.
 
 ## Lab-only notes
 
@@ -96,9 +90,10 @@ python3 tools/workspace.py init
 ```
 
 The integration worktrees under `work/integration/` carry the Lidar code:
-`LibreEcho-Platform` holds `lidar_prepare.py`, `amonet` holds the Lidar BROM
-tool, and `LibreEcho` holds the product installer. Run every command in this
-guide from the repository root.
+`amonet` holds the Lidar BROM tool, `LibreEcho` holds the product installer,
+and `LibreEcho-Platform` holds the image builders. The lab gates in this
+repository ([tools/lidar_lab.py](../tools/lidar_lab.py)) drive the BROM tool.
+Run every command in this guide from the repository root.
 
 ### Why the lab build reads firmware from your unit
 
@@ -112,49 +107,54 @@ them.
 
 ### Lab steps
 
-The manual stage commands, their checks and the recovery paths are unchanged
-from the previous revision of this guide and are documented in the
-preparation tool's
-[README](https://github.com/TomGrozev/LibreEcho-Platform/blob/feature/lidar-support/tools/mt8167-arm64/prepare/README.md).
-In order:
+The lab stages and their checks are in
+[tools/lidar_lab.py](../tools/lidar_lab.py). In order:
 
 1. **Enter BROM.** Unplug power, connect USB to the pads, hold the Action
    button and apply power. The host sees `0e8d:0003` (a normal boot
    enumerates `0e8d:2000`).
-2. **Identify and back up.** `lidar_prepare.py identify` checks the hwcode,
-   sizes and partition layout; `lidar_prepare.py backup` takes the double-read
-   backup with a verified manifest into the session directory. The backup is
-   the only way back to stock.
-3. **Read the stock boot image.** `lidar_brom.py read --offset 0x2980000
+2. **Read the stock boot image.** `lidar_brom.py read --offset 0x2980000
    --length 0x1000000` saves the 16 MiB `boot_a` to the session directory.
    Do this before any installer run: the installer overwrites `boot_a`.
-4. **Build the boot-chain images and the lab OTA.** `python3
-   tools/lab-build.py boot-chain --backup-dir <session>/backup --out
-   <session>/images` builds the Kaeru and Koboreru images; `python3
-   tools/workspace.py keygen`, then `python3 tools/lab-build.py build
-   --version <X.Y.Z>` with `stock_boot` set to the `boot_a` readback in
-   `private/local.json`, builds the signed OTA. [BUILDING.md](../BUILDING.md)
-   has the detail.
-5. **Install the chain with the lab images.** Run the preparation `install`
-   stage with `--dry-run` first, then for real, passing the drill report, the
-   stock-boot report, the two built images with their digests, and the 2019
-   preloader extracted from the kit ZIP (digest above) as `--preloader`. The
-   stage writes `expdb`, `tee1` and BOOT0 area 1, in that order, and never
-   writes BOOT1.
-6. **Install LibreEcho from the lab build.** Put the unit in Kaeru fastboot
-   (hold the Action button at power-on) and run:
+3. **Build the lab OTA.** `python3 tools/workspace.py keygen`, then `python3
+   tools/lab-build.py build --version <X.Y.Z>` with `stock_boot` set to the
+   `boot_a` readback in `private/local.json`, builds the signed OTA.
+   [BUILDING.md](../BUILDING.md) has the detail.
+4. **Run the lab gates and install.** The lab-only extra is the restore drill
+   and the stock-boot power-cycle check. `tools/lab-install.py` runs
+   `tools/lidar_lab.py identify`, `backup`, `drill` and `stock-boot`, then
+   hands off to the one-shot installer:
 
    ```sh
-   python3 work/integration/LibreEcho/tools/libreecho-install.py one-shot \
-       --execute-hardware \
-       --target lidar \
+   python3 tools/lab-install.py private/<session> \
        --release-dir work/builds/v<version> \
-       --release-tag <tag>
+       --release-tag <tag> \
+       --amonet-zip ~/Downloads/amonet-lidar-v1.0.0.zip \
+       --yes
    ```
 
-   `<version>` is the lab build from step 4; `<tag>` is the release tag
-   recorded in the build's `provenance.json` (`release`). The `one-shot`
-   action refuses without `--execute-hardware`.
+   Run it once with `--dry-run` first. The session directory holds the backup
+   and the reports; it must be under `private/` or outside this checkout. The
+   backup writes `boot0`, `boot1`, both GPT tables, `lk_a`, `tee1` and `expdb`
+   with a manifest. The drill rewrites `gpt`, `gpt_backup`, `expdb`, `tee1`
+   and BOOT0 (sector 0 last) with those bytes, verifies each readback, and
+   only reads BOOT1. After the drill the stock-boot stage asks you to remove
+   power, apply power without USB, confirm the unit starts its stock firmware,
+   then remove power again and return to BROM; it prompts for the confirmation
+   token. The handoff then identifies the unit, installs the chain from the
+   Amonet ZIP (`expdb`, `tee1`, BOOT0 area 1), waits for Kaeru fastboot with
+   product `LIDAR`, and flashes `boot_a`, `boot_b` and `userdata`. `<version>`
+   is the lab build from step 3; `<tag>` is the release tag recorded in its
+   `provenance.json` (`release`).
+
+   For a published Lidar release, `run-one-shot.sh` is the same handoff after
+   the gates: `python3 tools/lab-install.py private/<session> --published
+   <tag> --amonet-zip <zip> --yes`.
+
+   `tools/lab-build.py boot-chain` still builds source-built Kaeru and
+   Koboreru images from `lk_a.bin` and `tee1.bin` in the session backup for
+   the separate chain experiment. The install flow above takes the chain from
+   the Amonet ZIP built by the boot-chain forks.
 
 ### Validate
 

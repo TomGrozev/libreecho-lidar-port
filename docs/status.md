@@ -41,8 +41,9 @@ statements below.
 ## What does not work, or is unproven
 
 - A second unit has not gone through the install guide end to end. An external tester runs
-  [acceptance-test.md](acceptance-test.md) on it. The preparation command
-  `lidar_prepare.py` has passed host tests and dry runs only
+  [acceptance-test.md](acceptance-test.md) on it. The pinned Amonet ZIP's chain write has
+  passed host tests only and has never run on a device; the earlier preparation command
+  passed dry runs only
   ([prep-command](../lab-notes/phase-07/prep-command.md)).
 - The boot chain built from source is not hardware-proven. The earlier normal-boot failure was
   inconclusive ([phase-03 notes](../lab-notes/phase-03/notes.md), "Limitation").
