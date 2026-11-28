@@ -227,7 +227,7 @@ in the pinned build image. The Arm GNU Toolchain releases for `arm-none-eabi` an
 `arm-none-linux-gnueabihf` are fetched into `work/inputs/` by URL and sha256, like the other
 public inputs. The Python packages, with `liblk` pinned to a commit, go into a venv under
 `work/`. `--no-container` uses the host toolchains and Python packages instead; the
-[install guide](docs/install-new-lidar.md#host) lists them.
+[install guide](docs/install-new-lidar.md#what-you-need) lists them.
 
 The output directory receives `lidar-kaeru.bin`, `tee-payload-lidar.img`, `SHA256SUMS` and
 `provenance.json`. The provenance records the source heads from the integration lock, the

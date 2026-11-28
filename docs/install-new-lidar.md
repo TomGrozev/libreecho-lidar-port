@@ -1,165 +1,187 @@
-# Installing LibreEcho on a new Echo Plus 2nd Gen (Lidar)
+# Installing LibreEcho on an Echo Plus 2nd Gen (Lidar)
 
-You start with a stock Echo Plus 2nd Gen (codename `lidar`, MediaTek MT8167)
-and finish with a running LibreEcho install. The fresh-unit install itself is
-the LibreEcho installation guide's
-[Echo Plus 2nd Gen section](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#echo-plus-2nd-gen-lidar-experimental):
-one `run-one-shot.sh` command takes a stock unit from BROM through the boot
-chain to LibreEcho. This page keeps only what that flow does not cover: the
-lab-only steps for building and installing your own lab build. The plan for
-the flow is [docs/plan.md](plan.md), Phase 7, "Desired final user flow". How
-the port itself was built is [BUILDING.md](../BUILDING.md).
+This page takes a stock Echo Plus 2nd Gen (codename `lidar`, MediaTek MT8167) to a
+running LibreEcho install. There are two ways to do it:
+
+|You want to|Follow|
+|---|---|
+|Install a published LibreEcho release|[Install a published release](#install-a-published-release). It is the LibreEcho installation guide's flow; this page only points at the right sections.|
+|Install your own lab build from this repository, with the backup and restore drill first|[Install a lab build](#install-a-lab-build).|
+
+Both paths install the same boot chain from the same pinned Amonet ZIP, and both end
+at [Check the install](#check-the-install).
 
 > [!WARNING]
-> This port is experimental and not released. Nothing here is a support claim.
-> The installer path (the product installer writing `boot_a`, `boot_b` and
-> `userdata` over Kaeru fastboot) is hardware-proven on one development unit in
-> Phases 5 and 6 and by the v0.2.68 install on 2026-11-28 (owner report).
-> Everything before it is not: the boot-chain preparation has passed host tests
-> only and has never run on a device, and no second unit has gone through the
-> fresh-unit flow end to end. Treat every unproven step as a first run, record
-> what happened, and stop at any refusal instead of working around it. A
-> refusal (exit code 2 from a preparation stage) means the unit state or the
-> inputs are not what the reviewed procedure expects.
-> [acceptance-test.md](acceptance-test.md) lists the evidence to return from
-> such a run.
+> The boot-chain step writes the eMMC boot area. Read
+> [boot-chain-safety.md](boot-chain-safety.md) first. In short: BOOT1 (eMMC boot
+> area 2) is never written; `expdb` is written only by the Amonet ZIP's
+> `bootrom-step.sh`; keep any stock backup you take, because it is the only way back
+> to stock. Stop at any refusal instead of working around it.
 
-Safety rules that apply throughout (see [boot-chain-safety.md](boot-chain-safety.md)):
-never write BOOT1 (eMMC boot area 2); never write or erase `expdb` except
-through the preparation's `install` stage; keep the stock backup, because it
-is the only way back to stock. Every hardware write or reboot needs your
-approval.
+LibreEcho guide links below point at the `feature/lidar-support` branch of the
+LibreEcho fork, which holds the Lidar sections until it merges upstream.
 
-## The fresh-unit flow
+## What you need
 
-Follow the
-[Echo Plus 2nd Gen section](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#echo-plus-2nd-gen-lidar-experimental)
-of the LibreEcho installation guide. In short: reach the USB pads on the base
-board, hold the Action button and apply power to enter the MT8167 BROM, and
-run the one command from that section. The installer identifies the unit,
-installs the chain from the pinned Amonet ZIP, waits for Kaeru fastboot to
-report product `LIDAR`, and flashes LibreEcho. A unit already on the Kaeru
-chain skips the chain steps.
+- A Linux host with Python 3, `adb`, `fastboot` and `pyusb`
+  (`python3 -m pip install pyserial pyusb`; on Debian `python3-serial` and
+  `python3-usb`). The installer refuses to start the Lidar chain step without
+  `pyusb`.
+- A way to reach the USB pads on the base board: see the LibreEcho guide's
+  [Equipment](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#equipment)
+  section.
+- The boot-chain archive, `amonet-lidar-v1.0.0.zip`, from the amonet fork's
+  release:
 
-The restore drill and the stock-boot power-cycle check are lab gates, not
-part of that one-command path. This port's lab flow runs them first, as below.
+  ```sh
+  curl -fL -o ~/Downloads/amonet-lidar-v1.0.0.zip \
+    "https://github.com/TomGrozev/amonet/releases/download/lidar-v1.0.0/amonet-lidar-v1.0.0.zip"
+  sha256sum ~/Downloads/amonet-lidar-v1.0.0.zip
+  ```
 
-### The Amonet ZIP
+  The digest must be
+  `c961de0b3ac4077611b8e1fcfc666f10d296efbfcb4b53f1375ebf5e5b7cf773` (1,377,967
+  bytes). The installer checks it again and refuses any other file.
 
-The chain comes from `amonet-lidar-v1.0.0.zip`, passed as `--amonet-zip`. It is
-built the way upstream builds `amonet-biscuit-v2.0.0.zip`: the Amonet fork's
-`makedist.sh` packs a gitignored `bin/` and the built BROM payload and modules
-into the archive. The maintainer fills `bin/` from the private stock donors and
-the Kaeru fork's published `lidar-kaeru.bin`, then uploads the archive as a
-GitHub release; LibreEcho takes that release as `--amonet-zip`. The zip carries
-the Amazon-signed 2019 preloader (the first
-2 MiB of BOOT0 area 1), the Kaeru and Koboreru images built from the stock
-donors, and the MT8167 payload. The owner confirmed that redistributing the
-signed images in this zip is allowed. The installer verifies the archive and
-extracts only its members; it never runs the zip's own tools.
+### Enter BROM
 
-`./bootrom-step.sh` in the extracted `amonet/` directory is the Lidar BROM
-flow: handshake, MT8167 payload, chip identify, GPT and boot0 checks, clear the
-preloader header, write `expdb`, then `tee1`, then BOOT0 area 1 with sector 0
-last, verify every readback and reboot. It never writes BOOT1, RPMB or MISC.
+A stock Lidar has no fastboot, so every install starts in the MT8167 boot ROM (BROM):
 
-## Lab-only notes
+1. Unplug the power adapter.
+2. Connect the USB pads to the host.
+3. Hold the **Action** button and plug the power in while still holding it.
+4. Run `lsusb`. BROM shows as `0e8d:0003`; a normal boot shows `0e8d:2000`. If
+   nothing shows, unplug the power, re-seat the connection and repeat.
 
-The released flow installs a published build. No `lidar-v*` release exists, so
-a lab build is the only source today. These notes cover building one and
-installing it. They assume the workspace is prepared and the firmware read
-back, as in the steps that the upstream guide's flow replaces only for
-published builds.
+The LibreEcho guide's
+[Echo Plus 2nd Gen connection section](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#echo-plus-2nd-gen-lidar-1)
+has the same steps with more detail.
 
-### Host and workspace
+## What the installer does to the boot chain
 
-You need a Linux host with Python 3, `git`, `curl`, `make`, `dpkg-deb`, `adb`,
-`fastboot` and `e2fsprogs` (`mke2fs`, `dumpe2fs`). Check them with
-`command -v adb fastboot mke2fs dumpe2fs`.
+The installer verifies the archive and each image in it, extracts its `amonet/`
+tree, and runs the archive's `bootrom-step.sh` from BROM. That script writes Kaeru
+(the fastboot bootloader) into `expdb`, Koboreru (the TEE payload) into `tee1`, and
+the signed 2019 preloader into BOOT0 area 1 with sector 0 last, verifying each
+readback. It must end with the line `AMONET LIDAR CHAIN WRITTEN`. The installer then
+waits for Kaeru fastboot to report product `LIDAR` and flashes LibreEcho into
+`boot_a`, `boot_b` and `userdata`.
 
-The Amonet BROM tool talks to the unit through `pyserial` and `pyusb`
-(`python3 -m pip install pyserial pyusb`; on Debian the packages are
-`python3-serial` and `python3-usb`). The installer also uses `pyusb` for the
-Lidar fastboot reads, and it refuses to start the Lidar chain check without it.
+A unit already on the Kaeru chain starts in fastboot (hold **Action** at power-on)
+and skips the chain step.
 
-The boot-chain images and the lab OTA build in a pinned container image, so
-the host needs no cross compiler; it needs `podman`, `python3.11`, `rsync` and
-about 20 GB of free disk. See [BUILDING.md, "Host
-prerequisites"](../BUILDING.md#host-prerequisites). Prepare the workspace:
+## Install a published release
+
+Follow the LibreEcho installation guide in order:
+
+1. [Download and verify the release](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#1-download-and-verify-the-release).
+   The tag must be a product-wide `radar-puffin-*` tag, and the assets it carries are named `libreecho-lidar-*`.
+2. Download and check the Amonet ZIP as in [What you need](#what-you-need).
+3. [Enter BROM](#enter-brom).
+4. [Run the installer](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#3-run-the-installer)
+   with the Lidar command:
+
+   ```sh
+   ./run-one-shot.sh "$TAG" --target lidar \
+     --amonet-zip ~/Downloads/amonet-lidar-v1.0.0.zip \
+     --fastboot-serial auto --slots both --execute-hardware
+   ```
+
+   `--target lidar` is needed only because a stock Lidar has no fastboot identity
+   yet.
+5. Continue with the guide's
+   [first boot and setup](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#5-first-boot-and-setup),
+   then [Check the install](#check-the-install).
+
+If the installer refuses the archive or the unit, see the guide's
+[troubleshooting](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#troubleshooting)
+section. Where Lidar differs from the other targets,
+[lidar.md](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/lidar.md)
+has the detail.
+
+## Install a lab build
+
+This path builds LibreEcho from this repository's integration worktrees and runs
+extra safety gates before the installer: a full stock backup, a restore drill that
+rewrites the stock bytes and checks them, and a check that the unit still boots
+stock firmware. [tools/lab-install.py](../tools/lab-install.py) runs the gates
+(from [tools/lidar_lab.py](../tools/lidar_lab.py)) and then the same one-shot
+installer as above.
+
+### 1. Prepare the workspace
+
+The lab OTA builds in a pinned container, so the host needs no cross compiler. It
+needs `podman`, `python3.11`, `rsync` and about 20 GB of free disk (see
+[BUILDING.md, "Host prerequisites"](../BUILDING.md#host-prerequisites)).
 
 ```sh
 git clone https://github.com/TomGrozev/libreecho-lidar-port && cd libreecho-lidar-port
 python3 tools/workspace.py init
 ```
 
-The integration worktrees under `work/integration/` carry the Lidar code:
-`amonet` holds the Lidar BROM tool, `LibreEcho` holds the product installer,
-and `LibreEcho-Platform` holds the image builders. The lab gates in this
-repository ([tools/lidar_lab.py](../tools/lidar_lab.py)) drive the BROM tool.
-Run every command in this guide from the repository root.
+Run every command below from the repository root. Keep one session directory per
+unit under `private/` (gitignored), for example `private/unit1`. The files read
+from the unit are Amazon firmware: never commit or share the `.bin` and `.img`
+files.
 
-### Why the lab build reads firmware from your unit
+### 2. Read the stock boot image
 
-The lab boot-chain build needs the stock `lk_a` and `tee1`, and the lab OTA
-needs the stock `boot_a`. The other LibreEcho targets need nothing read from
-the unit. These readbacks are Amazon firmware, not data unique to your unit,
-and redistribution is not cleared, so they stay out of git. Keep one session
-directory per unit under `private/` (gitignored) and put every readback in it;
-the `.bin` and `.img` files are Amazon firmware, so never commit or share
-them.
+The lab OTA is built from the unit's stock `boot_a`, and the installer overwrites
+`boot_a`, so read it first. [Enter BROM](#enter-brom), then:
 
-### Lab steps
+```sh
+python3 work/integration/amonet/modules/lidar_brom.py read \
+    --offset 0x2980000 --length 0x1000000 --output private/unit1/boot_a.img
+```
 
-The lab stages and their checks are in
-[tools/lidar_lab.py](../tools/lidar_lab.py). In order:
+### 3. Build the lab OTA
 
-1. **Enter BROM.** Unplug power, connect USB to the pads, hold the Action
-   button and apply power. The host sees `0e8d:0003` (a normal boot
-   enumerates `0e8d:2000`).
-2. **Read the stock boot image.** `lidar_brom.py read --offset 0x2980000
-   --length 0x1000000` saves the 16 MiB `boot_a` to the session directory.
-   Do this before any installer run: the installer overwrites `boot_a`.
-3. **Build the lab OTA.** `python3 tools/workspace.py keygen`, then `python3
-   tools/lab-build.py build --version <X.Y.Z>` with `stock_boot` set to the
-   `boot_a` readback in `private/local.json`, builds the signed OTA.
-   [BUILDING.md](../BUILDING.md) has the detail.
-4. **Run the lab gates and install.** The lab-only extra is the restore drill
-   and the stock-boot power-cycle check. `tools/lab-install.py` runs
-   `tools/lidar_lab.py identify`, `backup`, `drill` and `stock-boot`, then
-   hands off to the one-shot installer:
+```sh
+python3 tools/workspace.py keygen
+python3 tools/lab-build.py build --version <X.Y.Z> --stock-boot private/unit1/boot_a.img
+```
 
-   ```sh
-   python3 tools/lab-install.py private/<session> \
-       --release-dir work/builds/v<version> \
-       --release-tag <tag> \
-       --amonet-zip ~/Downloads/amonet-lidar-v1.0.0.zip \
-       --yes
-   ```
+The signed build lands in `work/builds/v<X.Y.Z>/`. Its `provenance.json` field
+`release` is the release tag you pass in the next step. [BUILDING.md](../BUILDING.md)
+has the detail.
 
-   Run it once with `--dry-run` first. The session directory holds the backup
-   and the reports; it must be under `private/` or outside this checkout. The
-   backup writes `boot0`, `boot1`, both GPT tables, `lk_a`, `tee1` and `expdb`
-   with a manifest. The drill rewrites `gpt`, `gpt_backup`, `expdb`, `tee1`
-   and BOOT0 (sector 0 last) with those bytes, verifies each readback, and
-   only reads BOOT1. After the drill the stock-boot stage asks you to remove
-   power, apply power without USB, confirm the unit starts its stock firmware,
-   then remove power again and return to BROM; it prompts for the confirmation
-   token. The handoff then identifies the unit, installs the chain from the
-   Amonet ZIP (`expdb`, `tee1`, BOOT0 area 1), waits for Kaeru fastboot with
-   product `LIDAR`, and flashes `boot_a`, `boot_b` and `userdata`. `<version>`
-   is the lab build from step 3; `<tag>` is the release tag recorded in its
-   `provenance.json` (`release`).
+### 4. Run the gates and install
 
-   For a published Lidar release, `run-one-shot.sh` is the same handoff after
-   the gates: `python3 tools/lab-install.py private/<session> --published
-   <tag> --amonet-zip <zip> --yes`.
+[Enter BROM](#enter-brom) again, then do a dry run, and then the real run:
 
-   `tools/lab-build.py boot-chain` still builds source-built Kaeru and
-   Koboreru images from `lk_a.bin` and `tee1.bin` in the session backup for
-   the separate chain experiment. The install flow above takes the chain from
-   the Amonet ZIP built by the boot-chain forks.
+```sh
+python3 tools/lab-install.py private/unit1 \
+    --release-dir work/builds/v<X.Y.Z> --release-tag <tag> \
+    --amonet-zip ~/Downloads/amonet-lidar-v1.0.0.zip --dry-run
 
-### Validate
+python3 tools/lab-install.py private/unit1 \
+    --release-dir work/builds/v<X.Y.Z> --release-tag <tag> \
+    --amonet-zip ~/Downloads/amonet-lidar-v1.0.0.zip --yes
+```
+
+To install a published release with the same gates, replace `--release-dir` and
+`--release-tag` with `--published <tag>`.
+
+The run goes through these stages and stops at the first refusal:
+
+1. `identify` checks the chip (`0x8167`), the eMMC and boot-area geometry, and the
+   GPT layout.
+2. `backup` saves `boot0`, `boot1`, both GPT tables, `lk_a`, `tee1` and `expdb` to
+   the session directory with a manifest, reading each twice.
+3. `drill` writes those same bytes back to `gpt`, `gpt_backup`, `expdb`, `tee1` and
+   BOOT0 (sector 0 last) and checks each readback. BOOT1 is only read.
+4. `stock-boot` asks you to remove power, power on without USB, confirm the unit
+   boots its stock firmware, then return it to BROM. It asks you to type a
+   confirmation token.
+5. The handoff runs the one-shot installer, which installs the chain from the
+   Amonet ZIP and flashes LibreEcho, as in
+   [What the installer does](#what-the-installer-does-to-the-boot-chain).
+
+`tools/lab-build.py boot-chain` builds Kaeru and Koboreru from source for a
+separate experiment. The install above does not use those images; it takes the
+chain from the Amonet ZIP.
+
+## Check the install
 
 ```sh
 adb devices
@@ -169,18 +191,16 @@ adb shell dmesg | grep -E 'Oops|BUG:|panic' || echo "no panic lines"
 ```
 
 `/etc/libreecho/target` reads `target_id=lidar` and `hw_profile=lidar@1`;
-`boot-health` reports `state=confirmed` on the expected slot; no panic lines
-in `dmesg`. A slot that does not boot falls back automatically after three
-failed boots. Check `/data/libreecho/update/boot-history` for what happened.
+`boot-health` reports `state=confirmed` on the expected slot; `dmesg` has no panic
+lines. A slot that fails to boot three times falls back to the other slot; check
+`/data/libreecho/update/boot-history` for what happened.
 
 ## What to send back
 
-[acceptance-test.md](acceptance-test.md) maps each acceptance item to the
-evidence to return. In short: the session-directory reports (identify output,
-backup manifest, the `boot_a` read `PASS` line, image `SHA256SUMS` and
-`provenance.json`, drill report, stock-boot report, install readback), the
-sha256 digest and source URL of the preloader you extracted (never the file
-itself; it is Amazon firmware), the installer log, the boot-state files pulled
-over adb, and a short note of what worked and what refused. Do not include the
-`.bin` or `.img` files, device serials, MAC addresses or Wi-Fi credentials in
-anything you share.
+[acceptance-test.md](acceptance-test.md) maps each acceptance item to the evidence
+to return. In short: the session-directory reports (identify output, backup
+manifest, drill report, stock-boot report, install readback), the build's
+`SHA256SUMS` and `provenance.json` for a lab build, the installer log, the
+boot-state files pulled over adb, and a short note of what worked and what
+refused. Do not include `.bin` or `.img` files, device serials, MAC addresses or
+Wi-Fi credentials.
