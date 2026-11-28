@@ -25,7 +25,7 @@ statements below.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| Custom boot chain | I installed the chain from the reference kit's hardware-proven Kaeru and Koboreru stages, after a stock backup, restore drill and readback checks; I never wrote BOOT1. The same chain built from source is not yet hardware-proven. | [phase-03](../lab-notes/phase-03/) |
+| Custom boot chain | I installed the chain from the reference kit's hardware-proven Kaeru and Koboreru stages, after a stock backup, restore drill and readback checks; I never wrote BOOT1. The pinned Amonet ZIP (`amonet-lidar-v1.0.0.zip`) that now replaces the kit, and the same chain built from source, are not yet hardware-proven. | [phase-03](../lab-notes/phase-03/) |
 | Kernel | Source-built ARM64 kernel (6.18 LTS on the `base/linux-6.18.64` base plus the Lidar branch) boots from a boot slot. | [step 3-9](../lab-notes/phase-06/hw-20261121/) |
 | Wi-Fi | MT7668 SDIO driver ported to 6.18; DHCP, DNS, link flap and supplicant restart pass. Association is pinned to the first BSS, and DHCP is one-shot. | [step11-net](../lab-notes/phase-06/hw-20261121/step11-net/) |
 | Bluetooth | Mainline `btmtksdio`; my phone paired, A2DP and AVRCP worked. | [step26-bt](../lab-notes/phase-06/hw-20261121/step26-bt/) |

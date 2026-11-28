@@ -31,7 +31,9 @@ what works, what does not, and the evidence for each entry.
 A stock unit runs Amazon's signed boot chain: the BROM hands off to a preloader, then to the
 LK bootloader. The port replaces LK with **Kaeru**, a custom bootloader that provides
 fastboot, and uses **Koboreru**, a payload the signed preloader loads to patch the chain in
-RAM. `lidar_prepare.py` installs this chain after backing up the stock partitions. From
+RAM. The chain installs from `amonet-lidar-v1.0.0.zip`, passed to the installer as
+`--amonet-zip`: its `bootrom-step.sh` writes `expdb` (Kaeru) and `tee1` (Koboreru), then the
+2019 preloader to BOOT0 area 1 with sector 0 last. It never writes BOOT1. From
 fastboot, the LibreEcho installer (`--target lidar`) writes LibreEcho to the boot slots, and
 updates arrive as A/B OTA.
 

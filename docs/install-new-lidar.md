@@ -49,7 +49,10 @@ part of that one-command path. This port's lab flow runs them first, as below.
 The chain comes from `amonet-lidar-v1.0.0.zip`, passed as `--amonet-zip`. It is
 built the way upstream builds `amonet-biscuit-v2.0.0.zip`: the Amonet fork's
 `makedist.sh` packs a gitignored `bin/` and the built BROM payload and modules
-into the archive. The zip carries the Amazon-signed 2019 preloader (the first
+into the archive. The maintainer fills `bin/` from the private stock donors and
+the Kaeru fork's published `lidar-kaeru.bin`, then uploads the archive as a
+GitHub release; LibreEcho takes that release as `--amonet-zip`. The zip carries
+the Amazon-signed 2019 preloader (the first
 2 MiB of BOOT0 area 1), the Kaeru and Koboreru images built from the stock
 donors, and the MT8167 payload. The owner confirmed that redistributing the
 signed images in this zip is allowed. The installer verifies the archive and

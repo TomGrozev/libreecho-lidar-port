@@ -42,12 +42,11 @@ From a fresh clone:
    (`private/keys/ota-lab/` by default).
 
 3. **Read the stock boot image from the device.** The build needs your unit's stock
-   `boot_a`. Read it on the device side with steps 1 to 4 of
-   [docs/install-new-lidar.md](docs/install-new-lidar.md): enter BROM, run `identify`, run
-   [`backup`](docs/install-new-lidar.md#3-backup), then
-   [read `boot_a`](docs/install-new-lidar.md#4-read-the-stock-boot-image-boot_a). The
-   `backup` stage does not save `boot_a`; step 4 writes it to `private/session/boot_a.bin`.
-   Read it before the LibreEcho installer overwrites `boot_a`.
+   `boot_a`. Read it on the device side with steps 1 and 2 of
+   [docs/install-new-lidar.md](docs/install-new-lidar.md): enter BROM, then run
+   `lidar_brom.py read --offset 0x2980000 --length 0x1000000`, which saves the 16 MiB
+   `boot_a` to the session directory as `private/session/boot_a.bin`. Read it before the
+   LibreEcho installer overwrites `boot_a`.
 
 4. **Point `private/local.json` at the stock boot image.** `keygen` created
    `private/local.json` from [tools/local.example.json](tools/local.example.json). Set
@@ -82,8 +81,9 @@ From a fresh clone:
    python3 tools/lab-build.py boot-chain --backup-dir private/session/backup --out private/session/images
    ```
 
-   This builds Kaeru and Koboreru from the `lk_a.bin` and `tee1.bin` of the `backup` stage,
-   for [step 5 of the install guide](docs/install-new-lidar.md#5-build-the-boot-chain-images).
+   This builds Kaeru and Koboreru from the `lk_a.bin` and `tee1.bin` of the `backup` stage
+   for the separate chain experiment; the install flow takes the chain from the published
+   `amonet-lidar-v1.0.0.zip`, as in [docs/install-new-lidar.md](docs/install-new-lidar.md).
    See [What `lab-build.py boot-chain` runs](#what-lab-buildpy-boot-chain-runs).
 
 8. **Deploy (optional; writes the device).**
@@ -157,8 +157,8 @@ and names `ota_signing_key`, `ota_public_key` and `stock_boot`, plus the optiona
 Two build inputs cannot come from the repository:
 
 - **The stock boot image** (`stock_boot`): a readback of the device's `boot_a` partition.
-  The `backup` stage of `lidar_prepare.py` leaves `boot_a` out; step 4 of
-  [docs/install-new-lidar.md](docs/install-new-lidar.md#4-read-the-stock-boot-image-boot_a)
+  The `backup` stage of [tools/lidar_lab.py](tools/lidar_lab.py) leaves `boot_a` out; step 2 of
+  [docs/install-new-lidar.md](docs/install-new-lidar.md#2-read-the-stock-boot-image)
   reads it. The MT8167 image builder re-frames this stock image rather than synthesising
   one, and it checks the 19 stock DTBs against pinned hashes, so the bytes must come from
   the Amazon firmware version the port expects. They are Amazon firmware, not data unique
@@ -209,7 +209,11 @@ deploy is a hardware write and reboot; the command refuses without `--yes`.
 ## What `lab-build.py boot-chain` runs
 
 `python3 tools/lab-build.py boot-chain --backup-dir DIR --out OUT` builds the two
-boot-chain stages that the `install` stage of `lidar_prepare.py` writes:
+boot-chain stages that `bootrom-step.sh` in `amonet-lidar-v1.0.0.zip` writes. The install
+flow takes those stages from the published ZIP (the Amonet fork's `makedist.sh` packs the
+maintainer-supplied `bin/` donors and the Kaeru fork's `lidar-kaeru.bin`, and the result
+goes out as a GitHub release); this command builds them from source for the separate
+chain experiment:
 
 - Kaeru (`lidar-kaeru.bin`) from the stock LK in `DIR/lk_a.bin`.
 - Koboreru (`tee-payload-lidar.img`) from the stock TEE in `DIR/tee1.bin`.
@@ -229,8 +233,8 @@ The output directory receives `lidar-kaeru.bin`, `tee-payload-lidar.img`, `SHA25
 `provenance.json`. The provenance records the source heads from the integration lock, the
 donor digests and the toolchain digests. The images embed Amazon LK and TEE bytes, so the
 command refuses an output directory inside a git checkout unless it is under that
-checkout's `private/`. It ends by printing the `--kaeru`, `--kaeru-sha256`, `--koboreru` and
-`--koboreru-sha256` flags for `lidar_prepare.py`, with the real paths and digests. No image
+checkout's `private/`. It ends by printing the real paths and digests of the two images.
+No image
 from this command has run on a device yet.
 
 ## Building is the host side
