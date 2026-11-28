@@ -11,9 +11,13 @@
       "base": "upstream/main",
       "in_ota": true,
       "topics": [
-        {"branch": "fix/general-fixes-from-lidar-port", "scope": "general"},
-        {"branch": "feat/micro-wake-word", "scope": "general", "base": "fix/general-fixes-from-lidar-port"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "fix/general-fixes-from-lidar-port"}
+        {"branch": "fix/test-lab-paths", "scope": "general"},
+        {"branch": "fix/airplay-sysroot", "scope": "general"},
+        {"branch": "fix/opus-link-sysroot", "scope": "general"},
+        {"branch": "fix/kernel-6.18-label", "scope": "general"},
+        {"branch": "feat/micro-wake-word", "scope": "general"},
+        {"branch": "feature/lidar-support", "scope": "lidar"},
+        {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
       ]
     },
     {
@@ -25,8 +29,9 @@
       "base": "upstream/main",
       "in_ota": true,
       "topics": [
-        {"branch": "fix/general-fixes-from-lidar-port", "scope": "general"},
-        {"branch": "fix/config-import", "scope": "general", "base": "fix/general-fixes-from-lidar-port"},
+        {"branch": "fix/buttond-privacy-latch", "scope": "general"},
+        {"branch": "fix/timed-epoch", "scope": "general"},
+        {"branch": "fix/config-import", "scope": "general"},
         {"branch": "feat/wake-word-selection", "scope": "general"},
         {"branch": "feature/lidar-support", "scope": "lidar"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
@@ -41,8 +46,11 @@
       "base": "base/linux-6.18.64",
       "in_ota": true,
       "topics": [
-        {"branch": "fix/general-fixes-from-lidar-port", "scope": "general"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "fix/general-fixes-from-lidar-port"}
+        {"branch": "fix/8250-mtk-serial", "scope": "general"},
+        {"branch": "fix/iio-ambient-light", "scope": "general"},
+        {"branch": "fix/aic32x4-page-selector", "scope": "general"},
+        {"branch": "fix/musb-fixes", "scope": "general"},
+        {"branch": "feature/lidar-support", "scope": "lidar"}
       ]
     },
     {
