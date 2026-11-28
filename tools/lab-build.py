@@ -43,9 +43,10 @@ usage:
                                 [--workspace DIR]
 
 `--lock PATH` skips `tools/integrate.py` and reads a hand-written lock instead.
-The version defaults to the highest existing build under work/builds plus one
-patch; the first build on an empty cache needs `--version` (the workflow asks
-for it too). A successful attempt whose source id matches the lock is reused
+The version defaults to the highest successful build under work/builds plus one
+patch, so a failed attempt's version is used again; the first build on an empty
+cache needs `--version` (the workflow asks for it too). A successful attempt
+whose source id matches the lock is reused
 unless `--rebuild` is passed; failed attempts stay under work/builds for
 inspection and the five newest are kept.
 
@@ -90,7 +91,7 @@ CI_ARTIFACT = 'libreecho-lidar-ota'
 CI_SUMS_FILE = 'SHA256SUMS'
 CI_PROVENANCE_FILE = 'provenance.json'
 
-VERSION_FULL_RE = re.compile(r'(\d+)\.(\d+)\.(\d+)')
+PROMOTED_RE = re.compile(r'v(\d+)\.(\d+)\.(\d+)')
 SOURCE_REPOS = ('LibreEcho', 'LibreEcho-Platform', 'LibreEcho-Linux', 'LibreEcho-UI')
 DEFAULT_IMAGE_NAME = 'ghcr.io/tomgrozev/libreecho-build'
 LOCAL_IMAGE = 'libreecho-build:local'
@@ -489,6 +490,7 @@ def product_env(local: dict, version: str, tag: str,
         'LIBREECHO_LIDAR_STOCK_BOOT': str(local['stock_boot']),
 
         'CROSS': str(ARMHF_ROOT / 'usr/bin/arm-linux-gnueabihf-'),
+        'LIBREECHO_UI_CROSS': str(ARMHF_ROOT / 'usr/bin/arm-linux-gnueabihf-'),
         'LIBREECHO_AARCH64_CROSS': str(AARCH64_ROOT / 'usr/bin/aarch64-linux-gnu-'),
         'LIBREECHO_CORE_RUNTIME_SYSROOT': str(ARMHF_ROOT / 'usr/arm-linux-gnueabihf'),
         'LIBREECHO_CORE_GCC_LIBDIR':
@@ -538,6 +540,14 @@ def product_env(local: dict, version: str, tag: str,
         'LIBREECHO_FLITE_SOURCE': str(deps / 'flite-source'),
         'LIBREECHO_FLITE_ROOT': str(deps / 'neural/flite-root'),
         'LIBREECHO_SPEEX_PREFIX': str(deps / 'neural/speexdsp-prefix'),
+
+        'LIBREECHO_AIRPLAY_SYSROOT': str(deps / 'airplay-sysroot'),
+        'LIBREECHO_AIRPLAY_CXX': str(ARMHF_ROOT / 'usr/bin/arm-linux-gnueabihf-g++'),
+        'LIBREECHO_AIRPLAY_ALSA_DATA': str(deps / 'airplay-sysroot/usr/share/alsa'),
+        'LIBREECHO_AIRPLAY_ALSA_DATA_COPYRIGHT':
+            str(deps / 'airplay-sysroot/usr/share/doc/libasound2-data/copyright'),
+        'LIBREECHO_AIRPLAY_ALSA_UCM_COPYRIGHT':
+            str(deps / 'airplay-sysroot/usr/share/doc/alsa-ucm-conf/copyright'),
 
         'LIBREECHO_OTBR_SOURCE': _pick('LIBREECHO_OTBR_SOURCE',
                                        INPUTS / 'otbr/ot-br-posix'),
@@ -608,16 +618,17 @@ def write_build_identity(build_dir: Path, provenance: dict) -> dict:
 
 
 def next_version(builds_dir: Path) -> str:
-    """Highest version seen under work/builds, plus one patch.
+    """Highest successful build under work/builds, plus one patch.
 
-    Both promoted builds (`vX.Y.Z`) and attempts (`<stamp>-vX.Y.Z-<source id>`)
-    count, so a run whose sources were never promoted still advances the
-    sequence.
+    Only promoted builds (`vX.Y.Z`) count: a successful attempt is renamed to
+    one, while a failed attempt keeps its `<stamp>-vX.Y.Z-<source id>` name and
+    does not advance the sequence, so the retry reuses its version.
     """
     found: list[tuple[int, int, int]] = []
     if builds_dir.is_dir():
         for entry in builds_dir.iterdir():
-            for match in VERSION_FULL_RE.finditer(entry.name):
+            match = PROMOTED_RE.fullmatch(entry.name)
+            if match and entry.is_dir():
                 found.append((int(match.group(1)), int(match.group(2)),
                               int(match.group(3))))
     if not found:
@@ -1000,6 +1011,13 @@ def run_build(args) -> int:
         ota_gate_python = ensure_ota_gate_python()
         env = product_env(local, version, tag, sources, mbedtls_python,
                           ota_gate_python)
+        log.phase('qemu-arm-static')
+        workspace = workspace_module()
+        try:
+            qemu_bin = workspace.stage_qemu_arm(ROOT)
+        except workspace.Fail as exc:
+            raise Fail(str(exc)) from exc
+        env['PATH'] = os.pathsep.join([str(qemu_bin), env.get('PATH', '')])
         product_dir = sources['libreecho'].path
         build_sh = product_dir / 'build/build.sh'
         if not build_sh.is_file():

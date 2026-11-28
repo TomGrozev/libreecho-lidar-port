@@ -53,6 +53,14 @@ AARCH64_ROOT_REL = "work/inputs/aarch64-root"
 ARMHF_DEBS_REL = "work/inputs/armhf-debs"
 ARMHF_ROOT_REL = "work/inputs/armhf-root"
 MUSL_ROOT_REL = "work/inputs/toolchain"
+QEMU_ARM_REL = "work/inputs/qemu-arm"
+# The product workflow's "Stage qemu-arm-static" step (build-release.yml) pins the
+# same deb: build.sh runs built ARM binaries under it to check their contracts.
+QEMU_USER_STATIC = {
+    "source_url": "https://archive.ubuntu.com/ubuntu/pool/universe/q/qemu/"
+                  "qemu-user-static_8.2.2+ds-0ubuntu1.18_amd64.deb",
+    "source_sha256": "5bb397f66063efa349f6fd5cb3b68cd96f29edd0994e4ba5115cf0859a716bf0",
+}
 KEYGEN_VENV_REL = "work/tools/keygen-venv"
 
 # Paths `tools/lab-build.py:product_env` hands to the product build.
@@ -509,6 +517,32 @@ def stage_pinned_toolchain(dependency, root):
     return prefix
 
 
+def stage_qemu_arm(ws):
+    """Fetch the pinned qemu-user-static deb and keep only qemu-arm-static; return its bin dir."""
+    root = ws / QEMU_ARM_REL
+    binary = root / "bin" / "qemu-arm-static"
+    receipt = root / ".source-sha256"
+    expected = QEMU_USER_STATIC["source_sha256"]
+    if (binary.is_file() and receipt.is_file()
+            and receipt.read_text(encoding="utf-8").strip() == expected):
+        return binary.parent
+    archives = root / "archives"
+    archives.mkdir(parents=True, exist_ok=True)
+    fetch_pinned_archive(QEMU_USER_STATIC, archives)
+    unpacked = root / "deb"
+    if unpacked.exists():
+        shutil.rmtree(unpacked)
+    run(["dpkg-deb", "-x",
+         archives / QEMU_USER_STATIC["source_url"].rsplit("/", 1)[-1], unpacked])
+    binary.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(unpacked / "usr/bin/qemu-arm-static", binary)
+    binary.chmod(0o755)
+    shutil.rmtree(unpacked)
+    receipt.write_text(expected + "\n", encoding="utf-8")
+    print("inputs: qemu-arm-static staged")
+    return binary.parent
+
+
 def stage_otbr_deps(ws, platform):
     deps = ws / OTBR_DEPS_REL
     lock_path = platform / OTBR_LOCK_REL
@@ -699,6 +733,7 @@ def fetch_inputs(ws):
     stage_otbr_deps(ws, platform)
     stage_kernel_uapi(ws)
     stage_neural_deps(ws)
+    stage_qemu_arm(ws)
     stage_tts_models(ws)
 
 
@@ -920,6 +955,8 @@ def collect_problems(ws):
     musl = ws / MUSL_ROOT_REL
     if not (musl / "bin" / "arm-linux-musleabihf-gcc").is_file():
         problems.append(f"{MUSL_ROOT_REL}/bin/arm-linux-musleabihf-gcc: missing")
+    if not (ws / QEMU_ARM_REL / "bin" / "qemu-arm-static").is_file():
+        problems.append(f"{QEMU_ARM_REL}/bin/qemu-arm-static: missing")
     if not all((ws / NEURAL_REL / path).exists() for path in NEURAL_REQUIRED):
         problems.append(f"{NEURAL_REL}: missing public neural dependency output")
     if not tts_ready(ws):

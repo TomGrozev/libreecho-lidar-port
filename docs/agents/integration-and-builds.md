@@ -144,7 +144,8 @@ worktrees (`cmd_build`). It holds a non-blocking `flock` on
 build fails instead of corrupting the first. The steps are:
 
 1. Read `tools/lab-build.json` and pick the version. The default is the highest
-   existing lab version plus one patch; `--version X.Y.Z` overrides it.
+   successful lab version plus one patch, so a failed attempt's version is used
+   again; `--version X.Y.Z` overrides it.
 2. Unless `--no-integrate` is set, run `integrate.py rebuild --only-in-ota` and then
    `check-lock`.
 3. Read the lock, compute the source id from its heads, and refuse a dirty or missing

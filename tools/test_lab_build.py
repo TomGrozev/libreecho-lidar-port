@@ -136,6 +136,12 @@ class NextVersionTest(unittest.TestCase):
             (self.builds / name).mkdir()
         self.assertEqual(self.lab_build.next_version(self.builds), '0.2.46')
 
+    def test_failed_attempts_do_not_advance_the_version(self) -> None:
+        for name in ('v0.2.68', '20261128-110926-v0.2.69-052979deac517e07',
+                     '20261128-205033-v0.2.70-ba4063d23416b89e'):
+            (self.builds / name).mkdir()
+        self.assertEqual(self.lab_build.next_version(self.builds), '0.2.69')
+
     def test_empty_builds_dir_needs_an_explicit_version(self) -> None:
         with self.assertRaisesRegex(self.lab_build.Fail, '--version'):
             self.lab_build.next_version(self.builds)
