@@ -553,6 +553,19 @@ def product_env(local: dict, version: str, tag: str,
                                        INPUTS / 'otbr/ot-br-posix'),
         'LIBREECHO_OTBR_DEPS': _pick('LIBREECHO_OTBR_DEPS', INPUTS / 'otbr/deps'),
     })
+    # The staged crosses and host tools link against host libraries the build
+    # machine does not ship (the -armhf/-arm64 libbfd and libopcodes, libfdt);
+    # the hosted build step exports the same directories. Prepend them so a
+    # caller's entries still resolve underneath.
+    loader_parts = [
+        str(ARMHF_ROOT / 'usr/lib/x86_64-linux-gnu'),
+        str(AARCH64_ROOT / 'usr/lib/x86_64-linux-gnu'),
+        str(deps / 'host-tools/lib'),
+    ]
+    inherited_loader = os.environ.get('LD_LIBRARY_PATH')
+    if inherited_loader:
+        loader_parts.append(inherited_loader)
+    env['LD_LIBRARY_PATH'] = os.pathsep.join(loader_parts)
     if ota_gate_python is not None:
         existing_pythonpath = os.environ.get('PYTHONPATH')
         parts = [str(ota_gate_python)]

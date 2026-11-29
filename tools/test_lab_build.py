@@ -279,6 +279,22 @@ class ProductEnvTest(unittest.TestCase):
         self.assertEqual(env['LIBREECHO_OTA_FORMAT'], 'v3')
         self.assertNotIn('PYTHONPATH', env)
 
+    def test_the_staged_toolchain_libraries_lead_the_loader_path(self) -> None:
+        with mock.patch.dict('os.environ', {'LD_LIBRARY_PATH': '/keep/me'},
+                             clear=True):
+            env = self.lab_build.product_env(self.local, '0.2.46',
+                                             'radar-puffin-build-test', self.sources,
+                                             Path('/tmp/venv/bin/python'), None)
+        self.assertEqual(env['LD_LIBRARY_PATH'], os.pathsep.join([
+            str(self.lab_build.ROOT /
+                'work/inputs/armhf-root/usr/lib/x86_64-linux-gnu'),
+            str(self.lab_build.ROOT /
+                'work/inputs/aarch64-root/usr/lib/x86_64-linux-gnu'),
+            str(self.lab_build.ROOT /
+                'work/inputs/public-deps/host-tools/lib'),
+            '/keep/me',
+        ]))
+
     def test_the_gate_wheel_closure_leads_pythonpath(self) -> None:
         gate = self.lab_build.ROOT / 'work/product-build/ota-gate-python'
         with mock.patch.dict('os.environ', {'PYTHONPATH': '/keep/me'}, clear=True):
