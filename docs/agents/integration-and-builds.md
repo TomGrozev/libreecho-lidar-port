@@ -292,7 +292,7 @@ each PR head, and `check-lock` verifies it. The manifest pins:
 | --- | --- | --- |
 | LibreEcho-Platform | `upstream/release/0.15.0` | #329, #330, #331, #332; the Lidar topic sits on `base/lidar-fixes`, which includes #329 |
 | LibreEcho-UI | `upstream/release/0.15.0` | #577, #578, #579, #580, #581, #582; `feat/wake-word-selection` sits on the generated `base/wake-word`, a merge of #577 and #580 |
-| LibreEcho | `upstream/release/0.15.0` | #395, #396, #399; the topics sit on #396 |
+| LibreEcho | `upstream/release/0.15.0` | #395, #396, #399; `feat/micro-wake-word` and `feat/build-container` sit on #396, the Lidar topic on the generated `lidar-base`, a merge of #396 and #399 |
 | LibreEcho-Linux | `upstream/feature/linux-6.18-0.15` | none; the Lidar topic sits on `base/lidar-fixes`, which starts from this base |
 
 The UI wake topic (`feat/wake-word-selection`) also needs Platform's
