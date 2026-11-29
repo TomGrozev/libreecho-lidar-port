@@ -101,7 +101,8 @@ branch name, with the parts to merge onto the repo's `base`:
 - `upstream_prs`: upstream PR heads merged first (fetched like the repo's other PRs).
 - `branches`: local fix branches merged next, in order.
 - LibreEcho's base is `lidar-base` (PRs #396, #399); Linux's `base/lidar-fixes`
-  merges only `fix/aic32x4-page-selector` and `fix/musb-fixes`.
+  merges only `fix/aic32x4-page-selector` and `fix/musb-fixes`; UI's `base/wake-word`
+  (PRs #577, #580) carries `feat/wake-word-selection`.
 
 `rebuild` generates each base in a temporary worktree (merges + rerere), points
 the local ref at the result, then builds the integration branch on top. A new
@@ -290,7 +291,7 @@ each PR head, and `check-lock` verifies it. The manifest pins:
 | Repo | Base | Upstream PRs, in merge order |
 | --- | --- | --- |
 | LibreEcho-Platform | `upstream/release/0.15.0` | #329, #330, #331, #332; the Lidar topic sits on `base/lidar-fixes`, which includes #329 |
-| LibreEcho-UI | `upstream/release/0.15.0` | #577, #578, #579, #580, #581, #582; the wake topic sits on a merge of #577 and #580 |
+| LibreEcho-UI | `upstream/release/0.15.0` | #577, #578, #579, #580, #581, #582; `feat/wake-word-selection` sits on the generated `base/wake-word`, a merge of #577 and #580 |
 | LibreEcho | `upstream/release/0.15.0` | #395, #396, #399; the topics sit on #396 |
 | LibreEcho-Linux | `upstream/feature/linux-6.18-0.15` | none; the Lidar topic sits on `base/lidar-fixes`, which starts from this base |
 
