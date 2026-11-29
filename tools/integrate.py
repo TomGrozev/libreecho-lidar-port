@@ -592,13 +592,18 @@ def generate_bases(repo_dir, repo, do_fetch):
         try:
             git(tmp, "config", "rerere.enabled", "true")
             git(tmp, "config", "rerere.autoupdate", "true")
-            git(tmp, "checkout", "-B", name, start_sha)
+            # Stay detached: the branch ref is updated from the main repo, so it
+            # must not be checked out in the temporary worktree.
             for label, ref in parts:
                 merge_into_integration(
                     tmp, ref, f"Merge {label} into {name}", label, repo["path"],
                 )
             head = rev(tmp, "HEAD")
-            git(repo_dir, "branch", "-f", name, head)
+            old = rev(repo_dir, f"refs/heads/{name}")
+            if old:
+                git(repo_dir, "update-ref", f"refs/heads/{name}", head, old)
+            else:
+                git(repo_dir, "update-ref", f"refs/heads/{name}", head)
             result[name] = head
             print(f"   generated base {name} @ {head[:10]}")
         finally:
