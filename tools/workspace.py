@@ -22,6 +22,7 @@ with --workspace or LIBREECHO_WORKSPACE.
 """
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -29,7 +30,15 @@ import sys
 import tarfile
 from pathlib import Path
 
-from integrate import Fail, is_git_repo, load_json, load_manifest, sha256_file, workspace_from
+from integrate import (
+    Fail,
+    is_git_repo,
+    load_json,
+    load_manifest,
+    sha256_file,
+    upstream_pr_ref,
+    workspace_from,
+)
 
 FORK_REMOTE = "fork"
 UPSTREAM_REMOTE = "upstream"
@@ -48,6 +57,33 @@ LOCAL_BUILD_IMAGE = "libreecho-build:local"
 MIN_FREE_DISK = 20 * 1024 ** 3
 
 PUBLIC_DEPS_REL = "work/inputs/public-deps"
+AIRPLAY_SYSROOT_REL = "work/inputs/public-deps/airplay-sysroot"
+AIRPLAY_MANIFEST_REL = "tools/airplay-sysroot.json"
+AIRPLAY_RECEIPT = ".airplay-sysroot-receipt.json"
+# The product's AirPlay and assistant-curl builders link statically against
+# this ARMHF glibc closure. The .deb filenames, versions and sha256 values are
+# pinned in AIRPLAY_MANIFEST_REL so both noble suites cannot move the closure
+# under a staged sysroot; the receipt records the manifest that produced it.
+AIRPLAY_SYSROOT_REQUIRED = (
+    "usr/sbin/avahi-daemon",
+    "usr/bin/dbus-daemon",
+    "etc/avahi/avahi-daemon.conf",
+    "usr/share/dbus-1/system.conf",
+    "usr/lib/arm-linux-gnueabihf/pkgconfig/avahi-client.pc",
+    "usr/lib/arm-linux-gnueabihf/pkgconfig/dbus-1.pc",
+    "usr/lib/arm-linux-gnueabihf/pkgconfig/openssl.pc",
+    "usr/lib/arm-linux-gnueabihf/libssl.a",
+    "usr/lib/arm-linux-gnueabihf/libz.a",
+    "usr/lib/arm-linux-gnueabihf/libz.so",
+    "usr/include/openssl/ssl.h",
+    "usr/lib/arm-linux-gnueabihf/crt1.o",
+    "usr/lib/arm-linux-gnueabihf/libc.a",
+    "usr/share/alsa/alsa.conf",
+    "usr/share/alsa/ucm2",
+    "usr/share/doc/libasound2-data/copyright",
+    "usr/share/doc/alsa-ucm-conf/copyright",
+)
+AIRPLAY_USRMERGE = ("lib", "bin", "sbin")
 AARCH64_DEBS_REL = "work/inputs/aarch64-debs"
 AARCH64_ROOT_REL = "work/inputs/aarch64-root"
 ARMHF_DEBS_REL = "work/inputs/armhf-debs"
@@ -190,6 +226,15 @@ def base_is_fork_branch(entry):
     return not entry["base"].startswith(UPSTREAM_REMOTE + "/")
 
 
+def ensure_upstream_pr_refs(path, entry):
+    """Fetch each upstream PR head into the local ref integrate.py merges."""
+    for number in entry.get("upstream_prs", []):
+        ref = upstream_pr_ref(number)
+        run(["git", "-C", path, "fetch", "--no-tags", "--force",
+             UPSTREAM_REMOTE, f"+refs/pull/{number}/head:{ref}"])
+        print(f"   {entry['name']}: upstream PR #{number} -> {ref}")
+
+
 def ensure_tracking_branch(path, entry, branch):
     if rev(path, f"refs/remotes/{FORK_REMOTE}/{branch}") is None:
         raise Fail(f"{entry['name']}: fork has no branch {branch!r}")
@@ -212,6 +257,7 @@ def clone_fork(ws, entry):
     add_remote_if_missing(path, UPSTREAM_REMOTE, entry["upstream_url"])
     run(["git", "-C", path, "fetch", FORK_REMOTE])
     run(["git", "-C", path, "fetch", UPSTREAM_REMOTE])
+    ensure_upstream_pr_refs(path, entry)
     for topic in entry["topics"]:
         ensure_tracking_branch(path, entry, topic["branch"])
     if base_is_fork_branch(entry):
@@ -702,6 +748,105 @@ def ensure_build_image(ws, build):
         run(["podman", "pull", ref])
 
 
+def airplay_sysroot_ready(ws):
+    """True when the receipt matches the pin and the closure is complete."""
+    root = ws / AIRPLAY_SYSROOT_REL
+    manifest = ws / AIRPLAY_MANIFEST_REL
+    receipt = root / AIRPLAY_RECEIPT
+    if not manifest.is_file() or not receipt.is_file():
+        return False
+    try:
+        recorded = load_json(receipt)
+    except Fail:
+        return False
+    if recorded.get("manifest_sha256") != sha256_file(manifest):
+        return False
+    if not all((root / path).exists() for path in AIRPLAY_SYSROOT_REQUIRED):
+        return False
+    for merged in AIRPLAY_USRMERGE:
+        link = root / merged
+        if not link.is_symlink() or os.readlink(link) != f"usr/{merged}":
+            return False
+    return not (root / "usr/arm-linux-gnueabihf").exists()
+
+
+def merge_usrmerge_dirs(root):
+    """Make lib/bin/sbin usrmerge symlinks, as the package root expects."""
+    for merged in AIRPLAY_USRMERGE:
+        link = root / merged
+        if link.is_symlink():
+            if os.readlink(link) != f"usr/{merged}":
+                raise Fail(f"{link} is not a usrmerge symlink")
+            continue
+        target = root / "usr" / merged
+        if link.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(link, target, dirs_exist_ok=True)
+            shutil.rmtree(link)
+        link.symlink_to(f"usr/{merged}")
+
+
+def stage_airplay_sysroot(ws):
+    """Download the pinned ARMHF packages and extract the AirPlay link sysroot."""
+    root = ws / AIRPLAY_SYSROOT_REL
+    if airplay_sysroot_ready(ws):
+        print("inputs: AirPlay sysroot present and verified")
+        return
+    manifest = ws / AIRPLAY_MANIFEST_REL
+    if not manifest.is_file():
+        raise Fail(f"missing AirPlay sysroot manifest: {AIRPLAY_MANIFEST_REL}")
+    for tool in ("curl", "dpkg-deb"):
+        if shutil.which(tool) is None:
+            raise Fail(f"{tool} is required to stage {AIRPLAY_SYSROOT_REL}")
+    pinned = load_json(manifest).get("packages")
+    if not isinstance(pinned, list) or not pinned:
+        raise Fail(f"{AIRPLAY_MANIFEST_REL}: packages must be a non-empty list")
+    sums = {}
+    for entry in pinned:
+        name = entry["filename"]
+        if name in sums:
+            raise Fail(f"{AIRPLAY_MANIFEST_REL}: duplicate package {name}")
+        sums[name] = entry["sha256"]
+    tmp = ws / INPUTS_REL / "tmp/airplay-sysroot"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    debs = tmp / "debs"
+    debs.mkdir(parents=True)
+    print(f"inputs: downloading {len(pinned)} pinned ARMHF AirPlay packages")
+    for entry in pinned:
+        archive = debs / entry["filename"]
+        print(f"inputs: fetching {entry['filename']}")
+        run(["curl", "-fL", "--retry", "3", "--output", str(archive), entry["url"]])
+        digest = sha256_file(archive)
+        if digest != entry["sha256"]:
+            raise Fail(f"{entry['filename']}: sha256 {digest} does not match the "
+                       f"pin {entry['sha256']}")
+    if root.exists():
+        shutil.rmtree(root)
+    root.mkdir(parents=True)
+    for entry in pinned:
+        run(["dpkg-deb", "-x", str(debs / entry["filename"]), root])
+    if (root / "usr/arm-linux-gnueabihf").exists():
+        raise Fail(f"{AIRPLAY_SYSROOT_REL} contains a cross-layout glibc tree")
+    merge_usrmerge_dirs(root)
+    if not all((root / path).exists() for path in AIRPLAY_SYSROOT_REQUIRED):
+        missing = [path for path in AIRPLAY_SYSROOT_REQUIRED
+                   if not (root / path).exists()]
+        raise Fail(f"AirPlay sysroot closure is incomplete: {missing[0]}")
+    receipt = {
+        "schema_version": 1,
+        "manifest": AIRPLAY_MANIFEST_REL,
+        "manifest_sha256": sha256_file(manifest),
+        "packages": sums,
+    }
+    (root / AIRPLAY_RECEIPT).write_text(
+        json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if not airplay_sysroot_ready(ws):
+        raise Fail(f"AirPlay sysroot does not verify against {AIRPLAY_MANIFEST_REL}")
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f"inputs: AirPlay sysroot staged and verified ({len(pinned)} packages)")
+
+
 def fetch_inputs(ws):
     build = ws / PRODUCT_BUILD_REL
     if not build.is_dir():
@@ -728,6 +873,7 @@ def fetch_inputs(ws):
         "ARMHF userspace cross",
     )
     stage_musl(ws, ci / "build-public-toolchain.sh", ws / MUSL_ROOT_REL)
+    stage_airplay_sysroot(ws)
     platform = ws / PLATFORM_REL
     stage_otbr_source(ws, platform)
     stage_otbr_deps(ws, platform)
@@ -759,6 +905,7 @@ def cmd_init(ws, args):
                 raise Fail(f"{entry['path']} exists but is not a git repository")
             ensure_remotes(ws, entry)
             sync_fork_branches(path, entry, args.sync_forks)
+            ensure_upstream_pr_refs(path, entry)
         else:
             clone_fork(ws, entry)
     if args.no_integrate:
@@ -921,6 +1068,11 @@ def collect_problems(ws):
             for topic in entry["topics"]:
                 if rev(path, f"refs/heads/{topic['branch']}") is None:
                     problems.append(f"{entry['path']}: branch {topic['branch']} missing")
+            for number in entry.get("upstream_prs", []):
+                if rev(path, upstream_pr_ref(number)) is None:
+                    problems.append(
+                        f"{entry['path']}: upstream PR #{number} ref missing "
+                        "(run `workspace.py init`)")
             if base_is_fork_branch(entry) and \
                     rev(path, f"refs/heads/{entry['base']}") is None:
                 problems.append(
@@ -957,6 +1109,9 @@ def collect_problems(ws):
         problems.append(f"{MUSL_ROOT_REL}/bin/arm-linux-musleabihf-gcc: missing")
     if not (ws / QEMU_ARM_REL / "bin" / "qemu-arm-static").is_file():
         problems.append(f"{QEMU_ARM_REL}/bin/qemu-arm-static: missing")
+    if not airplay_sysroot_ready(ws):
+        problems.append(
+            f"{AIRPLAY_SYSROOT_REL}: missing or unverified (AirPlay sysroot)")
     if not all((ws / NEURAL_REL / path).exists() for path in NEURAL_REQUIRED):
         problems.append(f"{NEURAL_REL}: missing public neural dependency output")
     if not tts_ready(ws):
@@ -1033,6 +1188,8 @@ def cmd_doctor(ws):
         print(f"MISSING: {problem}")
     for warning in collect_warnings(ws):
         print(f"WARN: {warning}")
+    if airplay_sysroot_ready(ws):
+        print(f"verified: {AIRPLAY_SYSROOT_REL} matches {AIRPLAY_MANIFEST_REL}")
     if problems:
         print(f"{len(problems)} item(s) missing; see docs/plan.md Phase 7")
         return 1

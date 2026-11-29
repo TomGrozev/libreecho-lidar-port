@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -74,8 +75,9 @@ def write_manifest(ws: Path, repos: list[dict]) -> None:
     )
 
 
-def entry(name: str, fork: Path, upstream: Path, base: str, topics: list[str]) -> dict:
-    return {
+def entry(name: str, fork: Path, upstream: Path, base: str, topics: list[str],
+          upstream_prs: list[int] | None = None) -> dict:
+    record = {
         "name": name,
         "fork_url": str(fork),
         "upstream_url": str(upstream),
@@ -84,6 +86,9 @@ def entry(name: str, fork: Path, upstream: Path, base: str, topics: list[str]) -
         "base": base,
         "topics": [{"branch": branch} for branch in topics],
     }
+    if upstream_prs:
+        record["upstream_prs"] = upstream_prs
+    return record
 
 
 class InitTest(unittest.TestCase):
@@ -131,6 +136,20 @@ class InitTest(unittest.TestCase):
         )
         self.assertEqual(git_out(alpha, "rev-parse", "feature/one"),
                          git_out(alpha, "rev-parse", "fork/feature/one"))
+
+    def test_fetches_each_upstream_pull_ref(self) -> None:
+        base = git_out(self.upstream, "rev-parse", "main")
+        tree = git_out(self.upstream, "rev-parse", "main^{tree}")
+        pr = git_out(self.upstream, "commit-tree", tree, "-p", base, "-m", "PR 7")
+        git(self.upstream, "update-ref", "refs/pull/7/head", pr)
+        write_manifest(self.ws, [
+            entry("alpha", self.fork, self.upstream, "upstream/main",
+                  ["feature/one"], upstream_prs=[7]),
+        ])
+        self.assertEqual(self.init(), 0)
+        alpha = self.ws / "work/forks/alpha"
+        self.assertEqual(git_out(alpha, "rev-parse", "upstream-pr/7"), pr)
+        self.assertEqual(git_out(alpha, "rev-parse", "refs/heads/upstream-pr/7"), pr)
 
     def test_creates_tracking_branches_for_every_topic(self) -> None:
         write_manifest(self.ws, [
@@ -251,6 +270,73 @@ class DoctorTest(unittest.TestCase):
         self.assertIn(
             f"{workspace.KERNEL_UAPI_REL}/include/linux: missing "
             "(Linux UAPI headers)", problems)
+        self.assertIn(f"{workspace.AIRPLAY_SYSROOT_REL}: missing or unverified "
+                      "(AirPlay sysroot)", problems)
+
+    def test_airplay_sysroot_ready_checks_the_closure_and_usrmerge(self) -> None:
+        root = self.ws / workspace.AIRPLAY_SYSROOT_REL
+        for relative in workspace.AIRPLAY_SYSROOT_REQUIRED:
+            path = root / relative
+            if relative.endswith("ucm2"):
+                path.mkdir(parents=True)
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("x", encoding="utf-8")
+        for merged in workspace.AIRPLAY_USRMERGE:
+            (root / merged).symlink_to(f"usr/{merged}")
+        manifest = self.ws / workspace.AIRPLAY_MANIFEST_REL
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text(json.dumps({
+            "schema_version": 1,
+            "packages": [{"filename": "x.deb", "sha256": "0" * 64,
+                          "url": "http://example.invalid/x.deb"}],
+        }), encoding="utf-8")
+        receipt = root / workspace.AIRPLAY_RECEIPT
+        receipt.write_text(json.dumps({
+            "schema_version": 1,
+            "manifest": workspace.AIRPLAY_MANIFEST_REL,
+            "manifest_sha256": workspace.sha256_file(manifest),
+            "packages": {"x.deb": "0" * 64},
+        }), encoding="utf-8")
+        self.assertTrue(workspace.airplay_sysroot_ready(self.ws))
+        (root / "usr/share/alsa/ucm2").rmdir()
+        self.assertFalse(workspace.airplay_sysroot_ready(self.ws))
+        (root / "usr/share/alsa/ucm2").mkdir()
+        (root / "usr/arm-linux-gnueabihf").mkdir(parents=True)
+        self.assertFalse(workspace.airplay_sysroot_ready(self.ws))
+        (root / "usr/arm-linux-gnueabihf").rmdir()
+        receipt.unlink()
+        self.assertFalse(workspace.airplay_sysroot_ready(self.ws))
+        receipt.write_text(json.dumps({
+            "schema_version": 1,
+            "manifest": workspace.AIRPLAY_MANIFEST_REL,
+            "manifest_sha256": "1" * 64,
+            "packages": {"x.deb": "0" * 64},
+        }), encoding="utf-8")
+        self.assertFalse(workspace.airplay_sysroot_ready(self.ws))
+
+    def test_airplay_stage_refuses_a_deb_that_does_not_match_the_pin(self) -> None:
+        manifest = self.ws / workspace.AIRPLAY_MANIFEST_REL
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text(json.dumps({
+            "schema_version": 1,
+            "packages": [{"filename": "pkg_1_armhf.deb", "sha256": "0" * 64,
+                          "url": "http://example.invalid/pkg_1_armhf.deb"}],
+        }), encoding="utf-8")
+        commands = []
+
+        def fake_run(command, **kwargs):
+            commands.append(command[0])
+            if command[0] == "curl":
+                Path(command[command.index("--output") + 1]).write_bytes(b"not the pin")
+            return 0
+
+        with mock.patch.object(workspace.shutil, "which", return_value="/bin/true"), \
+                mock.patch.object(workspace, "run", side_effect=fake_run), \
+                contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(workspace.Fail, "does not match the pin"):
+                workspace.stage_airplay_sysroot(self.ws)
+        self.assertNotIn("dpkg-deb", commands)
 
     def test_reports_a_local_path_that_does_not_exist(self) -> None:
         keys = self.ws / "private/keys/ota-lab"
