@@ -90,7 +90,8 @@ jobs:
       - name: Locate the build
         id: build
         run: |
-          dir=$(ls -d work/builds/v[0-9]* | sort -V | tail -1)
+          dir=$(cat work/builds/.last-build)
+          test -n "$dir" || { echo "::error::lab-build.py recorded no build"; exit 1; }
           version=$(basename "$dir"); version=${version#v}
           recorded=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
             "$dir/provenance.json")

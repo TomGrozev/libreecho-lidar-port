@@ -81,6 +81,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG_REL = 'tools/lab-build.json'
 MANIFEST_REL = 'integration.json'
 LOCK_REL = 'work/integration/integration.lock.json'
+# The workflow uploads this run's directory, not whichever version sorts last
+# on the shared cache.
+LAST_BUILD_REL = 'work/builds/.last-build'
 INTEGRATE_REL = 'tools/integrate.py'
 LOCAL_REL = 'private/local.json'
 WORK_REL = 'work'
@@ -205,6 +208,12 @@ def rel_to_ws(path: Path) -> str:
         return path.resolve().relative_to(ROOT).as_posix()
     except ValueError:
         return str(path)
+
+
+def record_last_build(marker: Path, build_dir: Path) -> None:
+    """Write the build directory this run produced or reused for the workflow."""
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text(rel_to_ws(build_dir) + '\n', encoding='utf-8')
 
 
 def now_iso() -> str:
@@ -1005,6 +1014,7 @@ def run_build(args) -> int:
                 log.line('PASS', f'reusing {rel_to_ws(reuse)}: same source id '
                                  f'{sid}, every recorded output intact')
                 print(f'reused {rel_to_ws(reuse)} (pass --rebuild to build again)')
+                record_last_build(ROOT / LAST_BUILD_REL, reuse)
                 log.close()
                 shutil.rmtree(staging, ignore_errors=True)
                 return 0
@@ -1105,6 +1115,7 @@ def run_build(args) -> int:
         attempt.rename(out_dir)
         prune_attempts(builds_dir)
         log.line('INFO', f'build {rel_to_ws(out_dir)}')
+        record_last_build(ROOT / LAST_BUILD_REL, out_dir)
         print(f'{len(outputs)} files recorded in SHA256SUMS and provenance.json')
         return 0
     finally:

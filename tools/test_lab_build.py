@@ -589,6 +589,9 @@ class BuildCommandTest(unittest.TestCase):
         self.assertEqual(provenance['ota']['transaction_id'], 'txn-test')
         self.assertNotIn('seed-secret',
                          (build_dir / 'provenance.json').read_text(encoding='utf-8'))
+        marker = self.root / 'work/builds/.last-build'
+        self.assertEqual(marker.read_text(encoding='utf-8').strip(),
+                         'work/builds/v0.2.99')
 
     def test_same_sources_are_reused_unless_rebuild_is_asked(self) -> None:
         self.assertEqual(self.run_build(), 0)
@@ -600,6 +603,9 @@ class BuildCommandTest(unittest.TestCase):
         self.assertEqual(len(self.log.runs), 1)
         self.assertEqual(
             (build_dir / 'provenance.json').read_text(encoding='utf-8'), stamp)
+        self.assertEqual(
+            (self.root / 'work/builds/.last-build').read_text(encoding='utf-8').strip(),
+            'work/builds/v0.2.99')
         with self.assertRaisesRegex(self.lab_build.Fail, 'already exists'):
             self.run_build(rebuild=True)
 
