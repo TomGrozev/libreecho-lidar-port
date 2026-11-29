@@ -26,7 +26,7 @@ experimental: the target descriptor keeps `hardware_accepted: false`, so the web
 hides the board. Phase 7 and Phase 8 of the plan are open. A fresh unit has not run the
 install guide end to end, and the pinned Amonet v1.0.2 chain and the source-built chain
 stages have not run on hardware. The branch work is coordinated with upstream in
-aslater3/LibreEcho#394. No upstream pull request is open yet, and merging the upstream PR
+aslater3/LibreEcho#394. The upstream pull requests are open (the Lidar ones as drafts), and merging the upstream PR
 stack is the acceptance gate. [docs/status.md](docs/status.md) lists what works, what does
 not, and the evidence for each entry.
 
@@ -53,7 +53,7 @@ The port lives in one branch per fix on my GitHub forks: each fix has its own
 the local `base/lidar-fixes` merge ref in the Platform and Linux forks. The merge order and
 the upstream pull-request dependencies are in [integration.json](integration.json) and
 [docs/agents/integration-and-builds.md](docs/agents/integration-and-builds.md). Upstream
-adoption is tracked in aslater3/LibreEcho#394, and no upstream pull request is open yet;
+adoption is tracked in aslater3/LibreEcho#394, and the upstream pull requests are open;
 merging the stack is the acceptance gate. Lidar stays `hardware_accepted: false` until
 [docs/acceptance-test.md](docs/acceptance-test.md) passes on the pinned Amonet v1.0.2
 chain. [docs/plan.md](docs/plan.md), Phase 8, records the earlier stacked plan.
