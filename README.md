@@ -20,18 +20,20 @@ Quick links: [Status](docs/status.md) | [Install on a new unit](docs/install-new
 The port works on the development unit. A custom boot chain installs after a stock backup
 and restore drill. A source-built 6.18 kernel boots from a slot with Wi-Fi, Bluetooth, audio,
 all 7 microphones, buttons and the LED ring, the privacy latch, the web UI and control API,
-A/B OTA with automatic fallback, wake word and Home Assistant voice. It is not a supported
-product. Phase 7 and Phase 8 of the plan are open: a fresh unit has not run the install guide
-end to end, the source-built chain stages are not hardware-proven, and the topic branches
-are pushed to my forks with no upstream PR open yet. [docs/status.md](docs/status.md) lists
-what works, what does not, and the evidence for each entry.
+A/B OTA with automatic fallback, and Home Assistant voice with microWakeWord, which ran on
+the device and works (owner report, 2026-11-29). It is not a supported product. Phase 7 and
+Phase 8 of the plan are open: a fresh unit has not run the install guide end to end, the
+source-built chain stages are not hardware-proven, and the topic branches are pushed to my
+forks with no upstream PR open yet. Merging the upstream PR stack is the acceptance gate.
+[docs/status.md](docs/status.md) lists what works, what does not, and the evidence for each
+entry.
 
 ## How it fits together
 
 A stock unit runs Amazon's signed boot chain: the BROM hands off to a preloader, then to the
 LK bootloader. The port replaces LK with **Kaeru**, a custom bootloader that provides
 fastboot, and uses **Koboreru**, a payload the signed preloader loads to patch the chain in
-RAM. The chain installs from `amonet-lidar-v1.0.0.zip`, passed to the installer as
+RAM. The chain installs from `amonet-lidar-v1.0.2.zip`, passed to the installer as
 `--amonet-zip`: its `bootrom-step.sh` writes `expdb` (Kaeru) and `tee1` (Koboreru), then the
 2019 preloader to BOOT0 area 1 with sector 0 last. It never writes BOOT1. From
 fastboot, the LibreEcho installer (`--target lidar`) writes LibreEcho to the boot slots, and
@@ -41,6 +43,29 @@ updates arrive as A/B OTA.
 
 Terms are in [GLOSSARY.md](GLOSSARY.md). The rules that apply to every hardware write are in
 [docs/boot-chain-safety.md](docs/boot-chain-safety.md).
+
+## Forks and pull requests
+
+The port lives in eight topic-branch sets on my GitHub forks. The merge order and the
+upstream pull-request dependencies are in [integration.json](integration.json) and
+[docs/agents/integration-and-builds.md](docs/agents/integration-and-builds.md); the
+planned PR stack is in [docs/plan.md](docs/plan.md), Phase 8. No upstream PR is open
+yet; merging the stack is the acceptance gate.
+
+| Fork | Upstream | Upstream PRs it sits on |
+| --- | --- | --- |
+| [LibreEcho](https://github.com/TomGrozev/LibreEcho) | [aslater3/LibreEcho](https://github.com/aslater3/LibreEcho) | #395, #396, #399 |
+| [LibreEcho-Platform](https://github.com/TomGrozev/LibreEcho-Platform) | [aslater3/LibreEcho-Platform](https://github.com/aslater3/LibreEcho-Platform) | #329 to #332 |
+| [LibreEcho-UI](https://github.com/TomGrozev/LibreEcho-UI) | [aslater3/LibreEcho-UI](https://github.com/aslater3/LibreEcho-UI) | #577 to #582 |
+| [LibreEcho-Linux](https://github.com/TomGrozev/LibreEcho-Linux) | [aslater3/LibreEcho-Linux](https://github.com/aslater3/LibreEcho-Linux) | none; the base is the Linux PR #20 branch |
+| [LibreEcho-Installer-Web](https://github.com/TomGrozev/LibreEcho-Installer-Web) | [aslater3/LibreEcho-Installer-Web](https://github.com/aslater3/LibreEcho-Installer-Web) | conflicts with upstream #15; unchanged |
+| [kaeru](https://github.com/TomGrozev/kaeru) | upstream Kaeru | none planned |
+| [amonet](https://github.com/TomGrozev/amonet) | upstream Amonet | none planned; published as the pinned Amonet ZIP |
+| [amonet-koboreru](https://github.com/TomGrozev/amonet-koboreru) | upstream Amonet Koboreru | none; the owner writes this PR himself |
+
+Testing on a second unit: [docs/acceptance-test.md](docs/acceptance-test.md) is the
+tester's page. It maps the checklist to the install paths and names the evidence to send
+back.
 
 ## Install and build
 

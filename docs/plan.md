@@ -730,6 +730,9 @@ Gate: the documented one-command path works end to end on the device with
       | LibreEcho | `feat/build-container` → `main`: publish the build container image | none |
       | LibreEcho | `feature/lidar-support` → `main`: `lidar.json`, schema and validator generalization | none |
       | LibreEcho-Installer-Web | `feature/lidar-support` → `main` | Product PR and hardware acceptance |
+      | kaeru | `feature/lidar-support` → `main` in my fork; no upstream PR planned | n/a |
+      | amonet | `mt8167-lidar` → `upstream/mt8163-echo-show`; published as the pinned `amonet-lidar-*.zip` release; no upstream PR planned | n/a |
+      | amonet-koboreru | `feature/lidar-support` → `main`; the owner writes this PR himself, because upstream forbids AI-written code | n/a |
       | Platform, UI, LibreEcho | `feat/lidar-radio` → each Lidar branch: Thread and Zigbee radio | later, not in first stack |
 - [x] Give each PR evidence that distinguishes host, CI, image, and hardware tests. Done for
       the drafted PR bodies: each has an Evidence table with the tested tree and host, CI,
@@ -746,7 +749,12 @@ end-contract regression is fixed and re-run PASS; the remaining Platform arm32/i
 failures are missing host tools (`busybox`, `fakeroot`, `dtc`) and also occur on `main`.
 The UI targeted tests pass; the unchanged watchdog contract test still hangs locally.
 v0.2.68 was installed and booted on the development unit on 2026-11-28 (owner report).
-Hardware acceptance on a second unit and the upstream PRs stay open.
+microWakeWord ran on the device and works (owner report, 2026-11-29). Hardware
+acceptance on a second unit and the upstream PRs stay open.
+
+Merging the upstream PR stack is the acceptance gate. The LibreEcho descriptor carries
+`hardware_accepted: true` and the web installer shows Lidar as Confirmed; both take
+effect once the stack merges.
 
 Gate: I approve each PR before I open it, and every opened PR must have green CI on its
 exact head. Nothing is merged, released, or run on hardware without separate approval.
