@@ -1,21 +1,42 @@
 #!/bin/sh
 # Versioned pre-commit hook for the published tree: nothing private may be
-# committed, the published snapshot must pass the identifier scan, and it must
-# pass the repo checks. `workspace.py init` sets core.hooksPath to .githooks.
+# committed, no key or image file may sit outside private/, the published
+# snapshot and the forks must pass the identifier scan, and the port repo must
+# pass its checks. `workspace.py init` sets core.hooksPath to .githooks.
 set -eu
 root=$(git rev-parse --show-toplevel)
 
-staged=$(git diff --cached --name-only --diff-filter=ACMR)
-# (a) reject anything under private/.
-if printf '%s\n' "$staged" | grep -q '^private/'; then
+# NUL-separated so a path with spaces, quotes or non-ASCII survives intact.
+staged=$(git diff --cached --name-only -z --diff-filter=ACMR | tr '\0' '\n')
+
+# (a) reject anything under private/, and any private gitlink (a submodule at
+# private or below it would publish the private tree through a URL).
+private=$(printf '%s\n' "$staged" | grep -E '(^|/)private(/|$)' || true)
+if [ -n "$private" ]; then
     echo 'pre-commit: private/ paths are staged; they must never be committed' >&2
-    printf '%s\n' "$staged" | grep '^private/' >&2
+    printf '%s\n' "$private" >&2
+    exit 1
+fi
+gitlinks=$(git diff --cached --raw -z --diff-filter=ACMR | tr '\0' '\n' |
+    awk '/^:160000 / {getline; print}')
+if [ -n "$gitlinks" ] && printf '%s\n' "$gitlinks" | grep -Eq '(^|/)private(/|$)'; then
+    echo 'pre-commit: a private/ gitlink is staged; it must never be committed' >&2
     exit 1
 fi
 
-# (b) the scanner takes a directory, not a file list, so scan the staged tree.
+# (b) key and device-image files belong under private/, never the published tree.
+unsafe=$(printf '%s\n' "$staged" |
+    grep -Ei '(^|/)(id_(rsa|ed25519)[^/]*|[^/]+\.(hex|bin|img|iso|key|pem|p12|pfx|der|jks|seed))$' |
+    grep -Ev '(^|/)private/' || true)
+if [ -n "$unsafe" ]; then
+    echo 'pre-commit: key/image files are staged outside private/' >&2
+    printf '%s\n' "$unsafe" >&2
+    exit 1
+fi
+
+# (c) the scanner takes a directory, not a file list, so scan the staged tree.
 # The lab workspace has it under private/; a public clone does not, and there
-# the guard above plus tools/check.py are the whole hook.
+# the guards above plus tools/check.py are the whole hook.
 scanner="$root/private/scrub/scan-docs-identifiers.py"
 if [ -f "$scanner" ]; then
     tmp=$(mktemp -d)
@@ -25,11 +46,21 @@ if [ -f "$scanner" ]; then
         echo 'pre-commit: identifier scan reported hits; commit rejected' >&2
         exit 1
     fi
+    # Fork documentation reaches the same public remotes, so scan each fork too.
+    if [ -d "$root/work/forks" ]; then
+        for fork in "$root"/work/forks/*/; do
+            [ -d "$fork" ] || continue
+            if ! python3 "$scanner" "$fork"; then
+                echo "pre-commit: identifier scan reported hits in $fork" >&2
+                exit 1
+            fi
+        done
+    fi
 else
     echo 'pre-commit: no identifier scanner (private/ absent); skipping scan' >&2
 fi
 
-# (c) repo-owned checks: Python syntax, JSON, Markdown links, docs and tests.
+# (d) repo-owned checks: Python syntax, JSON, Markdown links, docs and tests.
 if ! python3 "$root/tools/check.py"; then
     echo 'pre-commit: repo checks failed; commit rejected' >&2
     exit 1
