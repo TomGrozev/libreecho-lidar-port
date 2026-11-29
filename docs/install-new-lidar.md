@@ -11,6 +11,12 @@ running LibreEcho install. There are two ways to do it:
 Both paths install the same boot chain from the same pinned Amonet ZIP, and both end
 at [Check the install](#check-the-install).
 
+Lidar is experimental. The target descriptor sets `hardware_accepted: false`, and the web
+installer hides the board. No upstream release carries Lidar until
+aslater3/LibreEcho#394 merges and [acceptance-test.md](acceptance-test.md) passes on the
+pinned Amonet v1.0.2 chain. Until then the lab-build path is the install path, and the
+published-release path applies once a release carries Lidar.
+
 > [!WARNING]
 > The boot-chain step writes the eMMC boot area. Read
 > [boot-chain-safety.md](boot-chain-safety.md) first. In short: BOOT1 (eMMC boot

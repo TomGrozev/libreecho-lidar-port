@@ -17,16 +17,18 @@ Quick links: [Status](docs/status.md) | [Install on a new unit](docs/install-new
 
 ## Status
 
-The port works on the development unit. A custom boot chain installs after a stock backup
+The port runs on the development unit. A custom boot chain installs after a stock backup
 and restore drill. A source-built 6.18 kernel boots from a slot with Wi-Fi, Bluetooth, audio,
 all 7 microphones, buttons and the LED ring, the privacy latch, the web UI and control API,
-A/B OTA with automatic fallback, and Home Assistant voice with microWakeWord, which ran on
-the device and works (owner report, 2026-11-29). It is not a supported product. Phase 7 and
-Phase 8 of the plan are open: a fresh unit has not run the install guide end to end, the
-source-built chain stages are not hardware-proven, and the topic branches are pushed to my
-forks with no upstream PR open yet. Merging the upstream PR stack is the acceptance gate.
-[docs/status.md](docs/status.md) lists what works, what does not, and the evidence for each
-entry.
+and A/B OTA with automatic fallback. Home Assistant voice with microWakeWord ran on the
+device and works (owner report, 2026-11-29); microWakeWord ships as its own topic. Lidar is
+experimental: the target descriptor keeps `hardware_accepted: false`, so the web installer
+hides the board. Phase 7 and Phase 8 of the plan are open. A fresh unit has not run the
+install guide end to end, and the pinned Amonet v1.0.2 chain and the source-built chain
+stages have not run on hardware. The branch work is coordinated with upstream in
+aslater3/LibreEcho#394. No upstream pull request is open yet, and merging the upstream PR
+stack is the acceptance gate. [docs/status.md](docs/status.md) lists what works, what does
+not, and the evidence for each entry.
 
 ## How it fits together
 
@@ -46,18 +48,22 @@ Terms are in [GLOSSARY.md](GLOSSARY.md). The rules that apply to every hardware 
 
 ## Forks and pull requests
 
-The port lives in eight topic-branch sets on my GitHub forks. The merge order and the
-upstream pull-request dependencies are in [integration.json](integration.json) and
-[docs/agents/integration-and-builds.md](docs/agents/integration-and-builds.md); the
-planned PR stack is in [docs/plan.md](docs/plan.md), Phase 8. No upstream PR is open
-yet; merging the stack is the acceptance gate.
+The port lives in one branch per fix on my GitHub forks: each fix has its own
+`fix/<area>-<short>` branch, manifest entry and pull request, and the Lidar topics sit on
+the local `base/lidar-fixes` merge ref in the Platform and Linux forks. The merge order and
+the upstream pull-request dependencies are in [integration.json](integration.json) and
+[docs/agents/integration-and-builds.md](docs/agents/integration-and-builds.md). Upstream
+adoption is tracked in aslater3/LibreEcho#394, and no upstream pull request is open yet;
+merging the stack is the acceptance gate. Lidar stays `hardware_accepted: false` until
+[docs/acceptance-test.md](docs/acceptance-test.md) passes on the pinned Amonet v1.0.2
+chain. [docs/plan.md](docs/plan.md), Phase 8, records the earlier stacked plan.
 
 | Fork | Upstream | Upstream PRs it sits on |
 | --- | --- | --- |
 | [LibreEcho](https://github.com/TomGrozev/LibreEcho) | [aslater3/LibreEcho](https://github.com/aslater3/LibreEcho) | #395, #396, #399 |
 | [LibreEcho-Platform](https://github.com/TomGrozev/LibreEcho-Platform) | [aslater3/LibreEcho-Platform](https://github.com/aslater3/LibreEcho-Platform) | #329 to #332 |
 | [LibreEcho-UI](https://github.com/TomGrozev/LibreEcho-UI) | [aslater3/LibreEcho-UI](https://github.com/aslater3/LibreEcho-UI) | #577 to #582 |
-| [LibreEcho-Linux](https://github.com/TomGrozev/LibreEcho-Linux) | [aslater3/LibreEcho-Linux](https://github.com/aslater3/LibreEcho-Linux) | none; the base is the Linux PR #20 branch |
+| [LibreEcho-Linux](https://github.com/TomGrozev/LibreEcho-Linux) | [aslater3/LibreEcho-Linux](https://github.com/aslater3/LibreEcho-Linux) | none; the base is `upstream/feature/linux-6.18-0.15` (the Linux PR #20 branch) |
 | [LibreEcho-Installer-Web](https://github.com/TomGrozev/LibreEcho-Installer-Web) | [aslater3/LibreEcho-Installer-Web](https://github.com/aslater3/LibreEcho-Installer-Web) | conflicts with upstream #15; unchanged |
 | [kaeru](https://github.com/TomGrozev/kaeru) | upstream Kaeru | none planned |
 | [amonet](https://github.com/TomGrozev/amonet) | upstream Amonet | none planned; published as the pinned Amonet ZIP |

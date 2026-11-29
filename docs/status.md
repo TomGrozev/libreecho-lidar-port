@@ -1,7 +1,9 @@
 # Project status
 
 This is the status of the Lidar port on 2026-11-29. "Works" means I demonstrated it on the
-one development unit. It is not a support claim and not a release.
+one development unit. It is not a support claim and not a release. Lidar is experimental:
+the target descriptor keeps `hardware_accepted: false`, so the web installer hides the board
+and the stable release route refuses the target.
 
 The phases and their gates are in [the port plan](plan.md). Each phase record under
 [lab-notes/](../lab-notes/README.md) holds the commands, logs and outcomes behind the
@@ -33,9 +35,9 @@ statements below.
 | Microphones | All 7 microphones capture; each lane verified by a per-mic rub test. | [step17-mics](../lab-notes/phase-06/hw-20261121/step17-mics/) |
 | Buttons and LEDs | Volume, mute and Action keys; 36-channel LED ring, volume meter, mute ring, boot animation. | [step18-buttons](../lab-notes/phase-06/hw-20261121/step18-buttons/), [step19-flash](../lab-notes/phase-06/hw-20261121/step19-flash/) |
 | Privacy latch | While latched, capture is exactly zero on every lane and the ring shows steady red; capture returns on release. | [step17-mics](../lab-notes/phase-06/hw-20261121/step17-mics/), [step19-flash](../lab-notes/phase-06/hw-20261121/step19-flash/) |
-| UI and control API | Web setup page, bootstrap and authenticated API pass; the LibreEcho feature sweep passed with classified gaps. The sweep predates microWakeWord, and Spotify Connect stays absent. microWakeWord ran on the device and works (owner report, 2026-11-29). | [step13-ui](../lab-notes/phase-06/hw-20261121/step13-ui/), [step29-features](../lab-notes/phase-06/hw-20261121/step29-features/) |
+| UI and control API | Web setup page, bootstrap and authenticated API pass; the LibreEcho feature sweep passed with classified gaps. The sweep predates microWakeWord, and Spotify Connect stays absent. microWakeWord ran on the device and works (owner report, 2026-11-29); it ships as a separate topic, not in the Lidar target. | [step13-ui](../lab-notes/phase-06/hw-20261121/step13-ui/), [step29-features](../lab-notes/phase-06/hw-20261121/step29-features/) |
 | OTA, A/B updates | True A/B with LK tries fallback; install, health confirm and forced rollback pass, including over Wi-Fi without USB. v0.2.68 was installed and booted on 2026-11-28 (owner report). | [phase-05](../lab-notes/phase-05/), [wifi-dev-updates](../lab-notes/phase-06/wifi-dev-updates/) |
-| Voice | Wake word and Home Assistant satellite voice commands work; speech-to-text runs on the device. microWakeWord is the active wake engine and ran on the device (owner report, 2026-11-29). The online assistant reply needs internet and was not tested. | [step24-voice](../lab-notes/phase-06/hw-20261121/step24-voice/), [step29-features](../lab-notes/phase-06/hw-20261121/step29-features/) |
+| Voice | Wake word and Home Assistant satellite voice commands work; speech-to-text runs on the device. microWakeWord is a separate topic; it ran on the device (owner report, 2026-11-29). The online assistant reply needs internet and was not tested. | [step24-voice](../lab-notes/phase-06/hw-20261121/step24-voice/), [step29-features](../lab-notes/phase-06/hw-20261121/step29-features/) |
 | EFR32 radio (Zigbee/Thread) | Experimental. The Gecko bootloader answered, and the OpenThread RCP and stock Zigbee NCP each ran. The Thread service is packaged in v0.2.68 (image evidence only) and has never run on the device; the work moved to the separate `feat/lidar-radio` topic. | [step25-efr32](../lab-notes/phase-06/hw-20261121/step25-efr32/) |
 
 ## What does not work, or is unproven
@@ -70,13 +72,14 @@ statements below.
 - The image matches upstream for SSH: the dropbear bundle is opt-in and off by default. No
   SSH-enabled build has run on hardware
   ([boot-shape decision](../lab-notes/phase-05/boot-shape-decision.md)).
-- All topic branches and this workspace are pushed to my forks; the PR bodies are drafted
-  and no upstream PR is open ([phase-07](../lab-notes/phase-07/README.md)). Merging the
-  upstream PR stack is the acceptance gate. The LibreEcho descriptor carries
-  `hardware_accepted: true` and the web installer shows Lidar as Confirmed; both take
-  effect once the stack merges. A second-unit run of
-  [acceptance-test.md](acceptance-test.md) feeds that gate. The `amonet-koboreru` PR is
-  written by the owner only, because upstream forbids AI-written code.
+- All topic branches and this workspace are pushed to my forks. The upstream adoption is
+  tracked in aslater3/LibreEcho#394, and no upstream pull request is open
+  ([phase-07](../lab-notes/phase-07/README.md)). Merging the upstream pull request stack is
+  the acceptance gate. The LibreEcho descriptor keeps `hardware_accepted: false` and the web
+  installer hides Lidar; a later PR flips the flag after
+  [acceptance-test.md](acceptance-test.md) passes on the pinned Amonet v1.0.2 chain. A
+  second-unit run feeds that gate. The `amonet-koboreru` PR is written by the owner only,
+  because upstream forbids AI-written code.
 
 ## Evidence kinds
 

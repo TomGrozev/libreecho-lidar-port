@@ -26,8 +26,10 @@ built.
   personal experimental tools. Production scripts replace them only after boot-chain
   installation and LibreEcho installation work is proven on the device.
 - I worked iteratively in topic branches across the forks and prepared PRs only after
-  working results. The topic branches are pushed to my forks; no upstream PR is open. Each
-  PR, merge, release and hardware action needs separate approval.
+  working results. The topic branches are pushed to my forks; no upstream pull request was
+  open when this plan was written, and the adoption is now tracked in
+  aslater3/LibreEcho#394. Each PR, merge, release and hardware action needs separate
+  approval.
 - Support stays experimental and fails closed until exact live-device evidence exists.
 - Start with read-only BROM/fastboot inspection. I approve each hardware write or reboot
   phase separately before it runs.
@@ -686,8 +688,10 @@ Desired final user flow (target design, not current behavior):
 4. Run the normal LibreEcho installer (`tools/libreecho-install.py`) with `--target lidar`.
 5. Validate and confirm the installation.
 
-No manual offsets, no eMMC short, and no reference ZIP step appear in this path. The manual
-`gpt_backup` offset and the reference-ZIP chain binaries are still part of today's install.
+No manual offsets, no eMMC short, and no reference ZIP step appear in this path. At the time
+this was written, the manual `gpt_backup` offset and the reference-ZIP chain binaries were
+still part of the install; the current install takes the chain from the pinned Amonet v1.0.2
+ZIP ([install-new-lidar.md](install-new-lidar.md)).
 
 Gate: the documented one-command path works end to end on the device with
 `hardware_accepted` still `false`.
@@ -712,6 +716,11 @@ Gate: the documented one-command path works end to end on the device with
       Lidar, and wake-word model support gets its own PRs (decided 2026-11-24);
       otherwise each repository gets one PR. Branch heads and merge order are in
       [integration.json](../integration.json).
+
+      This table records the 2026-11-22 plan. The split is now one branch per fix, the
+      Platform and Linux Lidar topics sit on the local `base/lidar-fixes` merge ref, and
+      the adoption is tracked in aslater3/LibreEcho#394. [status.md](status.md) and
+      [integration.json](../integration.json) hold the current branches and state.
 
       | Repository | Branch → base | Merged first |
       | --- | --- | --- |
@@ -752,9 +761,16 @@ v0.2.68 was installed and booted on the development unit on 2026-11-28 (owner re
 microWakeWord ran on the device and works (owner report, 2026-11-29). Hardware
 acceptance on a second unit and the upstream PRs stay open.
 
-Merging the upstream PR stack is the acceptance gate. The LibreEcho descriptor carries
-`hardware_accepted: true` and the web installer shows Lidar as Confirmed; both take
-effect once the stack merges.
+**Status (2026-11-29).** The upstream adoption is tracked in aslater3/LibreEcho#394. The
+branches are split to one fix per branch, each with its own manifest entry and PR, and the
+Platform and Linux Lidar topics sit on the local `base/lidar-fixes` merge ref. The LibreEcho
+descriptor keeps `hardware_accepted: false`; a later PR flips it after
+[acceptance-test.md](acceptance-test.md) passes on the pinned Amonet v1.0.2 chain. Nothing
+of that chain has run on hardware.
+
+Merging the upstream PR stack is the acceptance gate. The descriptor stays
+`hardware_accepted: false` and the web installer hides Lidar until the stack merges and the
+pinned chain passes the acceptance test.
 
 Gate: I approve each PR before I open it, and every opened PR must have green CI on its
 exact head. Nothing is merged, released, or run on hardware without separate approval.
@@ -804,8 +820,9 @@ One question stays open. The rest are answered, and the evidence is named.
   drives a true A/B fallback (`lab-notes/phase-05/README.md`, "Boot control").
 - Audio hardware path and codec identity: answered in Phase 6. Speaker playback goes
   through a TLV320 AIC32x4; the microphones use TDM ADC3101s ([status.md](status.md)).
-- Kernel base for Phase 6: decided on 2026-11-21 to use the 6.18 LTS, now the
-  `base/linux-6.18.64` base.
+- Kernel base for Phase 6: decided on 2026-11-21 to use the 6.18 LTS, which became the
+  `base/linux-6.18.64` base. The current base is `upstream/feature/linux-6.18-0.15`; the
+  old branch is archived.
 - ARM32 SSH daemon under `CONFIG_COMPAT`: decided on 2026-11-28. Upstream ships an opt-in
   dropbear bundle, and the Lidar packaging and verifier now stage it the same way, with
   SSH off by default. `CONFIG_COMPAT` stays because the whole ARM32 userspace needs it. No

@@ -76,7 +76,7 @@ and PR.
 | `fix/<area>-<short>` | One fix per branch. It needs its own manifest entry and its own PR, so it can merge before or without the rest. |
 | `feat/<name>` | A general feature that is not Lidar-specific. It needs its own manifest entry and its own PR. |
 | `feature/lidar-support` | Lidar work, experimental. In Platform and Linux it starts from the fork's local `base/lidar-fixes` merge ref, which merges only the fixes Lidar needs, so its manifest entry has no `base`. In UI and LibreEcho it starts from the repository base. |
-| `feat/lidar-radio` | Thread/Zigbee radio work, stacked on `feature/lidar-support` and merged after it. It is not part of the first PR stack; the branch is kept so the work is not lost and can merge once the first stack lands. |
+| `feat/lidar-radio` | Thread/Zigbee radio work, stacked on `feature/lidar-support` and merged after it. It is its own later PR, not part of the first stack. |
 
 `base/lidar-fixes` is a local ref in the Platform and Linux forks, not a topic
 and not a manifest entry. It is the merge of the fix branches that the Lidar
@@ -267,6 +267,11 @@ The UI wake topic (`feat/wake-word-selection`) also needs Platform's
 `feat/micro-wake-word`, so the Platform PRs must merge before the UI wake PR builds
 against the integration branch.
 
+The overall adoption is tracked in aslater3/LibreEcho#394. Each topic pull request
+references it, and the Lidar targets stay `hardware_accepted: false` until the pinned
+Amonet v1.0.2 chain passes [acceptance-test.md](../../docs/acceptance-test.md) on
+hardware.
+
 ## Recipes
 
 ### Publishing
@@ -300,7 +305,8 @@ read the local forks and write under `work/`.
 2. Add an entry to that repository's `topics` in `integration.json`:
    `{"branch": "feat/<name>", "scope": "general"}`, in the order it should merge.
 3. Run `integrate.py rebuild`, then `check-lock`.
-4. Add the branch to the Phase 8 PR table in `docs/plan.md`.
+4. Record the branch and its PR body in the notes you keep outside this repository;
+   `docs/plan.md` Phase 8 is a frozen record and does not change.
 
 ### Rebase onto a moved upstream
 

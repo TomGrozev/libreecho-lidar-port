@@ -25,8 +25,8 @@ and return the same evidence. Pick one:
   stock boot) run before the installer. This is the path the maintainer used
   on the development unit, and it produces the full report set.
 
-If you have not been given a lab build or release tag, use the published
-release path.
+If you have neither a lab build nor a release tag, build the lab OTA as in the
+lab-build path.
 
 ## Evidence kinds
 
