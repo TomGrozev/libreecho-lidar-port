@@ -229,7 +229,9 @@ Deploy writes the device and reboots it, so each run needs its own hardware appr
 Build never talks to the device.
 
 `python3 tools/lab-build.py boot-chain --backup-dir DIR --out OUT` builds the Lidar
-boot-chain images from a `lidar_prepare.py backup` directory. Kaeru patches `DIR/lk_a.bin`
+boot-chain images from a stock backup directory such as the `backup/` stage of
+[tools/lidar_lab.py](../../tools/lidar_lab.py) (the lab gates that
+`tools/lab-install.py` runs) leaves under the session directory. Kaeru patches `DIR/lk_a.bin`
 into `lidar-kaeru.bin` and Koboreru uses `DIR/tee1.bin` as its donor for
 `tee-payload-lidar.img`. It refuses a missing donor, or one that does not match the backup
 manifest when the manifest is present. It builds in a scratch copy under `work/`, never in
@@ -238,9 +240,26 @@ default it runs in the build image with the pinned Arm GNU toolchains from `work
 and a venv of pinned Python packages under `work/`; `--no-container` uses host tools. OUT
 receives both images, `SHA256SUMS` and `provenance.json` (source heads from the lock, donor
 and toolchain digests). OUT must sit outside any git checkout or under its `private/`,
-because the images embed Amazon LK and TEE bytes. The command ends by printing the
-`--kaeru`, `--kaeru-sha256`, `--koboreru` and `--koboreru-sha256` flags for
-`lidar_prepare.py`.
+because the images embed Amazon LK and TEE bytes. The install flow takes the chain from
+the published Amonet ZIP instead; this command serves the separate chain experiment.
+
+## Upstream pull requests
+
+`integration.json` may list `upstream_prs` for a repository. `integrate.py rebuild`
+merges the base, then each listed upstream PR in order, then the topic branches, so
+the integration branch carries the upstream state our topics sit on. The lock records
+each PR head, and `check-lock` verifies it. The manifest pins:
+
+| Repo | Base | Upstream PRs, in merge order |
+| --- | --- | --- |
+| LibreEcho-Platform | `upstream/release/0.15.0` | #329, #330, #331, #332; the Lidar topic sits on #329 |
+| LibreEcho-UI | `upstream/release/0.15.0` | #577, #578, #579, #580, #581, #582; the wake topic sits on a merge of #577 and #580 |
+| LibreEcho | `upstream/release/0.15.0` | #395, #396, #399; the topics sit on #396 |
+| LibreEcho-Linux | `upstream/feature/linux-6.18-0.15` | none; the base is the Linux PR #20 branch itself |
+
+The UI wake topic (`feat/wake-word-selection`) also needs Platform's
+`feat/micro-wake-word`, so the Platform PRs must merge before the UI wake PR builds
+against the integration branch.
 
 ## Recipes
 
