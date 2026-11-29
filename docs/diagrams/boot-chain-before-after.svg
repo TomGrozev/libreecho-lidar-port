@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" data-diagram="architecture-delta" role="img" aria-labelledby="boot-chain-before-after-title boot-chain-before-after-desc" id="boot-chain-before-after-root">
-        <title id="boot-chain-before-after-title">Boot chain before and after lidar_prepare.py install</title>
+        <title id="boot-chain-before-after-title">Boot chain before and after Amonet ZIP install</title>
         <desc id="boot-chain-before-after-desc">Two snapshots of the Lidar boot chain: the stock chain, and the chain after install where the preloader becomes the signed 2019 image, tee1 becomes Koboreru plus the stock tail, and the stock LK becomes the Kaeru LK stage in expdb; BROM and the stock boot_a / boot_b are unchanged.</desc>
         <defs>
       <style>#boot-chain-before-after-root { --color-paper: #ECEFF4;
@@ -32,7 +32,7 @@
         <text x="40" y="52" fill="#2E3440" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600">Before</text>
         <text x="40" y="72" fill="#55637D" font-size="10" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">stock chain</text>
         <text x="352" y="52" fill="#2E3440" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600">Changes</text>
-        <text x="352" y="72" fill="#8C2F3C" font-size="10" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace">lidar_prepare.py install</text>
+        <text x="352" y="72" fill="#8C2F3C" font-size="10" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace">Amonet ZIP install</text>
         <text x="632" y="52" fill="#2E3440" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600">After</text>
         <text x="632" y="72" fill="#55637D" font-size="10" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">install applied · BOOT1 never written</text>
 

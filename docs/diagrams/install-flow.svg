@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="install-flow-title install-flow-desc" id="install-flow-root">
         <title id="install-flow-title">LibreEcho install flow with recovery paths</title>
-        <desc id="install-flow-desc">Twelve numbered install steps: enter BROM, identify, backup, read the stock boot image boot_a, build the boot-chain images from lk_a and tee1, build the lab OTA, drill, power-cycle and stock-boot, install, confirm, install LibreEcho, validate; a failed check or a refusal leads to Recovery and a restore back to BROM.</desc>
+        <desc id="install-flow-desc">Twelve numbered install steps: enter BROM, identify, backup, read the stock boot image boot_a, optionally build the boot-chain images from lk_a and tee1 for the separate chain experiment, build the lab OTA, drill, power-cycle and stock-boot, install the chain from the pinned Amonet ZIP, confirm, install LibreEcho, validate; a failed check or a refusal leads to Recovery and a restore back to BROM.</desc>
         <defs>
       <style>#install-flow-root { --color-paper:   #ECEFF4;
       --color-paper-2: #E5E9F0;
@@ -115,7 +115,7 @@
   <rect x="72" y="348" width="20" height="12" rx="2" fill="none" stroke="#2e3440" stroke-opacity="0.4" stroke-width="0.8"/>
   <text x="82" y="357" fill="#2e3440" fill-opacity="0.8" font-size="7" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">09</text>
   <text x="144" y="378" fill="#2E3440" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Install chain</text>
-  <text x="144" y="398" fill="#434C5E" font-size="9" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle">--dry-run first</text>
+  <text x="144" y="398" fill="#434C5E" font-size="9" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle">Amonet ZIP · dry-run first</text>
   <rect x="264" y="340" width="160" height="80" rx="6" fill="#ECEFF4"/>
   <rect x="264" y="340" width="160" height="80" rx="6" fill="#E5E9F0" stroke="#2E3440" stroke-width="1"/>
   <rect x="272" y="348" width="20" height="12" rx="2" fill="none" stroke="#2e3440" stroke-opacity="0.4" stroke-width="0.8"/>
