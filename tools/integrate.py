@@ -557,6 +557,55 @@ def merge_into_integration(ip, ref, subject, label, hint_path):
     raise Fail(f"merge conflict while merging {label} (left in progress)")
 
 
+def generate_bases(repo_dir, repo, do_fetch):
+    """Materialize fork-held base branches declared in the manifest.
+
+    A base is a merge of fix branches and upstream PR heads that a Lidar topic
+    stacks on. It is a local build artifact, never pushed: anyone running
+    `rebuild` regenerates it from this declaration. Returns the map of base
+    branch name to head sha.
+    """
+    result = {}
+    for name, spec in repo.get("bases", {}).items():
+        parts = []
+        for number in spec.get("upstream_prs", []):
+            ref = upstream_pr_ref(number)
+            if not rev(repo_dir, ref):
+                raise Fail(f"base {name}: upstream PR #{number} ref {ref} missing; fetch first")
+            parts.append((f"upstream PR #{number}", ref))
+        for branch in spec.get("branches", []):
+            if not branch_exists(repo_dir, branch):
+                raise Fail(f"base {name}: branch {branch} missing")
+            parts.append((branch, f"refs/heads/{branch}"))
+        start = repo["base"]
+        start_sha = rev(repo_dir, f"{start}^{{commit}}")
+        if not start_sha:
+            raise Fail(f"base {name}: start ref {start} does not resolve")
+        # Build in a temporary worktree so merges and rerere behave exactly as
+        # they do for the integration branch.
+        tmp = repo_dir.parent / (repo_dir.name + "-basegen")
+        if tmp.exists():
+            git(repo_dir, "worktree", "remove", "--force", str(tmp), check=False)
+        proc = git(repo_dir, "worktree", "add", "--detach", str(tmp), start_sha, check=False)
+        if proc.returncode != 0:
+            raise Fail(f"base {name}: cannot create temp worktree: {proc.stderr.strip()}")
+        try:
+            git(tmp, "config", "rerere.enabled", "true")
+            git(tmp, "config", "rerere.autoupdate", "true")
+            git(tmp, "checkout", "-B", name, start_sha)
+            for label, ref in parts:
+                merge_into_integration(
+                    tmp, ref, f"Merge {label} into {name}", label, repo["path"],
+                )
+            head = rev(tmp, "HEAD")
+            git(repo_dir, "branch", "-f", name, head)
+            result[name] = head
+            print(f"   generated base {name} @ {head[:10]}")
+        finally:
+            git(repo_dir, "worktree", "remove", "--force", str(tmp), check=False)
+    return result
+
+
 def rebuild_repo(ws, repo, do_fetch):
     repo_dir = ws / repo["path"]
     base = repo["base"]
@@ -592,6 +641,8 @@ def rebuild_repo(ws, repo, do_fetch):
         proc = git(repo_dir, "fetch", "--tags", default, check=False)
         if proc.returncode != 0:
             raise Fail(f"git fetch --tags {default}: {proc.stderr.strip() or 'failed'}")
+
+    generate_bases(repo_dir, repo, do_fetch)
 
     base_sha = rev(repo_dir, f"{base}^{{commit}}")
     if not base_sha:

@@ -75,13 +75,44 @@ and PR.
 | --- | --- |
 | `fix/<area>-<short>` | One fix per branch. It needs its own manifest entry and its own PR, so it can merge before or without the rest. |
 | `feat/<name>` | A general feature that is not Lidar-specific. It needs its own manifest entry and its own PR. |
-| `feature/lidar-support` | Lidar work, experimental. In Platform and Linux it starts from the fork's local `base/lidar-fixes` merge ref, which merges only the fixes Lidar needs, so its manifest entry has no `base`. In UI and LibreEcho it starts from the repository base. |
+| `feature/lidar-support` | Lidar work, experimental. In Platform and Linux it stacks on the generated `base/lidar-fixes`; in LibreEcho on the generated `lidar-base`; its manifest `topics` entry sets `base` to that base. In UI it starts from the repository base. |
 | `feat/lidar-radio` | Thread/Zigbee radio work, stacked on `feature/lidar-support` and merged after it. It is its own later PR, not part of the first stack. |
 
-`base/lidar-fixes` is a local ref in the Platform and Linux forks, not a topic
-and not a manifest entry. It is the merge of the fix branches that the Lidar
-tree needs. A new Lidar dependency joins the ref, then `feature/lidar-support`
-rebases onto it.
+### Generated base branches
+
+A base branch is a merge of the fix branches and upstream PR heads that a Lidar
+topic stacks on. It is a **local build artifact, never pushed and never a PR**:
+the manifest declares it and `rebuild` generates it, so anyone who clones the
+port repo and runs `rebuild` gets the same base. The fork carries only the topic
+branches.
+
+Each base is declared in the repo's `bases` block in `integration.json`, keyed by
+branch name, with the parts to merge onto the repo's `base`:
+
+```json
+"bases": {
+  "base/lidar-fixes": {
+    "upstream_prs": [329],
+    "branches": ["fix/test-lab-paths", "fix/airplay-sysroot", "fix/opus-link-sysroot"]
+  }
+}
+```
+
+- `upstream_prs`: upstream PR heads merged first (fetched like the repo's other PRs).
+- `branches`: local fix branches merged next, in order.
+- LibreEcho's base is `lidar-base` (PRs #396, #399); Linux's `base/lidar-fixes`
+  merges only `fix/aic32x4-page-selector` and `fix/musb-fixes`.
+
+`rebuild` generates each base in a temporary worktree (merges + rerere), points
+the local ref at the result, then builds the integration branch on top. A new
+Lidar dependency is added to the base's `branches` list and the Lidar topic
+rebases onto the regenerated base. Because bases are generated, a re-auth or
+rebase of a fix branch only requires a `rebuild` to refresh the base; there is
+no separate base branch to maintain or force-push.
+
+`private/tools/reauth.py` reads the same `bases` block and rebuilds the bases
+merge-aware (parents remapped to the rewritten tips) before the topics, so a
+re-author also refreshes the bases.
 
 The manifest order is the merge order. `rebuild` merges each topic with
 `git merge --no-ff`, so the integration history keeps one merge commit per topic.
