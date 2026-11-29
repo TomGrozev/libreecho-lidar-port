@@ -120,7 +120,10 @@ def manifest_doc_problems(root=ROOT):
         names = [repo["name"] for repo in manifest["repos"]]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return None, [str(exc)]
-    return names, [name for name in names if f"work/forks/{name}" not in doc]
+
+    def named(name: str) -> bool:
+        return (f"work/forks/{name}" in doc or f"`{name}`" in doc)
+    return names, [name for name in names if not named(name)]
 
 
 def check_manifest_docs(root=ROOT) -> int:

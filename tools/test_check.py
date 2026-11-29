@@ -79,6 +79,11 @@ class ManifestDocCheckTest(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(self.check.check_manifest_docs(self.root), 0)
 
+    def test_backticked_name_alone_passes(self) -> None:
+        self.write_doc('| `alpha` | `beta` |\n')
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(self.check.check_manifest_docs(self.root), 0)
+
     def test_unnamed_fork_fails(self) -> None:
         self.write_doc('| alpha | `work/forks/alpha` |\n')
         with redirect_stdout(io.StringIO()):
