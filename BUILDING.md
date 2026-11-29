@@ -83,7 +83,7 @@ From a fresh clone:
 
    This builds Kaeru and Koboreru from the `lk_a.bin` and `tee1.bin` of the `backup` stage
    for the separate chain experiment; the install flow takes the chain from the published
-   `amonet-lidar-v1.0.0.zip`, as in [docs/install-new-lidar.md](docs/install-new-lidar.md).
+   `amonet-lidar-v1.0.2.zip`, as in [docs/install-new-lidar.md](docs/install-new-lidar.md).
    See [What `lab-build.py boot-chain` runs](#what-lab-buildpy-boot-chain-runs).
 
 8. **Deploy (optional; writes the device).**
@@ -209,7 +209,7 @@ deploy is a hardware write and reboot; the command refuses without `--yes`.
 ## What `lab-build.py boot-chain` runs
 
 `python3 tools/lab-build.py boot-chain --backup-dir DIR --out OUT` builds the two
-boot-chain stages that `bootrom-step.sh` in `amonet-lidar-v1.0.0.zip` writes. The install
+boot-chain stages that `bootrom-step.sh` in `amonet-lidar-v1.0.2.zip` writes. The install
 flow takes those stages from the published ZIP (the Amonet fork's `makedist.sh` packs the
 maintainer-supplied `bin/` donors and the Kaeru fork's `lidar-kaeru.bin`, and the result
 goes out as a GitHub release); this command builds them from source for the separate
@@ -226,8 +226,10 @@ The build copies the Kaeru and Koboreru integration worktrees to a scratch direc
 in the pinned build image. The Arm GNU Toolchain releases for `arm-none-eabi` and
 `arm-none-linux-gnueabihf` are fetched into `work/inputs/` by URL and sha256, like the other
 public inputs. The Python packages, with `liblk` pinned to a commit, go into a venv under
-`work/`. `--no-container` uses the host toolchains and Python packages instead; the
-[install guide](docs/install-new-lidar.md#what-you-need) lists them.
+`work/`. `--no-container` uses the host toolchains and Python packages instead;
+the host Python packages are `pyserial` and `pyusb`, as
+[What you need](docs/install-new-lidar.md#what-you-need) in the install guide
+lists.
 
 The output directory receives `lidar-kaeru.bin`, `tee-payload-lidar.img`, `SHA256SUMS` and
 `provenance.json`. The provenance records the source heads from the integration lock, the

@@ -16,7 +16,10 @@ at [Check the install](#check-the-install).
 > [boot-chain-safety.md](boot-chain-safety.md) first. In short: BOOT1 (eMMC boot
 > area 2) is never written; `expdb` is written only by the Amonet ZIP's
 > `bootrom-step.sh`; keep any stock backup you take, because it is the only way back
-> to stock. Stop at any refusal instead of working around it.
+> to stock. Once the chain is written, `expdb` holds the Kaeru stage: never write or
+> erase it again, and never restore the stock `expdb` alone. The port's tools refuse
+> an `expdb` that starts with the Kaeru magic `88 16 88 58`. Stop at any refusal
+> instead of working around it.
 
 LibreEcho guide links below point at the `feature/lidar-support` branch of the
 LibreEcho fork, which holds the Lidar sections until it merges upstream.
@@ -30,17 +33,17 @@ LibreEcho fork, which holds the Lidar sections until it merges upstream.
 - A way to reach the USB pads on the base board: see the LibreEcho guide's
   [Equipment](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#equipment)
   section.
-- The boot-chain archive, `amonet-lidar-v1.0.0.zip`, from the amonet fork's
+- The boot-chain archive, `amonet-lidar-v1.0.2.zip`, from the amonet fork's
   release:
 
   ```sh
-  curl -fL -o ~/Downloads/amonet-lidar-v1.0.0.zip \
-    "https://github.com/TomGrozev/amonet/releases/download/lidar-v1.0.0/amonet-lidar-v1.0.0.zip"
-  sha256sum ~/Downloads/amonet-lidar-v1.0.0.zip
+  curl -fL -o ~/Downloads/amonet-lidar-v1.0.2.zip \
+    "https://github.com/TomGrozev/amonet/releases/download/lidar-v1.0.2/amonet-lidar-v1.0.2.zip"
+  sha256sum ~/Downloads/amonet-lidar-v1.0.2.zip
   ```
 
   The digest must be
-  `c961de0b3ac4077611b8e1fcfc666f10d296efbfcb4b53f1375ebf5e5b7cf773` (1,377,967
+  `1e0ed7133563a2cf9f769622c9e9728b736486e489c6ca844a4b659f33fc47f8` (1,386,375
   bytes). The installer checks it again and refuses any other file.
 
 ### Enter BROM
@@ -54,7 +57,7 @@ A stock Lidar has no fastboot, so every install starts in the MT8167 boot ROM (B
    nothing shows, unplug the power, re-seat the connection and repeat.
 
 The LibreEcho guide's
-[Echo Plus 2nd Gen connection section](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#echo-plus-2nd-gen-lidar-1)
+[Echo Plus 2nd Gen connection section](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#echo-plus-2nd-gen-lidar)
 has the same steps with more detail.
 
 ## What the installer does to the boot chain
@@ -83,7 +86,7 @@ Follow the LibreEcho installation guide in order:
 
    ```sh
    ./run-one-shot.sh "$TAG" --target lidar \
-     --amonet-zip ~/Downloads/amonet-lidar-v1.0.0.zip \
+     --amonet-zip ~/Downloads/amonet-lidar-v1.0.2.zip \
      --fastboot-serial auto --slots both --execute-hardware
    ```
 
@@ -120,9 +123,11 @@ python3 tools/workspace.py init
 ```
 
 Run every command below from the repository root. Keep one session directory per
-unit under `private/` (gitignored), for example `private/unit1`. The files read
-from the unit are Amazon firmware: never commit or share the `.bin` and `.img`
-files.
+unit under `private/` (gitignored), for example `private/unit1`.
+[tools/lab-install.py](../tools/lab-install.py) accepts a session directory only
+under `private/`; it refuses any other path, because the session holds Amazon
+firmware read from the unit and never publishes. The files read from the unit
+are Amazon firmware: never commit or share the `.bin` and `.img` files.
 
 ### 2. Read the stock boot image
 
@@ -152,11 +157,11 @@ has the detail.
 ```sh
 python3 tools/lab-install.py private/unit1 \
     --release-dir work/builds/v<X.Y.Z> --release-tag <tag> \
-    --amonet-zip ~/Downloads/amonet-lidar-v1.0.0.zip --dry-run
+    --amonet-zip ~/Downloads/amonet-lidar-v1.0.2.zip --dry-run
 
 python3 tools/lab-install.py private/unit1 \
     --release-dir work/builds/v<X.Y.Z> --release-tag <tag> \
-    --amonet-zip ~/Downloads/amonet-lidar-v1.0.0.zip --yes
+    --amonet-zip ~/Downloads/amonet-lidar-v1.0.2.zip --yes
 ```
 
 To install a published release with the same gates, replace `--release-dir` and
@@ -180,6 +185,23 @@ The run goes through these stages and stops at the first refusal:
 `tools/lab-build.py boot-chain` builds Kaeru and Koboreru from source for a
 separate experiment. The install above does not use those images; it takes the
 chain from the Amonet ZIP.
+
+### Reruns and recovery
+
+- The gates assume a stock unit: `backup`, `drill` and `stock-boot` read and
+  rewrite stock boot-chain contents. Rerun the lab path only on a unit that
+  still boots stock firmware. A unit already on the Kaeru chain starts in
+  fastboot (hold **Action** at power-on) and skips the chain step, so a
+  reinstall there runs the installer alone.
+- If a stage refuses or fails, keep the session directory, fix the cause, and
+  rerun with the same session path so the reports stay together. Every write
+  stage verifies its readback before the next stage starts.
+- To reinstall LibreEcho over an existing install, rerun the installer step
+  (`--reinstall` on the one-shot installer); the boot-chain step does not run
+  again. The LibreEcho guide's troubleshooting section lists the recovery
+  routes for each failure.
+- Each real run writes the device, so approve each one separately, as
+  [boot-chain-safety.md](boot-chain-safety.md) requires.
 
 ## Check the install
 
