@@ -385,6 +385,7 @@ class Source:
             'integration_path': self.entry['integration_path'],
             'base_ref': self.entry.get('base_ref'),
             'base_sha': self.entry.get('base_sha'),
+            'upstream_prs': self.entry.get('upstream_prs', []),
             'topics': self.entry.get('topics', []),
             'head': self.head,
             'dirty': self.dirty,
@@ -1071,7 +1072,10 @@ def run_build(args) -> int:
                      'sha256': sha256_file(lock_path),
                      'generated': lock.get('generated'),
                      'heads': {name: entry.get('head')
-                               for name, entry in lock['repos'].items()}},
+                               for name, entry in lock['repos'].items()},
+                     'upstream_prs': {name: entry.get('upstream_prs', [])
+                                      for name, entry in lock['repos'].items()
+                                      if entry.get('upstream_prs')}},
             'sources': {role: source.record() for role, source in sources.items()},
             'local': local_input_record(local),
             'product': {

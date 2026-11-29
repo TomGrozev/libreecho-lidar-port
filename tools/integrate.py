@@ -37,6 +37,11 @@ SCHEMA_VERSION = 1
 LOCK_REL = "work/integration/integration.lock.json"
 
 
+def upstream_pr_ref(number):
+    """The local ref upstream PR `number` is fetched into."""
+    return f"refs/heads/upstream-pr/{number}"
+
+
 class Fail(Exception):
     """A repo-scoped failure: report it, keep going with other repos."""
 
@@ -144,6 +149,13 @@ def load_manifest(ws):
         for topic in repo["topics"]:
             if "branch" not in topic:
                 raise Fail(f"{path}: {repo['name']}: topic missing 'branch'")
+        prs = repo.get("upstream_prs", [])
+        if not isinstance(prs, list) or any(
+                not isinstance(number, int) or isinstance(number, bool) or number <= 0
+                for number in prs):
+            raise Fail(f"{path}: {repo['name']}: upstream_prs must be positive integers")
+        if len(set(prs)) != len(prs):
+            raise Fail(f"{path}: {repo['name']}: upstream_prs repeats a number")
     return doc
 
 
@@ -218,6 +230,11 @@ def based_on(repo_dir, base_sha, branch):
     return proc.returncode == 0
 
 
+def based_on_any(repo_dir, roots, branch):
+    """The branch contains one of the manifest roots (base or upstream PR)."""
+    return any(based_on(repo_dir, root, branch) for root in roots)
+
+
 def patch_ids(repo_dir, log_args):
     """Map commit sha to stable patch-id for the commits `git log` selects.
 
@@ -243,16 +260,16 @@ def patch_ids(repo_dir, log_args):
     return pairs
 
 
-def own_patch_ids(repo_dir, base_sha, branch, other_branches):
+def own_patch_ids(repo_dir, excluded, branch, other_branches):
     """Patch-ids of the commits unique to `branch`, not a parent topic's.
 
-    Stacked topics share their parent's commits; subtracting the other heads
-    leaves only the commits this topic adds, so a shared ancestor is not
-    mistaken for a duplicate.
+    `excluded` holds the base and upstream PR head commits. Stacked topics share
+    their parent's commits; subtracting the other heads leaves only the commits
+    this topic adds, so a shared ancestor is not mistaken for a duplicate.
     """
-    log_args = [f"{base_sha}..refs/heads/{branch}"]
+    log_args = [f"refs/heads/{branch}", "--not", *excluded]
     if other_branches:
-        log_args += ["--not", *[f"refs/heads/{b}" for b in other_branches]]
+        log_args += [f"refs/heads/{b}" for b in other_branches]
     return patch_ids(repo_dir, log_args)
 
 
@@ -281,6 +298,11 @@ def cmd_status(ws, manifest, names, strict=False):
         base = repo["base"]
         remote = base_remote(repo_dir, base)
         base_sha = rev(repo_dir, f"{base}^{{commit}}")
+        roots = [base_sha] if base_sha else []
+        for number in repo.get("upstream_prs", []):
+            sha = rev(repo_dir, upstream_pr_ref(number))
+            if sha:
+                roots.append(sha)
         kind = "" if remote else " (tag/local ref)"
         if base_sha:
             print(f"   base {base}{kind} @ {base_sha[:10]}")
@@ -322,7 +344,7 @@ def cmd_status(ws, manifest, names, strict=False):
                 if counts.returncode == 0:
                     behind, ahead = (int(x) for x in counts.stdout.split())
                     bits.append(f"ahead {ahead} behind {behind}")
-                if not based_on(repo_dir, base_sha, branch):
+                if not based_on_any(repo_dir, roots, branch):
                     bits.append(f"NOT BASED on {base}")
                     problems.append(f"{name}: topic {branch} is not based on {base}")
                 merged, unique = upstream_merged(repo_dir, base, branch)
@@ -394,13 +416,22 @@ def audit_repo(ws, repo):
 
     branches = [t["branch"] for t in repo["topics"]]
     problems = []
+    roots = [base_sha]
+    for number in repo.get("upstream_prs", []):
+        sha = rev(repo_dir, upstream_pr_ref(number))
+        if not sha:
+            problems.append(
+                f"upstream PR #{number} ref {upstream_pr_ref(number)} is missing "
+                "(fetch it?)")
+        else:
+            roots.append(sha)
     heads = {}
     for branch in branches:
         if not branch_exists(repo_dir, branch):
             problems.append(f"topic {branch} is missing")
             continue
         heads[branch] = rev(repo_dir, f"refs/heads/{branch}")
-        if not based_on(repo_dir, base_sha, branch):
+        if not based_on_any(repo_dir, roots, branch):
             problems.append(f"topic {branch} is not based on {base}")
 
         proc = git(repo_dir, "cherry", base, f"refs/heads/{branch}", check=False)
@@ -415,8 +446,11 @@ def audit_repo(ws, repo):
 
     owners = {}
     for branch in heads:
-        ids = own_patch_ids(repo_dir, base_sha, branch,
-                            [b for b in heads if b != branch])
+        # Only a stacked parent is subtracted: it really contains these commits.
+        # A parallel topic that cherry-picked one must stay visible as a duplicate.
+        parents = [b for b in heads
+                   if b != branch and based_on(repo_dir, heads[b], branch)]
+        ids = own_patch_ids(repo_dir, roots, branch, parents)
         if ids is None:
             problems.append(f"topic {branch}: patch-id computation failed")
             continue
@@ -484,6 +518,45 @@ def merge_in_progress(ip):
     return rev(ip, "MERGE_HEAD") is not None
 
 
+def merge_into_integration(ip, ref, subject, label, hint_path):
+    """Merge `ref` into the integration worktree, or fail with the conflict.
+
+    A rerere-resolved conflict is committed here; any other failure leaves the
+    merge in progress for the operator to resolve once.
+    """
+    proc = git(
+        ip, "merge", "--no-ff", "--no-edit", "-m", subject, ref, check=False,
+    )
+    if proc.returncode == 0:
+        return
+    conflicts = unmerged_paths(ip)
+    if merge_in_progress(ip) and not conflicts:
+        commit = git(ip, "commit", "--no-edit", check=False)
+        if commit.returncode != 0:
+            raise Fail(
+                f"{label} looked rerere-resolved but commit failed: "
+                f"{commit.stderr.strip()}"
+            )
+        print(f"   merged {label} (conflict auto-resolved by rerere)")
+        return
+    print(f"   CONFLICT merging {label} in {hint_path}", file=sys.stderr)
+    if conflicts:
+        print("   conflicting files:", file=sys.stderr)
+        for path in conflicts:
+            print(f"     {path}", file=sys.stderr)
+    else:
+        print(f"   merge failed without unmerged paths: {proc.stderr.strip()}",
+              file=sys.stderr)
+    print(
+        "   hint: fix the commit on the topic branch and rerun, or resolve here once\n"
+        f"         (edit, `git -C {hint_path} add <files>`, "
+        f"`git -C {hint_path} commit --no-edit`)\n"
+        "         so rerere records it, then rerun. The merge is left in progress.",
+        file=sys.stderr,
+    )
+    raise Fail(f"merge conflict while merging {label} (left in progress)")
+
+
 def rebuild_repo(ws, repo, do_fetch):
     repo_dir = ws / repo["path"]
     base = repo["base"]
@@ -501,7 +574,11 @@ def rebuild_repo(ws, repo, do_fetch):
     if remote:
         if do_fetch:
             print(f"   fetch {remote}")
-            proc = git(repo_dir, "fetch", "--no-tags", remote, check=False)
+            refspecs = [f"+refs/pull/{n}/head:{upstream_pr_ref(n)}"
+                        for n in repo.get("upstream_prs", [])]
+            proc = git(repo_dir, "fetch", "--no-tags", "--force", remote,
+                       f"+refs/heads/*:refs/remotes/{remote}/*", *refspecs,
+                       check=False)
             if proc.returncode != 0:
                 raise Fail(f"git fetch {remote}: {proc.stderr.strip() or 'failed'}")
     elif rev(repo_dir, f"{base}^{{commit}}"):
@@ -519,6 +596,17 @@ def rebuild_repo(ws, repo, do_fetch):
     base_sha = rev(repo_dir, f"{base}^{{commit}}")
     if not base_sha:
         raise Fail(f"base {base} does not resolve (fetch {remote}?)")
+
+    pr_heads = []
+    for number in repo.get("upstream_prs", []):
+        ref = upstream_pr_ref(number)
+        sha = rev(repo_dir, ref)
+        if not sha:
+            raise Fail(
+                f"upstream PR #{number} ref {ref} is missing; rerun "
+                f"without --no-fetch or run `tools/workspace.py init`"
+            )
+        pr_heads.append((number, sha))
 
     branches = [t["branch"] for t in repo["topics"]]
     missing = [b for b in branches if not branch_exists(repo_dir, b)]
@@ -559,49 +647,27 @@ def rebuild_repo(ws, repo, do_fetch):
             raise Fail(f"git worktree add: {proc.stderr.strip()}")
 
     print(f"   integration @ {base_sha[:10]} ({base})")
+    for number, sha in pr_heads:
+        merge_into_integration(
+            ip, upstream_pr_ref(number),
+            f"Merge upstream PR #{number} into integration",
+            f"upstream PR #{number}", repo["integration_path"],
+        )
+        print(f"   merged upstream PR #{number} @ {sha[:10]}")
     for topic in repo["topics"]:
         branch = topic["branch"]
-        proc = git(
-            ip, "merge", "--no-ff", "--no-edit", "-m",
-            f"Merge {branch} into integration", f"refs/heads/{branch}",
-            check=False,
+        merge_into_integration(
+            ip, f"refs/heads/{branch}", f"Merge {branch} into integration",
+            branch, repo["integration_path"],
         )
-        if proc.returncode == 0:
-            print(f"   merged {branch}")
-            continue
-
-        conflicts = unmerged_paths(ip)
-        if merge_in_progress(ip) and not conflicts:
-            commit = git(ip, "commit", "--no-edit", check=False)
-            if commit.returncode != 0:
-                raise Fail(
-                    f"merge of {branch} looked rerere-resolved but commit failed: "
-                    f"{commit.stderr.strip()}"
-                )
-            print(f"   merged {branch} (conflict auto-resolved by rerere)")
-            continue
-
-        print(f"   CONFLICT merging {branch} in {repo['integration_path']}", file=sys.stderr)
-        if conflicts:
-            print("   conflicting files:", file=sys.stderr)
-            for path in conflicts:
-                print(f"     {path}", file=sys.stderr)
-        else:
-            print(f"   merge failed without unmerged paths: {proc.stderr.strip()}", file=sys.stderr)
-        print(
-            "   hint: fix the commit on the topic branch and rerun, or resolve here once\n"
-            f"         (edit, `git -C {repo['integration_path']} add <files>`, "
-            f"`git -C {repo['integration_path']} commit --no-edit`)\n"
-            "         so rerere records it, then rerun. The merge is left in progress.",
-            file=sys.stderr,
-        )
-        raise Fail(f"merge conflict while merging {branch} (left in progress)")
+        print(f"   merged {branch}")
 
     head = rev(ip, "HEAD")
     return {
         "integration_path": repo["integration_path"],
         "base_ref": base,
         "base_sha": base_sha,
+        "upstream_prs": [{"number": number, "sha": sha} for number, sha in pr_heads],
         "topics": [{"branch": b, "sha": rev(repo_dir, f"refs/heads/{b}")} for b in branches],
         "head": head,
     }
@@ -749,8 +815,11 @@ def cmd_check_lock(ws):
     else:
         print(f"PASS manifest_sha256 {want}")
 
+    by_name = {repo["name"]: repo for repo in manifest["repos"]}
     for name, entry in lock.get("repos", {}).items():
         ip = ws / entry.get("integration_path", "")
+        repo = by_name.get(name)
+        repo_dir = ws / repo["path"] if repo else None
         problems = []
         if not ip.is_dir() or not is_git_repo(ip):
             problems.append("worktree missing")
@@ -761,6 +830,33 @@ def cmd_check_lock(ws):
             changed = dirty_paths(ip)
             if changed:
                 problems.append(f"dirty ({len(changed)} path(s))")
+        if repo_dir is None:
+            problems.append("repo is not in the manifest")
+        else:
+            wanted_prs = [{"number": n, "sha": rev(repo_dir, upstream_pr_ref(n))}
+                          for n in repo.get("upstream_prs", [])]
+            locked_prs = entry.get("upstream_prs", [])
+            if [p["number"] for p in wanted_prs] != [p.get("number") for p in locked_prs]:
+                problems.append("upstream PR list differs from the manifest")
+            else:
+                for wanted, locked in zip(wanted_prs, locked_prs, strict=True):
+                    if wanted["sha"] != locked.get("sha"):
+                        problems.append(
+                            f"upstream PR #{wanted['number']} moved to "
+                            f"{(wanted['sha'] or 'missing')[:10]} "
+                            f"(lock {str(locked.get('sha'))[:10]})"
+                        )
+            wanted_topics = {t["branch"]: rev(repo_dir, f"refs/heads/{t['branch']}")
+                             for t in repo["topics"]}
+            locked_topics = {t.get("branch"): t.get("sha") for t in entry.get("topics", [])}
+            for branch, sha in wanted_topics.items():
+                if branch not in locked_topics:
+                    problems.append(f"topic {branch} is not in the lock")
+                elif sha != locked_topics[branch]:
+                    problems.append(
+                        f"topic {branch} moved to {(sha or 'missing')[:10]} "
+                        f"(lock {str(locked_topics[branch])[:10]})"
+                    )
         if problems:
             ok = False
             print(f"FAIL {name}: " + "; ".join(problems))

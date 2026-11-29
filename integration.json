@@ -8,7 +8,8 @@
       "upstream_url": "https://github.com/aslater3/LibreEcho-Platform.git",
       "path": "work/forks/LibreEcho-Platform",
       "integration_path": "work/integration/LibreEcho-Platform",
-      "base": "upstream/main",
+      "base": "upstream/release/0.15.0",
+      "upstream_prs": [329, 330, 331, 332],
       "in_ota": true,
       "topics": [
         {"branch": "fix/test-lab-paths", "scope": "general"},
@@ -26,7 +27,8 @@
       "upstream_url": "https://github.com/aslater3/LibreEcho-UI.git",
       "path": "work/forks/LibreEcho-UI",
       "integration_path": "work/integration/LibreEcho-UI",
-      "base": "upstream/main",
+      "base": "upstream/release/0.15.0",
+      "upstream_prs": [577, 578, 579, 580, 581, 582],
       "in_ota": true,
       "topics": [
         {"branch": "fix/buttond-privacy-latch", "scope": "general"},
@@ -43,7 +45,7 @@
       "upstream_url": "https://github.com/aslater3/LibreEcho-Linux.git",
       "path": "work/forks/LibreEcho-Linux",
       "integration_path": "work/integration/LibreEcho-Linux",
-      "base": "base/linux-6.18.64",
+      "base": "upstream/feature/linux-6.18-0.15",
       "in_ota": true,
       "topics": [
         {"branch": "fix/8250-mtk-serial", "scope": "general"},
@@ -59,10 +61,10 @@
       "upstream_url": "https://github.com/aslater3/LibreEcho.git",
       "path": "work/forks/LibreEcho",
       "integration_path": "work/integration/LibreEcho",
-      "base": "upstream/main",
+      "base": "upstream/release/0.15.0",
+      "upstream_prs": [395, 396, 399],
       "in_ota": true,
       "topics": [
-        {"branch": "fix/general-fixes-from-lidar-port", "scope": "general"},
         {"branch": "feat/micro-wake-word", "scope": "general"},
         {"branch": "feat/build-container", "scope": "general"},
         {"branch": "feature/lidar-support", "scope": "lidar"},

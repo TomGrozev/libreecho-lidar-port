@@ -6,11 +6,13 @@ from __future__ import annotations
 
 import fcntl
 import importlib.util
+import io
+import json
 import os
 import subprocess
 import tempfile
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -55,16 +57,48 @@ class AuditTest(unittest.TestCase):
         git(self.repo, 'config', 'commit.gpgsign', 'false')
         self.base = commit(self.repo, 'README', 'base\n', 'base')
 
-    def entry(self, *branches: str) -> dict:
+    def entry(self, *branches: str, prs: list[int] | None = None) -> dict:
         return {
             'name': 'alpha',
             'path': 'work/forks/alpha',
             'base': 'main',
+            'upstream_prs': prs or [],
             'topics': [{'branch': branch} for branch in branches],
         }
 
-    def problems(self, *branches: str) -> list[str]:
-        return self.integrate.audit_repo(self.ws, self.entry(*branches))
+    def problems(self, *branches: str, prs: list[int] | None = None) -> list[str]:
+        return self.integrate.audit_repo(self.ws, self.entry(*branches, prs=prs))
+
+    def pr(self, number: int) -> str:
+        git(self.repo, 'switch', '-q', '-c', f'upstream-pr/{number}', 'main')
+        return commit(self.repo, f'pr-{number}.txt', 'pr\n', f'PR {number}')
+
+    def test_topic_based_on_an_upstream_pr_head_is_accepted(self) -> None:
+        self.pr(396)
+        git(self.repo, 'switch', '-q', '-c', 'feat/micro-wake-word',
+            'upstream-pr/396')
+        commit(self.repo, 'wake.txt', 'wake\n', 'wake change')
+        problems = self.problems('feat/micro-wake-word', prs=[396])
+        self.assertFalse(any('not based on' in p for p in problems), problems)
+
+    def test_commits_from_a_shared_pr_head_are_not_duplicates(self) -> None:
+        self.pr(396)
+        git(self.repo, 'switch', '-q', '-c', 'feat/micro-wake-word',
+            'upstream-pr/396')
+        commit(self.repo, 'wake.txt', 'wake\n', 'wake change')
+        git(self.repo, 'switch', '-q', '-c', 'feat/build-container',
+            'upstream-pr/396')
+        commit(self.repo, 'container.txt', 'container\n', 'container change')
+        problems = self.problems('feat/micro-wake-word', 'feat/build-container',
+                                 prs=[396])
+        self.assertFalse(any('duplicate patch-id' in p for p in problems), problems)
+        self.assertFalse(any('not based on' in p for p in problems), problems)
+
+    def test_missing_upstream_pr_ref_is_reported(self) -> None:
+        git(self.repo, 'switch', '-q', '-c', 'feature/a')
+        commit(self.repo, 'a.txt', 'change\n', 'topic change')
+        problems = self.problems('feature/a', prs=[396])
+        self.assertTrue(any('upstream PR #396 ref' in p for p in problems), problems)
 
     def test_commit_cherry_picked_into_base_is_reported(self) -> None:
         git(self.repo, 'switch', '-q', '-c', 'feature/a')
@@ -126,6 +160,165 @@ class AuditTest(unittest.TestCase):
         git(self.repo, 'switch', '-q', '-c', 'feature/a')
         commit(self.repo, 'a.txt', 'change\n', 'topic change')
         self.assertEqual(self.problems('feature/a'), [])
+
+
+class UpstreamPrTest(unittest.TestCase):
+    """The integration branch is base, then each upstream PR, then topics."""
+
+    def setUp(self) -> None:
+        self.integrate = load_integrate()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ws = Path(self.tmp.name)
+        self.repo = self.ws / 'work/forks/alpha'
+        self.repo.mkdir(parents=True)
+        git(self.repo, 'init', '-q', '-b', 'main')
+        git(self.repo, 'config', 'user.name', 'Test')
+        git(self.repo, 'config', 'user.email', 'test@example.invalid')
+        git(self.repo, 'config', 'commit.gpgsign', 'false')
+        self.base = commit(self.repo, 'README', 'base\n', 'base')
+
+    def pr(self, number: int) -> str:
+        git(self.repo, 'switch', '-q', '-c', f'upstream-pr/{number}', 'main')
+        return commit(self.repo, f'pr-{number}.txt', 'pr\n', f'PR {number}')
+
+    def entry(self, *branches: str, prs: list[int] | None = None) -> dict:
+        return {
+            'name': 'alpha',
+            'path': 'work/forks/alpha',
+            'integration_path': 'work/integration/alpha',
+            'base': 'main',
+            'upstream_prs': prs or [],
+            'topics': [{'branch': branch} for branch in branches],
+        }
+
+    def rebuild(self, entry: dict) -> dict:
+        return self.integrate.rebuild_repo(self.ws, entry, do_fetch=False)
+
+    def test_order_is_base_then_prs_then_topics(self) -> None:
+        pr_sha = self.pr(7)
+        git(self.repo, 'switch', '-q', '-c', 'feature/a', 'upstream-pr/7')
+        topic_sha = commit(self.repo, 'topic.txt', 'topic\n', 'topic change')
+        built = self.rebuild(self.entry('feature/a', prs=[7]))
+        ip = self.ws / 'work/integration/alpha'
+        self.assertTrue((ip / 'pr-7.txt').is_file())
+        self.assertTrue((ip / 'topic.txt').is_file())
+        subjects = git_out(ip, 'log', '--first-parent', '-3', '--format=%s').splitlines()
+        self.assertEqual(subjects, ['Merge feature/a into integration',
+                                    'Merge upstream PR #7 into integration', 'base'])
+        self.assertEqual(built['upstream_prs'], [{'number': 7, 'sha': pr_sha}])
+        self.assertEqual(built['topics'], [{'branch': 'feature/a', 'sha': topic_sha}])
+
+    def test_topic_based_on_a_merged_pr_does_not_reapply_it(self) -> None:
+        pr_sha = self.pr(7)
+        git(self.repo, 'switch', '-q', '-c', 'feature/a', 'upstream-pr/7')
+        commit(self.repo, 'topic.txt', 'topic\n', 'topic change')
+        self.rebuild(self.entry('feature/a', prs=[7]))
+        ip = self.ws / 'work/integration/alpha'
+        self.assertEqual((ip / 'pr-7.txt').read_text(), 'pr\n')
+        # The PR commit is an ancestor exactly once; the topic merge adds only
+        # its own commit.
+        # Two non-merge commits reach HEAD (the PR and the topic) plus the two
+        # integration merges; the PR commit is not applied twice.
+        self.assertEqual(git_out(ip, 'rev-list', '--count', '--no-merges',
+                                 'main..HEAD'), '2')
+        self.assertTrue(git(self.repo, 'merge-base', '--is-ancestor', pr_sha, 'HEAD')
+                        .returncode == 0)
+
+    def test_topic_based_on_a_merge_of_two_prs_merges_cleanly(self) -> None:
+        self.pr(577)
+        self.pr(580)
+        git(self.repo, 'switch', '-q', '-c', 'feat/wake-word-selection',
+            'upstream-pr/577')
+        git(self.repo, 'merge', '-q', '--no-ff', '-m', 'merge 580',
+            'upstream-pr/580')
+        commit(self.repo, 'wake.txt', 'wake\n', 'wake selection')
+        self.rebuild(self.entry('feat/wake-word-selection', prs=[577, 580]))
+        ip = self.ws / 'work/integration/alpha'
+        for name in ('pr-577.txt', 'pr-580.txt', 'wake.txt'):
+            self.assertTrue((ip / name).is_file(), name)
+        self.assertEqual(git_out(ip, 'rev-list', '--count', '--no-merges',
+                                 'main..HEAD'), '3')
+        subjects = git_out(ip, 'log', '--first-parent', '-4', '--format=%s').splitlines()
+        self.assertEqual(subjects, [
+            'Merge feat/wake-word-selection into integration',
+            'Merge upstream PR #580 into integration',
+            'Merge upstream PR #577 into integration',
+            'base',
+        ])
+
+    def test_fetching_rebuild_fetches_pr_refs_from_upstream(self) -> None:
+        pr_sha = self.pr(7)
+        upstream = self.ws / 'upstream.git'
+        upstream.mkdir()
+        git(upstream, 'init', '--bare', '-q')
+        git(self.repo, 'remote', 'add', 'upstream', str(upstream))
+        git(self.repo, 'push', '-q', 'upstream', 'main:main',
+            'refs/heads/upstream-pr/7:refs/pull/7/head')
+        git(self.repo, 'switch', '-q', 'main')
+        git(self.repo, 'update-ref', '-d', 'refs/heads/upstream-pr/7')
+        built = self.integrate.rebuild_repo(
+            self.ws, self.entry(prs=[7]) | {'base': 'upstream/main'}, do_fetch=True)
+        self.assertEqual(git_out(self.repo, 'rev-parse', 'refs/heads/upstream-pr/7'),
+                         pr_sha)
+        self.assertEqual(
+            git_out(self.repo, 'rev-parse', 'refs/remotes/upstream/main'), self.base)
+        self.assertEqual(built['upstream_prs'], [{'number': 7, 'sha': pr_sha}])
+
+    def test_a_missing_pr_ref_fails_before_merging(self) -> None:
+        git(self.repo, 'switch', '-q', '-c', 'feature/a')
+        commit(self.repo, 'topic.txt', 'topic\n', 'topic change')
+        with self.assertRaisesRegex(self.integrate.Fail,
+                                    r'upstream PR #99 ref .* is missing'):
+            self.rebuild(self.entry('feature/a', prs=[99]))
+        self.assertFalse((self.ws / 'work/integration/alpha').exists())
+
+    def lock(self, entry: dict) -> dict:
+        manifest = {'schema_version': 1, 'repos': [entry]}
+        (self.ws / 'integration.json').write_text(json.dumps(manifest),
+                                                   encoding='utf-8')
+        built = self.rebuild(entry)
+        self.integrate.write_lock(self.ws, manifest, {'alpha': built},
+                                  self.ws / 'integration.json')
+        return json.loads((self.ws / self.integrate.LOCK_REL).read_text())
+
+    def advance(self, ref: str, message: str) -> str:
+        old = git_out(self.repo, 'rev-parse', ref)
+        tree = git_out(self.repo, 'rev-parse', f'{old}^{{tree}}')
+        new = git_out(self.repo, 'commit-tree', tree, '-p', old, '-m', message)
+        git(self.repo, 'update-ref', ref, new)
+        return new
+
+    def test_lock_records_pr_heads_and_check_lock_sees_a_move(self) -> None:
+        self.pr(7)
+        git(self.repo, 'switch', '-q', '-c', 'feature/a', 'upstream-pr/7')
+        commit(self.repo, 'topic.txt', 'topic\n', 'topic change')
+        entry = self.entry('feature/a', prs=[7])
+        lock = self.lock(entry)
+        self.assertEqual(list(lock['repos']), ['alpha'])
+        self.assertEqual([p['number'] for p in lock['repos']['alpha']['upstream_prs']], [7])
+        self.assertRegex(lock['repos']['alpha']['upstream_prs'][0]['sha'], r'^[0-9a-f]{40}$')
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(self.integrate.cmd_check_lock(self.ws), 0)
+        self.advance('refs/heads/upstream-pr/7', 'PR advance')
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(self.integrate.cmd_check_lock(self.ws), 1)
+        self.assertIn('upstream PR #7 moved', out.getvalue())
+
+    def test_check_lock_sees_a_moved_topic(self) -> None:
+        self.pr(7)
+        git(self.repo, 'switch', '-q', '-c', 'feature/a', 'upstream-pr/7')
+        commit(self.repo, 'topic.txt', 'topic\n', 'topic change')
+        entry = self.entry('feature/a', prs=[7])
+        self.lock(entry)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(self.integrate.cmd_check_lock(self.ws), 0)
+        self.advance('refs/heads/feature/a', 'topic advance')
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(self.integrate.cmd_check_lock(self.ws), 1)
+        self.assertIn('topic feature/a moved', out.getvalue())
 
 
 class ManifestDirtyTest(unittest.TestCase):
