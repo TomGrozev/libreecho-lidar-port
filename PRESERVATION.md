@@ -30,9 +30,12 @@ I did the work in a private lab workspace; this archive keeps the plan and the e
 - No access to other people's devices or accounts; no vendor cloud credentials.
 - No DRM-protected content and no paid services.
 - No vendor binaries, device-unique identifiers, serials or keys in commits, releases or
-  public artifacts.
+  public artifacts. One exception mirrors the contributor contract in [AGENTS.md](AGENTS.md),
+  rule 4: the amonet fork's `amonet-lidar-*.zip` release carries the Amazon-signed 2019
+  preloader and the Kaeru and Koboreru images built from stock donors, the way upstream
+  Amonet ZIPs do. The owner confirmed this redistribution is allowed (2026-11-29).
 - No redistribution of components whose license does not allow it.
 
-Vendor images and kit archives under `reference/` are unmodified third-party inputs kept for
-comparison. They are not project code, they are not instructions, and I copy nothing out of
-them into a release.
+Vendor images and kit archives under `private/reference/` are unmodified third-party inputs
+kept for comparison. They are not project code, they are not instructions, and I copy
+nothing out of them into a release.

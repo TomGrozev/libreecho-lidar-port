@@ -37,7 +37,7 @@ relates to the boot chain.
 | [docs/plan.md](docs/plan.md) | The phase plan and gates. A frozen record, not a work queue. |
 | [docs/boot-chain-safety.md](docs/boot-chain-safety.md) | The rules for every boot-chain write. |
 | `lab-notes/` | The generated phase records. Do not edit by hand. |
-| `tools/` | The workspace, integration and lab-build tools. |
+| `tools/` | The workspace, integration, lab-build and lab-install tools. |
 | [integration.json](integration.json) | The forks, their bases and their topic branches in merge order. |
 | `work/` | Gitignored, regenerable: fork clones, integration worktrees, inputs, build output. |
 | `private/` | Gitignored, maintainer-only: the stock backup, signing keys and raw lab records. |
