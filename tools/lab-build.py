@@ -1722,8 +1722,15 @@ class Adb:
         # The TTS payload is 160 MB and Wi-Fi adb delivers 0.1-0.4 MB/s, so a
         # single push can legitimately run for half an hour; the old 900 s cap
         # failed mid-transfer on a working link.
-        output = self.run('push', str(local), remote, timeout=timeout)
-        self.log.line('INFO', f'push {local.name}: {output.strip().splitlines()[-1]}')
+        proc = subprocess.run([self.binary, '-s', self.host, 'push', str(local), remote],
+                              capture_output=True, text=True, errors='replace',
+                              timeout=timeout, check=False)
+        output = (proc.stdout + proc.stderr).strip()
+        (self.out_dir / 'push.log').write_text(output, encoding='utf-8')
+        if proc.returncode != 0 or not output:
+            raise Fail(f'push {local.name} -> {remote} failed '
+                       f'(exit {proc.returncode}): {output.splitlines()[-1] if output else "no output"}')
+        self.log.line('INFO', f'push {local.name}: {output.splitlines()[-1]}')
 
 
 def slot_of(adb: Adb) -> str:
@@ -1787,7 +1794,7 @@ def cmd_deploy(args) -> int:
     host = device_host(args, local)
     if not host:
         raise Fail('no device host: pass --host HOST, set device_host in '
-                   'private/local.json, or set LAB_DEVICE_HOST')
+                   'private/local.json, or set LAB_DEVICE_HOST (alias LIDAR_WIFI)')
     banner = (
         '\n'
         '!!!!! DEPLOY WRITES THE DEVICE AND REBOOTS IT !!!!!\n'
@@ -1967,7 +1974,8 @@ def main(argv=None) -> int:
                             allow_abbrev=False)
     deploy.add_argument('version', help='built version, e.g. 0.2.46')
     deploy.add_argument('--host', help='device adb host:port '
-                                       '(or device_host in private/local.json)')
+                                       '(or device_host in private/local.json, '
+                                       'or LAB_DEVICE_HOST/LIDAR_WIFI)')
     deploy.add_argument('--yes', action='store_true',
                         help='confirm writing the inactive boot slot and rebooting')
     deploy.add_argument('--workspace', help='workspace root (default: this checkout)')
