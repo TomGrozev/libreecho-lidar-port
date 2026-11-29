@@ -104,16 +104,16 @@ branch name, with the parts to merge onto the repo's `base`:
   merges only `fix/aic32x4-page-selector` and `fix/musb-fixes`; UI's `base/wake-word`
   (PRs #577, #580) carries `feat/wake-word-selection`.
 
-`rebuild` generates each base in a temporary worktree (merges + rerere), points
-the local ref at the result, then builds the integration branch on top. A new
-Lidar dependency is added to the base's `branches` list and the Lidar topic
-rebases onto the regenerated base. Because bases are generated, a re-auth or
-rebase of a fix branch only requires a `rebuild` to refresh the base; there is
-no separate base branch to maintain or force-push.
+`rebuild` keeps a base that still holds every input with only merges on top, so
+the topics stacked on it (and a signed rewrite of it) stay valid. When an input
+moves, it regenerates the base in a temporary worktree (merges + rerere), points
+the local ref at the result, then builds the integration branch on top; the
+topics that stack on it must then be rebased onto the new base. A new Lidar
+dependency is added to the base's `branches` list. There is no separate base
+branch to maintain or force-push.
 
-`private/tools/reauth.py` reads the same `bases` block and rebuilds the bases
-merge-aware (parents remapped to the rewritten tips) before the topics, so a
-re-author also refreshes the bases.
+`private/tools/reauth.py` reads the same `bases` block and signs the base merges
+before the topics. It keeps the upstream PR and fix branch commits unchanged.
 
 The manifest order is the merge order. `rebuild` merges each topic with
 `git merge --no-ff`, so the integration history keeps one merge commit per topic.

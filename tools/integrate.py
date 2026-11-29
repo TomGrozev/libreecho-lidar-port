@@ -581,6 +581,13 @@ def generate_bases(repo_dir, repo, do_fetch):
         start_sha = rev(repo_dir, f"{start}^{{commit}}")
         if not start_sha:
             raise Fail(f"base {name}: start ref {start} does not resolve")
+        old = rev(repo_dir, f"refs/heads/{name}")
+        if old and base_is_current(repo_dir, old, start_sha, [ref for _, ref in parts]):
+            # Regenerating would mint new merge commits and strand the topics
+            # (and any signed rewrite of the base) that stack on this one.
+            result[name] = old
+            print(f"   base {name} @ {old[:10]} is current")
+            continue
         # Build in a temporary worktree so merges and rerere behave exactly as
         # they do for the integration branch.
         tmp = repo_dir.parent / (repo_dir.name + "-basegen")
@@ -599,7 +606,6 @@ def generate_bases(repo_dir, repo, do_fetch):
                     tmp, ref, f"Merge {label} into {name}", label, repo["path"],
                 )
             head = rev(tmp, "HEAD")
-            old = rev(repo_dir, f"refs/heads/{name}")
             if old:
                 git(repo_dir, "update-ref", f"refs/heads/{name}", head, old)
             else:
@@ -609,6 +615,16 @@ def generate_bases(repo_dir, repo, do_fetch):
         finally:
             git(repo_dir, "worktree", "remove", "--force", str(tmp), check=False)
     return result
+
+
+def base_is_current(repo_dir, head, start_sha, refs):
+    """True when `head` holds every input and nothing but merges on top of them."""
+    for ancestor in [start_sha, *refs]:
+        if git(repo_dir, "merge-base", "--is-ancestor", ancestor, head, check=False).returncode != 0:
+            return False
+    extra = git_out(repo_dir, "rev-list", "--no-merges", head, f"^{start_sha}",
+                    *(f"^{ref}" for ref in refs))
+    return not extra.strip()
 
 
 def rebuild_repo(ws, repo, do_fetch):
