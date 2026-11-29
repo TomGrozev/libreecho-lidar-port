@@ -51,10 +51,10 @@ not be published; never commit it.
 [integration.json](integration.json) lists each fork, its upstream base and its topic
 branches in merge order.
 
-- Commit each change to one topic branch based on that repository's `base`. A fix that also
-  helps the MT8163 boards goes on `fix/general-fixes-from-lidar-port`; Lidar work goes on
-  `feature/lidar-support`. Any other feature gets its own `feat/*` branch, with a manifest
-  entry.
+- Commit each change to one topic branch based on that repository's `base`. Each fix gets
+  its own `fix/<area>-<short>` branch, with its own manifest entry and its own PR, so a fix
+  can merge before or without the rest. Lidar work goes on `feature/lidar-support`, which
+  is experimental. Any other feature gets its own `feat/*` branch, with a manifest entry.
 - The `integration` branch in each `work/integration/<repo>` worktree is generated. Never
   edit it by hand. Rebuild it with `python3 tools/integrate.py rebuild` and check it with
   `check-lock`.

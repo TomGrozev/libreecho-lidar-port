@@ -68,14 +68,20 @@ payload, and empty `private/local.json` entries. It exits 1 while anything is mi
 
 Each repository has one base ref in `integration.json`. A topic branch starts
 from that base unless its `topics` entry sets `base` to another topic, which
-stacks the branches in merge order:
+stacks the branches in merge order. Each fix has its own branch, manifest entry
+and PR.
 
 | Topic | Use |
 | --- | --- |
-| `fix/general-fixes-from-lidar-port` | Fixes that also help the MT8163 boards. One per repository where such fixes exist. |
+| `fix/<area>-<short>` | One fix per branch. It needs its own manifest entry and its own PR, so it can merge before or without the rest. |
 | `feat/<name>` | A general feature that is not Lidar-specific. It needs its own manifest entry and its own PR. |
-| `feature/lidar-support` | Lidar work. Where the manifest lists both, it is stacked on the general fixes topic, so it merges after it. |
+| `feature/lidar-support` | Lidar work, experimental. In Platform and Linux it starts from the fork's local `base/lidar-fixes` merge ref, which merges only the fixes Lidar needs, so its manifest entry has no `base`. In UI and LibreEcho it starts from the repository base. |
 | `feat/lidar-radio` | Thread/Zigbee radio work, stacked on `feature/lidar-support` and merged after it. It is not part of the first PR stack; the branch is kept so the work is not lost and can merge once the first stack lands. |
+
+`base/lidar-fixes` is a local ref in the Platform and Linux forks, not a topic
+and not a manifest entry. It is the merge of the fix branches that the Lidar
+tree needs. A new Lidar dependency joins the ref, then `feature/lidar-support`
+rebases onto it.
 
 The manifest order is the merge order. `rebuild` merges each topic with
 `git merge --no-ff`, so the integration history keeps one merge commit per topic.
@@ -252,10 +258,10 @@ each PR head, and `check-lock` verifies it. The manifest pins:
 
 | Repo | Base | Upstream PRs, in merge order |
 | --- | --- | --- |
-| LibreEcho-Platform | `upstream/release/0.15.0` | #329, #330, #331, #332; the Lidar topic sits on #329 |
+| LibreEcho-Platform | `upstream/release/0.15.0` | #329, #330, #331, #332; the Lidar topic sits on `base/lidar-fixes`, which includes #329 |
 | LibreEcho-UI | `upstream/release/0.15.0` | #577, #578, #579, #580, #581, #582; the wake topic sits on a merge of #577 and #580 |
 | LibreEcho | `upstream/release/0.15.0` | #395, #396, #399; the topics sit on #396 |
-| LibreEcho-Linux | `upstream/feature/linux-6.18-0.15` | none; the base is the Linux PR #20 branch itself |
+| LibreEcho-Linux | `upstream/feature/linux-6.18-0.15` | none; the Lidar topic sits on `base/lidar-fixes`, which starts from this base |
 
 The UI wake topic (`feat/wake-word-selection`) also needs Platform's
 `feat/micro-wake-word`, so the Platform PRs must merge before the UI wake PR builds
@@ -269,20 +275,24 @@ Publishing the forks is done by the maintainer's private tooling, which is not p
 repository. Nothing is pushed by the public tools: `integrate.py` and `lab-build.py` only
 read the local forks and write under `work/`.
 
-### Add a general fix
+### Add a fix
 
-1. In the fork, create or reuse the general topic from its base:
-   `git switch -c fix/general-fixes-from-lidar-port <base>`.
+1. In the fork, create the fix branch from its base:
+   `git switch -c fix/<area>-<short> <base>`.
 2. Commit the fix there.
-3. If the branch is new, add it to the repository's `topics` in `integration.json`
-   with `"scope": "general"`, in merge order.
-4. Run `integrate.py status`, then `rebuild`, then `check-lock`.
+3. Add the branch to the repository's `topics` in `integration.json` with
+   `"scope": "general"`, in merge order.
+4. If Platform or Linux Lidar needs the fix, merge it into the fork's local
+   `base/lidar-fixes` ref and rebase `feature/lidar-support` onto that ref.
+5. Run `integrate.py status`, then `rebuild`, then `check-lock`.
 
 ### Add a Lidar change
 
 1. Commit on `feature/lidar-support` in the fork.
 2. Run `integrate.py rebuild <repo>` and `check-lock`. The branch is already in the
-   manifest after the general fixes topic, so the merge order does not change.
+   manifest, so the merge order does not change.
+3. When the change needs a general fix, add the fix on its own `fix/*` branch and put
+   it on `base/lidar-fixes` first.
 
 ### Add a new feat/* topic
 
