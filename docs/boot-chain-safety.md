@@ -10,6 +10,23 @@ After Kaeru is installed, expdb holds the Kaeru LK stage (MTK magic
 erase expdb and never write `FASTBOOT_PLEASE` there on a v2 chain. Use Kaeru's own reboot
 flow and preserve expdb.
 
+The chain write has a fixed order, and each part of it is load-bearing:
+
+- The unit's stock BOOT0 is the 2023 preloader build, which enforces RPMB
+  anti-rollback. The chain replaces it with the signed 2019 preloader; writing any
+  other preloader generation can brick the chain against RPMB.
+- BOOT1 (eMMC boot area 2) is never written. The unit's area 2 carries device-unique
+  data, and the 2019 image's area 2 is all zeros.
+- The Amonet chain writer clears the BOOT0 header first, so an interrupted install can
+  re-enter BROM. It then writes expdb (Kaeru), then tee1 (Koboreru), then BOOT0 area 1,
+  with sector 0 last. It reads back each write to verify it.
+
+The lab OTA signing key pair is private material: keep a backup of it outside the
+workspace, because a lost signing key cannot sign an update the installed public key
+trusts. Rotation means generating a new pair (`python3 tools/workspace.py keygen`) and
+letting the next build carry the new public key in its image; archive the old key so
+builds signed with it stay re-signable while units still run an image that trusts it.
+
 The live restore drill runs before Kaeru installation, while expdb still has its stock
 contents. After Kaeru installation, the plan does not authorize a stock expdb restore. Any
 later stock recovery needs a separately reviewed full-chain BROM procedure. Never restore
