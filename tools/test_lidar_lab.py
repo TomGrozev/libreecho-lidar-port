@@ -224,6 +224,30 @@ class BackupTests(unittest.TestCase):
                 self.assertEqual(runner.files[area.name],
                                  (backup / f"{area.name}.bin").read_bytes())
 
+    def test_kaeru_expdb_is_refused(self):
+        files = device_files()
+        files["expdb"] = LAB.KAERU_EXPDB_MAGIC + files["expdb"][4:]
+        with tempfile.TemporaryDirectory() as tmp:
+            backup = Path(tmp) / "backup"
+            client = adapter(tmp, FakeAmonet(files))
+            with self.assertRaisesRegex(LAB.Refusal, "Kaeru magic"):
+                LAB.stage_backup(client, LAB.JsonlLog(Path(tmp) / "log.jsonl"),
+                                 backup, backup / "backup-manifest.json")
+            self.assertFalse((backup / "backup-manifest.json").exists())
+
+    def test_drill_refuses_a_kaeru_expdb_image(self):
+        files = device_files()
+        files["expdb"] = LAB.KAERU_EXPDB_MAGIC + files["expdb"][4:]
+        with tempfile.TemporaryDirectory() as tmp:
+            backup = write_backup(Path(tmp) / "backup", files).parent
+            runner = FakeAmonet(files)
+            client = adapter(tmp, runner)
+            with self.assertRaisesRegex(LAB.Refusal, "Kaeru magic"):
+                LAB.stage_drill(client, LAB.JsonlLog(Path(tmp) / "log.jsonl"),
+                                backup, backup / "backup-manifest.json",
+                                Path(tmp) / "drill-report.json")
+            self.assertFalse([w for w in runner.writes if w[0] == "expdb"])
+
     def test_existing_manifest_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as tmp:
             backup = Path(tmp) / "backup"

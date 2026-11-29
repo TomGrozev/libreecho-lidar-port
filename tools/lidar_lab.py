@@ -46,6 +46,9 @@ SCHEMA_DRILL = "libreecho-lidar-drill-v1"
 SCHEMA_STOCK_BOOT = "libreecho-lidar-stock-boot-v1"
 STOCK_BOOT_TOKEN = "stock-boot-ok"
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+# expdb on a unit with Kaeru carries this header.  Restoring or rewriting it
+# would overwrite the chain the port installs, so both stages refuse it.
+KAERU_EXPDB_MAGIC = b"\x88\x16\x88\x58"
 
 
 @dataclass(frozen=True)
@@ -501,6 +504,7 @@ def stage_backup(adapter: Amonet, log: JsonlLog, backup_dir: Path,
         first = adapter.read_area(area)
         if first is None:
             raise LabError(f"backup read of {area.name!r} returned no data")
+        refuse_kaeru_expdb(area.name, first)
         write_bytes_atomic(path, first)
         second = adapter.read_area(area)
         if second is None or sha256_bytes(first) != sha256_bytes(second):
@@ -537,6 +541,14 @@ def stage_backup(adapter: Amonet, log: JsonlLog, backup_dir: Path,
 
 
 # ------------------------------------------------------------------- drill
+def refuse_kaeru_expdb(name: str, data: bytes | None) -> None:
+    """Refuse an expdb image whose start is a Kaeru header."""
+    if name == "expdb" and data is not None and data.startswith(KAERU_EXPDB_MAGIC):
+        raise Refusal(
+            "expdb starts with the Kaeru magic; this unit already runs Kaeru, "
+            "so neither backup nor drill may touch expdb")
+
+
 def expect(data: bytes | None, expected: bytes, what: str) -> bytes:
     if data is None:
         raise LabError(f"{what}: read returned no data")
@@ -570,6 +582,7 @@ def stage_drill(adapter: Amonet, log: JsonlLog, backup_dir: Path,
     files = verify_backup(backup_dir, manifest_path)
     contents = {name: (Path(backup_dir) / record["file"]).read_bytes()
                 for name, record in files.items()}
+    refuse_kaeru_expdb("expdb", contents["expdb"])
 
     expect(adapter.read_area(BY_NAME["boot1"]), contents["boot1"],
            "drill boot1 (never_write)")

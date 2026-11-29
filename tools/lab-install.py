@@ -16,7 +16,7 @@ checkout or under `private/`.
 
     python3 tools/lab-install.py private/lidar-session \\
         --release-dir work/builds/v0.2.69 --release-tag lidar-build-abc1234 \\
-        --amonet-zip ~/Downloads/amonet-lidar-v1.0.0.zip --yes
+        --amonet-zip ~/Downloads/amonet-lidar-v1.0.2.zip --yes
 
 The drill rewrites the boot-chain areas with their own bytes, and the handoff
 flashes LibreEcho, so both need `--yes` after your approval.  The stock-boot
@@ -36,7 +36,6 @@ LAB_TOOL = ROOT / "tools/lidar_lab.py"
 AMONET = WORK / "integration/amonet"
 INSTALLER = WORK / "integration/LibreEcho/tools/libreecho-install.py"
 RUN_ONE_SHOT = WORK / "integration/LibreEcho/tools/run-one-shot.sh"
-TRACKED_DIRS = ("private", "local", "local-firmware")
 
 
 class Fail(RuntimeError):
@@ -44,15 +43,12 @@ class Fail(RuntimeError):
 
 
 def require_private_output(path: Path, root: Path = ROOT) -> Path:
-    """Refuse a session that would write unit bytes into the published tree."""
+    """Require the session under private/: it holds unit bytes that never publish."""
     resolved = path.resolve()
     try:
-        relative = resolved.relative_to(root)
+        resolved.relative_to((root / "private").resolve())
     except ValueError:
-        return resolved
-    if not relative.parts or relative.parts[0] not in TRACKED_DIRS:
-        raise Fail(
-            f"{path} is inside the checkout; use private/ or a path outside {root}")
+        raise Fail(f"{path} is not under {root / 'private'}; use private/<session>") from None
     return resolved
 
 
@@ -115,7 +111,7 @@ def main(argv=None) -> int:
                         help="run the published release through run-one-shot.sh instead")
     parser.add_argument("--release-tag", help="release tag recorded in provenance.json")
     parser.add_argument("--amonet-zip", required=True,
-                        help="pinned amonet-lidar-v1.0.0.zip")
+                        help="the Amonet ZIP LibreEcho pins (amonet-pins.json)")
     parser.add_argument("--fastboot-serial", default="auto")
     parser.add_argument("--slots", default="both", choices=("a", "b", "both"))
     parser.add_argument("--yes", action="store_true",

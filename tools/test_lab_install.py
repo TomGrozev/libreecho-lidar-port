@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("lab_install", ROOT / "tools/lab-install.py")
@@ -67,18 +68,20 @@ class HandoffTests(unittest.TestCase):
 
 
 class SessionLocationTests(unittest.TestCase):
-    def test_outside_the_checkout_is_allowed(self):
+    def test_outside_the_checkout_is_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
-            self.assertEqual(LAB.require_private_output(Path(temporary)),
-                             Path(temporary).resolve())
+            with self.assertRaisesRegex(LAB.Fail, "private/"):
+                LAB.require_private_output(Path(temporary))
 
     def test_private_inside_the_checkout_is_allowed(self):
         self.assertEqual(LAB.require_private_output(ROOT / "private" / "session"),
                          (ROOT / "private" / "session").resolve())
 
-    def test_tracked_location_is_refused(self):
-        with self.assertRaisesRegex(LAB.Fail, "private/"):
-            LAB.require_private_output(ROOT / "lab-notes" / "session")
+    def test_tracked_locations_are_refused(self):
+        for relative in ("lab-notes/session", "local/session",
+                         "local-firmware/session"):
+            with self.assertRaisesRegex(LAB.Fail, "private/"):
+                LAB.require_private_output(ROOT / relative)
 
 
 class MainTests(unittest.TestCase):
@@ -87,7 +90,8 @@ class MainTests(unittest.TestCase):
         original = LAB.subprocess.run
         LAB.subprocess.run = lambda *a, **k: calls.append(a) or SimpleNamespace(returncode=0)
         try:
-            with tempfile.TemporaryDirectory() as temporary:
+            with tempfile.TemporaryDirectory() as temporary, mock.patch.object(
+                    LAB, "require_private_output", side_effect=lambda path: path.resolve()):
                 code = LAB.main([
                     temporary, "--release-dir", "/builds/v1",
                     "--release-tag", "lidar-build-abc1234",
@@ -98,7 +102,8 @@ class MainTests(unittest.TestCase):
         self.assertEqual(calls, [])
 
     def test_write_stages_need_yes(self):
-        with tempfile.TemporaryDirectory() as temporary:
+        with tempfile.TemporaryDirectory() as temporary, mock.patch.object(
+                LAB, "require_private_output", side_effect=lambda path: path.resolve()):
             code = LAB.main([
                 temporary, "--release-dir", "/builds/v1",
                 "--release-tag", "lidar-build-abc1234",

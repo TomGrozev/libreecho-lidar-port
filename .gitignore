@@ -5,6 +5,10 @@
 # caches, build output. Never published.
 /work/
 
+# Local lab material that is not the private backup tree.
+/local/
+/local-firmware/
+
 # Local tool artifacts.
 __pycache__/
 /.codebase-memory/
