@@ -1111,10 +1111,10 @@ def run_build(args) -> int:
         log.line('INFO', f'attempt {rel_to_ws(attempt)}')
         log.line('INFO', f'ota {plan.get("transaction_id")} '
                          f'bundle {sha256_file(bundle)[:16]}')
+        log.line('INFO', f'build {rel_to_ws(out_dir)}')
         outputs = write_build_identity(attempt, provenance)
         attempt.rename(out_dir)
         prune_attempts(builds_dir)
-        log.line('INFO', f'build {rel_to_ws(out_dir)}')
         record_last_build(ROOT / LAST_BUILD_REL, out_dir)
         print(f'{len(outputs)} files recorded in SHA256SUMS and provenance.json')
         return 0

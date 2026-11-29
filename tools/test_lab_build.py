@@ -74,15 +74,18 @@ class FakeSource:
 class FakeLog:
     def __init__(self) -> None:
         self.runs: list[tuple[list[str], Path | None, dict | None]] = []
+        self.handle = None
 
-    def write(self, _text: str) -> None:
-        pass
+    def write(self, text: str) -> None:
+        if self.handle is not None:
+            self.handle.write(text)
+            self.handle.flush()
 
-    def line(self, _kind: str, _text: str) -> None:
-        pass
+    def line(self, kind: str, text: str) -> None:
+        self.write(f'{kind} {text}\n')
 
-    def phase(self, _title: str) -> None:
-        pass
+    def phase(self, title: str) -> None:
+        self.write(f'\n== {title}\n')
 
     def run(self, cmd, cwd=None, env=None, step_log=None) -> int:
         self.runs.append(([str(item) for item in cmd], cwd, env))
@@ -92,7 +95,8 @@ class FakeLog:
         return 0
 
     def close(self) -> None:
-        pass
+        if self.handle is not None:
+            self.handle.close()
 
 
 class ReleaseTagTest(unittest.TestCase):
@@ -491,6 +495,9 @@ class BuildCommandTest(unittest.TestCase):
             ensure_mbedtls_venv=mock.Mock(return_value=Path('/venv/bin/python')),
             ensure_ota_gate_python=mock.Mock(return_value=Path('/gate/bin/python')),
             check_cross_tools=mock.Mock(),
+            workspace_module=mock.Mock(return_value=SimpleNamespace(
+                stage_qemu_arm=mock.Mock(return_value=Path('/qemu/bin')),
+                Fail=RuntimeError)),
         )
         overlay.start()
         self.addCleanup(overlay.stop)
@@ -535,7 +542,12 @@ class BuildCommandTest(unittest.TestCase):
 
         self.log = FakeLog()
         self.log.runs_env = None
-        self.lab_build.BuildLog = mock.Mock(return_value=self.log)
+
+        def build_log(path: Path) -> FakeLog:
+            self.log.handle = open(path, 'a', encoding='utf-8')
+            return self.log
+
+        self.lab_build.BuildLog = mock.Mock(side_effect=build_log)
         sources = {role: FakeSource(self.root / f'work/integration/{name}')
                    for role, name in (('platform', 'LibreEcho-Platform'),
                                       ('linux', 'LibreEcho-Linux'),
@@ -583,6 +595,7 @@ class BuildCommandTest(unittest.TestCase):
         sums = (build_dir / 'SHA256SUMS').read_text(encoding='utf-8')
         self.assertIn('run/boot.img', sums)
         provenance = json.loads((build_dir / 'provenance.json').read_text(encoding='utf-8'))
+        self.lab_build.verify_deliverables(build_dir, provenance)
         self.assertEqual(provenance['local']['ota_signing_key']['sha256'],
                          sha256(self.signing))
         self.assertEqual(provenance['lock']['heads']['LibreEcho'], 'a' * 40)
