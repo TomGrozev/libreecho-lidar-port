@@ -11,6 +11,10 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **amonet**: The MT8163-era boot-chain exploit toolkit LibreEcho used on earlier models.
   **Koboreru** is its MT8167 successor: a payload loaded through a signed preloader that
   patches the chain in RAM.
+- **Amonet ZIP**: The published boot-chain archive (`amonet-lidar-v1.0.2.zip`) from the
+  amonet fork's GitHub release. Its `bootrom-step.sh` writes Kaeru into `expdb`, Koboreru
+  into `tee1` and the signed 2019 preloader into BOOT0 area 1. The install guide pins its
+  sha256, and the installer refuses any other file.
 - **BCB** (bootloader control block): A small record in the `misc` partition that holds slot
   priorities, tries and success flags. On Lidar it sits at `misc` offset 0x360, and the stock
   LK reads it to pick a slot.
@@ -20,6 +24,9 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
   and the initramfs for one slot of the A/B scheme.
 - **BROM** (boot ROM): The first-stage bootloader in the SoC mask ROM. It enumerates over USB
   (`0e8d:0003`) and downloads a payload. It does not verify signatures at this stage.
+- **BROM payload**: The binary BROM downloads in every boot-chain session
+  (`brom-payload/build/mt8167/payload.bin`, built from the amonet fork's sources). It needs
+  no data from the device, and `workspace.py init` builds it.
 - **CDC ACM**: USB Communications Device Class Abstract Control Model, the serial profile of
   the development root shell (`ttyGS0`).
 - **DA** (download agent): The second-stage loader BROM executes to read and write eMMC.
@@ -47,9 +54,12 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **Lidar**: Amazon's codename for the Echo Plus 2nd Gen, used as the target id.
 - **LK** (little kernel): The MT8167 third boot stage. The stock LK verifies and loads the
   kernel and DTBs, and applies the BCB slot decision. Kaeru replaces it.
-- **Main**: The supervising agent in the AI coding workflow this port used, defined in
-  `AGENTS.md`. I gated each hardware write and decision; see the top-level README, "How
-  this port was worked".
+- **Lab gates**: The pre-install checks `tools/lab-install.py` runs from this repository
+  before the one-shot installer: `identify`, a full stock `backup`, the restore `drill` and
+  the `stock-boot` check. They accept a session directory only under `private/`.
+- **Main**: The supervising agent in the AI coding workflow this port used. The ground
+  rules in [AGENTS.md](AGENTS.md) bound it: it gated each hardware write and decision, and
+  the maintainer approved pushes and releases.
 - **MT7668**: The MediaTek Wi-Fi/Bluetooth combo chip, on SDIO. Mainline has no WLAN driver
   for it, so the port carries a GPL driver ported from Amazon's gen4 drop. Bluetooth uses
   mainline `btmtksdio`.
@@ -65,6 +75,9 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **RPMB**: Replay-protected memory block, an authenticated eMMC region used for
   anti-rollback counters. Writing the wrong preloader generation can brick the chain
   against it.
+- **Restore drill**: The pre-install check that writes each backed-up boot-chain area back
+  with its own bytes and verifies every readback. It runs while the unit is still stock;
+  after Kaeru is installed, `expdb` is never written or erased again.
 - **Sendspin**: The streaming-audio protocol LibreEcho's Music Assistant player uses. The
   engine stages (`sendspin_stage()`, `render_period()`) appear in audio-engine records.
 - **tee1 / TEE**: The trusted-execution-environment image (ATF plus OP-TEE). tee1 sits in its
