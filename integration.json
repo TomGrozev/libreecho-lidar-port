@@ -35,12 +35,17 @@
       "integration_path": "work/integration/LibreEcho-UI",
       "base": "upstream/release/0.15.0",
       "upstream_prs": [577, 578, 579, 580, 581, 582],
+      "bases": {
+        "base/wake-word": {
+          "upstream_prs": [577, 580]
+        }
+      },
       "in_ota": true,
       "topics": [
         {"branch": "fix/buttond-privacy-latch", "scope": "general"},
         {"branch": "fix/timed-epoch", "scope": "general"},
         {"branch": "fix/config-import", "scope": "general"},
-        {"branch": "feat/wake-word-selection", "scope": "general"},
+        {"branch": "feat/wake-word-selection", "scope": "general", "base": "base/wake-word"},
         {"branch": "feature/lidar-support", "scope": "lidar"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
       ]
