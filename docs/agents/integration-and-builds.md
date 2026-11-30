@@ -17,7 +17,7 @@ layout, the commands and the recipes.
 | `work/integration/integration.lock.json` | Written by a rebuild: each integration head, the base, the topic heads, the manifest sha256, and the resolution-store sha256. |
 | `work/inputs/` | Public build inputs fetched and hash-verified by `workspace.py init`. |
 | `work/builds/v<version>/` | Build output: boot images, OTA bundle, logs, `provenance.json`, `SHA256SUMS`. |
-| `private/` | Private build inputs: `private/local.json` (input paths), the OTA signing keys, the stock boot backup. Never published, never committed. |
+| `private/` | Private build inputs: `private/local.json` (input paths) and the OTA signing keys. Never published, never committed. |
 
 You never edit the integration worktree by hand. A rebuild recreates the branch
 from the manifest base and replays the topic merges.
@@ -241,13 +241,13 @@ directory. Failed attempts stay under `work/builds/` for inspection, and the fiv
 are kept.
 
 The environment for the product build step (build roots, toolchain variables,
-the stock boot and key paths, the OpenThread Border Router source) is the
+the signing key paths, the OpenThread Border Router source) is the
 product fork's `build/README.md`, section "Building Lidar locally"; you
-supply the two private inputs through `private/local.json` (see
+supply the signing key pair through `private/local.json` (see
 [BUILDING.md](../../BUILDING.md)).
 
-`--lock PATH` reads another lock and implies `--no-integrate`. `--stock-boot`,
-`--ota-signing-key` and `--ota-public-key` override the `private/local.json` paths.
+`--lock PATH` reads another lock and implies `--no-integrate`. `--ota-signing-key`
+and `--ota-public-key` override the `private/local.json` paths.
 
 What `lab-build.json` holds:
 
@@ -263,14 +263,14 @@ OTA and outputs, with the check list) and `SHA256SUMS`. A failing check fails th
 each fork's topic branches and the port's `main`, then dispatches
 `.github/workflows/lab-build.yml`. The workflow runs `ci-setup` to point `work` at the
 persistent `/lab-cache` volume, `init --no-image --sync-forks`, `check-lock`, then
-`build --no-container` with `/lab-private` stock boot and signing key paths. It uploads the
+`build --no-container` with `/lab-private` signing key paths. It uploads the
 whole build directory as the public `libreecho-lidar-ota` artifact (7 days). A guard fails
-the run if the raw stock boot or signing seed bytes appear in that directory. The artifact
+the run if the signing seed's bytes or hex text appear in that directory. The artifact
 is the deploy closure: `deploy` verifies every file `provenance.json` lists.
 
 `fetch [RUN]` (`cmd_fetch`) downloads the artifact, verifies every `SHA256SUMS` entry and
 installs it as `work/builds/v<version>/`, ready for `deploy`. `RUN` defaults to the latest
-successful run. The self-hosted runner, its two mounts and the approval rule for fork
+successful run. The self-hosted runner, its mounts and the approval rule for fork
 pull-request workflows are set up outside this repository.
 
 `python3 tools/lab-build.py deploy VERSION --host HOST --yes` installs a finished build

@@ -33,8 +33,7 @@ usage:
   tools/lab-build.py ci-setup --work-root /lab-cache [--workspace DIR]
   tools/lab-build.py build [--version X.Y.Z] [--no-integrate] [--lock PATH]
                            [--no-container] [--workspace DIR] [--rebuild]
-                           [--stock-boot PATH] [--ota-signing-key PATH]
-                           [--ota-public-key PATH]
+                           [--ota-signing-key PATH] [--ota-public-key PATH]
   tools/lab-build.py push [--force] [--version X.Y.Z] [--workspace DIR]
   tools/lab-build.py fetch [RUN-ID|latest] [--workspace DIR]
   tools/lab-build.py deploy VERSION --host HOST --yes [--workspace DIR]
@@ -148,7 +147,7 @@ CONTAINER_ID = 1000
 # The product's whole-target contract fixes the five feature ids and their order.
 FEATURE_ORDER = ('airplay2', 'tts', 'wakeword', 'stt', 'assistant')
 
-LOCAL_INPUT_KEYS = ('stock_boot', 'ota_signing_key', 'ota_public_key')
+LOCAL_INPUT_KEYS = ('ota_signing_key', 'ota_public_key')
 
 # The build image has no ARM cross compiler; these Arm GNU Toolchain 15.2.Rel1
 # x86_64 releases are fetched into work/inputs/. The digests are Arm's own,
@@ -334,8 +333,7 @@ def load_local(require_owner_inputs: bool = True,
     if missing and require_owner_inputs:
         raise Fail(f'{LOCAL_REL} is missing {", ".join(missing)}; run '
                    f'`python3 tools/workspace.py keygen` to create the OTA key pair, '
-                   f'set stock_boot to your boot_a backup, then run '
-                   f'`python3 tools/workspace.py doctor`')
+                   f'then run `python3 tools/workspace.py doctor`')
     resolved = {'device_host': str(doc.get('device_host') or '').strip()}
     for key in LOCAL_INPUT_KEYS:
         value = overrides.get(key) or str(doc.get(key) or '').strip()
@@ -516,7 +514,6 @@ def product_env(local: dict, version: str, tag: str,
         'LIBREECHO_OTA_EXPECTED_PUBLIC_KEY_SHA256': sha256_file(local['ota_public_key']),
         'LIBREECHO_OTA_SIGNING_KEY': str(local['ota_signing_key']),
         'LIBREECHO_OTA_PUBLIC_KEY': str(local['ota_public_key']),
-        'LIBREECHO_LIDAR_STOCK_BOOT': str(local['stock_boot']),
 
         'CROSS': str(ARMHF_ROOT / 'usr/bin/arm-linux-gnueabihf-'),
         'LIBREECHO_UI_CROSS': str(ARMHF_ROOT / 'usr/bin/arm-linux-gnueabihf-'),
@@ -834,8 +831,7 @@ def build_script_args(args) -> list[str]:
         argv += ['--lock', args.lock]
     if getattr(args, 'rebuild', False):
         argv += ['--rebuild']
-    for flag, name in (('--stock-boot', 'stock_boot'),
-                       ('--ota-signing-key', 'ota_signing_key'),
+    for flag, name in (('--ota-signing-key', 'ota_signing_key'),
                        ('--ota-public-key', 'ota_public_key')):
         value = getattr(args, name, None)
         if value:
@@ -1002,7 +998,6 @@ def run_build(args) -> int:
     try:
         log.phase(f'lab build v{version}')
         local = load_local(overrides={
-            'stock_boot': args.stock_boot,
             'ota_signing_key': args.ota_signing_key,
             'ota_public_key': args.ota_public_key,
         })
@@ -2092,8 +2087,6 @@ def main(argv=None) -> int:
     build.add_argument('--rebuild', action='store_true',
                        help='build even when a successful build of the same '
                             'sources exists')
-    build.add_argument('--stock-boot',
-                       help='stock boot_a image (overrides private/local.json)')
     build.add_argument('--ota-signing-key',
                        help='ed25519 OTA signing seed (overrides private/local.json)')
     build.add_argument('--ota-public-key',

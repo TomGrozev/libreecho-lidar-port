@@ -41,25 +41,7 @@ From a fresh clone:
    This writes an ed25519 key pair at the paths `private/local.json` names
    (`private/keys/ota-lab/` by default).
 
-3. **Read the stock boot image from the device.** The build needs your unit's stock
-   `boot_a`. Read it on the device side with steps 1 and 2 of
-   [docs/install-new-lidar.md](docs/install-new-lidar.md): enter BROM, then run
-
-   ```sh
-   python3 work/integration/amonet/modules/lidar_brom.py read \
-       --offset 0x2980000 --length 0x1000000 --output private/unit1/boot_a.img
-   ```
-
-   which saves the 16 MiB `boot_a` to the session directory as
-   `private/unit1/boot_a.img`. Read it before the LibreEcho installer overwrites
-   `boot_a`.
-
-4. **Point `private/local.json` at the stock boot image.** `keygen` created
-   `private/local.json` from [tools/local.example.json](tools/local.example.json). Set
-   `stock_boot` to `private/unit1/boot_a.img`; a relative path counts from the
-   repository root. Set `device_host` too if you know the device's Wi-Fi adb address.
-
-5. **Check the workspace.**
+3. **Check the workspace.**
 
    ```sh
    python3 tools/workspace.py doctor
@@ -69,7 +51,7 @@ From a fresh clone:
    free disk below 20 GB, clones, branches, inputs, and empty `private/local.json` entries.
    Keep running it until the list is empty.
 
-6. **Build the lab OTA.**
+4. **Build the lab OTA.**
 
    ```sh
    python3 tools/lab-build.py build
@@ -81,7 +63,7 @@ From a fresh clone:
    existing build plus one patch; pass `--version X.Y.Z` for the first build. The step is
    host-only and never touches a device.
 
-7. **Build the chain images (optional).**
+5. **Build the chain images (optional).**
 
    ```sh
    python3 tools/lab-build.py boot-chain --backup-dir private/unit1/backup --out private/unit1/chain
@@ -95,7 +77,7 @@ From a fresh clone:
    [What `lab-build.py boot-chain` runs](#what-lab-buildpy-boot-chain-runs) and
    [docs/install-new-lidar.md](docs/install-new-lidar.md).
 
-8. **Deploy (optional; writes the device).**
+6. **Deploy (optional; writes the device).**
 
    ```sh
    python3 tools/lab-build.py deploy <version> --host <device>:5555 --yes
@@ -117,16 +99,15 @@ python3 tools/lab-build.py fetch          # latest successful run
 
 `push` fast-forwards each fork and the port's `main`, then dispatches the workflow. The job
 runs inside the pinned build image and keeps `work/` on a persistent cache volume. It builds
-with a stock boot and a signing key that the runner mounts read-only, and uploads the whole
+with an OTA signing key that the runner mounts read-only, and uploads the whole
 build directory as the `libreecho-lidar-ota` artifact. `fetch` downloads that artifact,
 verifies every entry in `SHA256SUMS` and installs it as `work/builds/v<version>/`, so
 `deploy` works unchanged.
 
-CI artifacts are **public** and are kept for 7 days. They contain the stock-boot-derived
-OTA and the product run directory (`run/`), including Amazon stock DTBs and the boot
-header copied from `stock_boot`. The raw inputs themselves (`boot_a.bin` and the OTA
-signing seed) never leave the runner. A workflow guard fails the upload if a file whose
-sha256 matches either one appears in the build directory.
+CI artifacts are **public** and are kept for 7 days. They contain the OTA bundle, the
+product run directory (`run/`) and the logs. The OTA signing seed never leaves the runner,
+and a workflow guard fails the upload if a file whose sha256 matches the seed, or a copy of
+its hex text or raw bytes, appears in the build directory.
 
 The workflow runs only on `workflow_dispatch`, never on a pull request.
 
@@ -155,32 +136,23 @@ Two gitignored directory trees sit beside the repository files:
 | Tier | Holds | Why |
 | --- | --- | --- |
 | `work/` | `work/forks/<repo>`, `work/integration/<repo>` with `integration.lock.json`, `work/inputs/`, `work/product-build/`, `work/builds/` | Regenerable. `workspace.py init` recreates the clones, the integration worktrees, the image and the fetched inputs; a build recreates the rest. |
-| `private/` | `private/local.json` (input paths), the OTA signing keys and the stock boot image | Private material. It holds Amazon firmware and private keys, so it is never published and never committed. |
+| `private/` | `private/local.json` (input paths) and the OTA signing keys | Private material. It holds private keys, so it is never published and never committed. |
 
 `private/local.json` is created from [tools/local.example.json](tools/local.example.json)
-and names `ota_signing_key`, `ota_public_key` and `stock_boot`, plus the optional
-`device_host`.
+and names `ota_signing_key` and `ota_public_key`, plus the optional `device_host`.
 
 ## Private inputs
 
-Two build inputs cannot come from the repository:
+The build needs one input that cannot come from the repository:
 
-- **The stock boot image** (`stock_boot`): a readback of the device's `boot_a` partition.
-  The `backup` stage of [tools/lidar_lab.py](tools/lidar_lab.py) leaves `boot_a` out; step 2 of
-  [docs/install-new-lidar.md](docs/install-new-lidar.md#2-read-the-stock-boot-image)
-  reads it. The MT8167 image builder re-frames this stock image rather than synthesising
-  one, and it checks the 19 stock DTBs against pinned hashes, so the bytes must come from
-  the Amazon firmware version the port expects. They are Amazon firmware, not data unique
-  to one unit. Redistributing them is not cleared, so they stay out of git.
 - **The OTA signing key pair** (`ota_signing_key`, `ota_public_key`): generated locally by
   `python3 tools/workspace.py keygen`. The signing key is private and must never be
   committed or shared; the public key is installed into the image and travels with the
   bundle.
 
-A build refuses to start without both. The private inputs never leave the machine that
-holds them: in CI the runner mounts them read-only and a guard refuses to upload their
-exact bytes. The OTA they produce is public, so a CI artifact carries Amazon stock DTBs and
-the boot header copied from the stock boot.
+A build refuses to start without the key pair. The signing key never leaves the machine
+that holds it: in CI the runner mounts it read-only and a guard refuses to upload its
+exact bytes. The OTA the build produces is public.
 
 ## What `lab-build.py build` runs
 
@@ -200,11 +172,10 @@ The other options:
 - `--no-integrate` skips the integration rebuild.
 - `--lock PATH` reads another lock and implies `--no-integrate`.
 - `--no-container` builds with the host toolchain instead of the image.
-- `--stock-boot`, `--ota-signing-key` and `--ota-public-key` override
-  `private/local.json`.
+- `--ota-signing-key` and `--ota-public-key` override `private/local.json`.
 
 The full environment variable list for the product build (build roots, toolchain
-variables, the stock boot and key paths, the OpenThread Border Router source) is
+variables, the signing key paths, the OpenThread Border Router source) is
 authoritative in the product fork's `build/README.md`, section "Building Lidar locally";
 read it at `work/forks/LibreEcho/build/README.md` after `init` rather than copying values
 from here.

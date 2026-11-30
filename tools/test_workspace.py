@@ -342,15 +342,13 @@ class DoctorTest(unittest.TestCase):
         keys = self.ws / "private/keys/ota-lab"
         keys.mkdir(parents=True)
         (keys / "ed25519-seed.hex").write_text("00" * 32 + "\n", encoding="ascii")
-        (keys / "ed25519-public.hex").write_text("11" * 32 + "\n", encoding="ascii")
         (self.ws / "private/local.json").write_text(json.dumps({
             "ota_signing_key": "private/keys/ota-lab/ed25519-seed.hex",
             "ota_public_key": "private/keys/ota-lab/ed25519-public.hex",
-            "stock_boot": "private/dumps/backup/boot_a.bin",
             "device_host": "",
         }), encoding="utf-8")
         problems = workspace.collect_problems(self.ws)
-        self.assertTrue(any("stock_boot" in problem for problem in problems))
+        self.assertTrue(any("ota_public_key" in problem for problem in problems))
         self.assertFalse(any("ota_signing_key" in problem for problem in problems))
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(workspace.main(["doctor", "--workspace", str(self.ws)]), 1)

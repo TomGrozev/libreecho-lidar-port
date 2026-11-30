@@ -211,23 +211,21 @@ class LocalConfigTest(unittest.TestCase):
             self.lab_build.load_local()
 
     def test_missing_owner_entry_points_at_doctor(self) -> None:
-        write_json(self.local, {'ota_signing_key': 'k',
-                                'ota_public_key': 'p', 'stock_boot': ''})
-        with self.assertRaisesRegex(self.lab_build.Fail, 'stock_boot.*doctor'):
+        write_json(self.local, {'ota_signing_key': 'k', 'ota_public_key': ''})
+        with self.assertRaisesRegex(self.lab_build.Fail, 'ota_public_key.*doctor'):
             self.lab_build.load_local()
 
     def test_complete_file_resolves_workspace_relative_paths(self) -> None:
         (self.root / 'private').mkdir()
-        for name in ('seed.hex', 'public.hex', 'boot_a.bin'):
+        for name in ('seed.hex', 'public.hex'):
             (self.root / 'private' / name).write_text(name, encoding='utf-8')
         write_json(self.local, {
             'ota_signing_key': 'private/seed.hex',
             'ota_public_key': 'private/public.hex',
-            'stock_boot': 'private/boot_a.bin',
             'device_host': 'lidar.local:5555',
         })
         local = self.lab_build.load_local()
-        self.assertEqual(local['stock_boot'], self.root / 'private/boot_a.bin')
+        self.assertEqual(local['ota_signing_key'], self.root / 'private/seed.hex')
         self.assertEqual(local['device_host'], 'lidar.local:5555')
 
     def test_deploy_reads_device_host_without_owner_files(self) -> None:
@@ -242,14 +240,12 @@ class ProductEnvTest(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         root = Path(self.temporary.name)
-        self.stock = root / 'boot_a.bin'
         self.signing = root / 'seed.hex'
         self.public = root / 'public.hex'
-        for path, data in ((self.stock, b'stock'),
-                           (self.signing, b'seed'),
+        for path, data in ((self.signing, b'seed'),
                            (self.public, b'public')):
             path.write_bytes(data)
-        self.local = {'stock_boot': self.stock, 'ota_signing_key': self.signing,
+        self.local = {'ota_signing_key': self.signing,
                       'ota_public_key': self.public, 'device_host': ''}
         self.sources = {role: FakeSource(self.lab_build.ROOT / 'work/integration' / name)
                         for role, name in (('platform', 'LibreEcho-Platform'),
@@ -261,7 +257,6 @@ class ProductEnvTest(unittest.TestCase):
         env = self.lab_build.product_env(self.local, '0.2.46',
                                          'radar-puffin-build-test', self.sources,
                                          Path('/tmp/venv/bin/python'), None)
-        self.assertEqual(env['LIBREECHO_LIDAR_STOCK_BOOT'], str(self.stock))
         self.assertEqual(env['LIBREECHO_OTA_SIGNING_KEY'], str(self.signing))
         self.assertEqual(env['LIBREECHO_OTA_PUBLIC_KEY'], str(self.public))
         self.assertEqual(env['LIBREECHO_OTA_EXPECTED_PUBLIC_KEY_SHA256'],
@@ -513,16 +508,13 @@ class BuildCommandTest(unittest.TestCase):
         write_json(self.root / 'integration.json', {'repos': []})
         private = self.root / 'private'
         private.mkdir()
-        self.stock = private / 'boot_a.bin'
         self.signing = private / 'seed.hex'
         self.public = private / 'public.hex'
-        self.stock.write_bytes(b'stock')
         self.signing.write_bytes(b'seed-secret')
         self.public.write_bytes(b'public')
         write_json(private / 'local.json', {
             'ota_signing_key': 'private/seed.hex',
             'ota_public_key': 'private/public.hex',
-            'stock_boot': 'private/boot_a.bin',
             'device_host': 'lidar.local:5555',
         })
         write_json(self.root / 'lock.json', {
@@ -568,7 +560,7 @@ class BuildCommandTest(unittest.TestCase):
         self.log.run = run
         args = SimpleNamespace(version='0.2.99', no_integrate=True,
                                lock='lock.json', no_container=True,
-                               rebuild=rebuild, stock_boot=None,
+                               rebuild=rebuild,
                                ota_signing_key=None, ota_public_key=None)
         return self.lab_build.cmd_build(args)
 
@@ -579,7 +571,6 @@ class BuildCommandTest(unittest.TestCase):
         self.assertEqual(command[1:], ['--target', 'lidar', '--profile', 'ota',
                                        '--no-publish'])
         self.assertEqual(cwd, self.product)
-        self.assertEqual(env['LIBREECHO_LIDAR_STOCK_BOOT'], str(self.stock))
         self.assertEqual(env['LIBREECHO_OTA_SIGNING_KEY'], str(self.signing))
         self.assertEqual(env['LIBREECHO_OTA_EXPECTED_PUBLIC_KEY_SHA256'],
                          sha256(self.public))

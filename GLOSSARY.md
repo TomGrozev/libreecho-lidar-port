@@ -77,8 +77,8 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
   (`ro.board.platform=mt8167`), closely related to the MT8516/MT8163 family used by earlier
   Echo models.
 - **preloader**: The first flash-based boot stage after BROM. The 2023 stock preloader
-  verifies PL, TEE and LK signatures and enforces RPMB anti-rollback. The port replaces it
-  with a signed 2019 preloader (area 1 of BOOT0).
+  verifies PL, TEE and LK signatures and enforces RPMB anti-rollback. The port keeps the
+  unit's own 2019 preloader image (area 1 of BOOT0); a 2023 unit is unsupported.
 - **ramoops**: A pstore backend that keeps the kernel console in reserved DRAM across a warm
   reboot. On Lidar it sits at `0x43810000`, which Kaeru's `fetch ramoops` can read; a cold
   power cycle loses it.

@@ -13,8 +13,9 @@ flow and preserve expdb.
 The chain write has a fixed order, and each part of it is load-bearing:
 
 - The unit's stock BOOT0 is the 2023 preloader build, which enforces RPMB
-  anti-rollback. The chain replaces it with the signed 2019 preloader; writing any
-  other preloader generation can brick the chain against RPMB.
+  anti-rollback. The chain keeps the unit's own 2019 preloader image; a unit whose
+  BOOT0 holds the 2023 build is unsupported, because writing any other preloader
+  generation can brick the chain against RPMB.
 - BOOT1 (eMMC boot area 2) is never written. The unit's area 2 carries device-unique
   data, and the 2019 image's area 2 is all zeros.
 - The Amonet chain writer clears the BOOT0 header first, so an interrupted install can

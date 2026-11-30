@@ -17,8 +17,8 @@ and return the same evidence. Pick one:
 
 - **Published release**: the guide's
   [Install a published release](install-new-lidar.md#install-a-published-release)
-  path. You still build the chain directory from this unit's backup as in
-  [What you need](install-new-lidar.md#what-you-need), but you do not build a
+  path. You still run the installer with `--build-lidar-chain` from this unit's backup
+  as in [What you need](install-new-lidar.md#what-you-need), but you do not build a
   lab OTA.
 - **Lab build**: the guide's
   [Install a lab build](install-new-lidar.md#install-a-lab-build) path. You
@@ -45,9 +45,8 @@ capture from the unit.
 One directory with:
 
 1. The session directory reports from the install guide: the `identify`
-   output, `backup-manifest.json` with its hashes, `drill-report.json`,
-   `stock-boot-report.json` and `prepare.jsonl`. Leave out the `.bin` and
-   `.img` files: they are Amazon firmware.
+   output, `backup-manifest.json` with its hashes, `drill-report.json` and
+   `prepare.jsonl`. Leave out the `.bin` and `.img` files: they are Amazon firmware.
 2. The installer log from the install step.
 3. The update state pulled over adb: `/data/libreecho/update/boot-health`,
    `boot-history`, `installed` and `state`.
@@ -64,7 +63,7 @@ anything.
 | Checklist item | Where in the install guide | Evidence to send back | Kind |
 | --- | --- | --- | --- |
 | Installation from BROM through the installer | [Enter BROM](install-new-lidar.md#enter-brom), then the lab path or the published-release path | The `identify` output and the installer log showing `product: LIDAR` | host and hardware |
-| Boot-chain backups with a passing restore drill | Lab path steps 2 and 4 (`backup`, `drill`, `stock-boot`) | `backup-manifest.json`, `drill-report.json`, `stock-boot-report.json`, and a note that the unit booted stock after the drill | host and hardware |
+| Boot-chain backups with a passing restore drill | Lab path install stage (`backup`, `drill`) | `backup-manifest.json`, `drill-report.json`, and a note that the unit booted stock after the drill | host and hardware |
 | Recovery and reinstall | [Reruns and recovery](install-new-lidar.md#reruns-and-recovery) | The rerun log and `boot-history` | host and hardware |
 | OTA updates | The install step, then [Check the install](install-new-lidar.md#check-the-install) | `boot-health` with `state=confirmed`, `boot-history`, `installed` and `state` | image and hardware |
 | Networking | [Check the install](install-new-lidar.md#check-the-install) | The `adb` output and a `GET /api/v1/network` capture; note DHCP, DNS and one access point | hardware |

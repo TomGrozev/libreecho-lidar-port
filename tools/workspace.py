@@ -5,7 +5,7 @@
 The published repo holds code only. Everything a build needs on disk is
 regenerated or supplied here: the fork clones named by `integration.json`, the
 integration branches, the product's public build inputs, and the private
-signing key and stock boot image.
+signing key.
 
 Commands:
   init [--no-integrate] [--no-inputs] [--no-image]
@@ -142,7 +142,7 @@ MUSL_TOOLCHAIN_COMMIT = "227df8b99103f9c59f6570babf892978e293082f"
 # The reviewed wheel closure is CPython 3.11/Linux x86_64; the release workflow
 # refuses any other interpreter before installing it.
 MBEDTLS_VERSIONS = {"jinja2": "3.1.6", "jsonschema": "4.25.1"}
-LOCAL_PATH_KEYS = ("ota_signing_key", "ota_public_key", "stock_boot")
+LOCAL_PATH_KEYS = ("ota_signing_key", "ota_public_key")
 DEFAULT_SIGNING_KEY = "private/keys/ota-lab/ed25519-seed.hex"
 DEFAULT_PUBLIC_KEY = "private/keys/ota-lab/ed25519-public.hex"
 HOST_TOOLS = ("git", "curl", "make", "dpkg-deb", "rsync")

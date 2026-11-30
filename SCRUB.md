@@ -4,7 +4,7 @@ This repository is the public documentation archive of the LibreEcho port to the
 2nd Gen (device codename Lidar): the plan, the workspace notes and the phase experiment
 records. It holds text only. Device images, audio recordings, packet captures and key
 material stay in the private workspace, where the private inputs also live
-(`private/local.json`, the OTA signing keys and the stock boot backup). The notes also
+(`private/local.json` and the OTA signing keys). The notes also
 name workspace paths (`dumps/`, `artifacts/`, `repos/`, `reference/`, `mtkclient/`);
 these are locations in that private workspace, not directories in this repository.
 

@@ -81,7 +81,7 @@ back.
 ## Install and build
 
 The device walkthrough is [docs/install-new-lidar.md](docs/install-new-lidar.md). It covers
-BROM entry, the backup and the stock boot image read, the boot-chain image and lab OTA
+BROM entry, the backup and its checks, the boot-chain image and lab OTA
 builds, the restore drill, the boot-chain install, the product installer and validation.
 Parts of it are not hardware-proven, and the guide marks which.
 

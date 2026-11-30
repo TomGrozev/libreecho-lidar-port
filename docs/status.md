@@ -27,7 +27,7 @@ statements below.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| Custom boot chain | I installed the chain from the reference kit's hardware-proven Kaeru and Koboreru stages, after a stock backup, restore drill and readback checks; I never wrote BOOT1. The owner-built chain directory that now replaces the kit (Kaeru and Koboreru built from the unit's own `lk_a`/`tee1`, preloader from BOOT0 or a supplied file) is not yet hardware-proven. | [phase-03](../lab-notes/phase-03/) |
+| Custom boot chain | I installed the chain from the reference kit's hardware-proven Kaeru and Koboreru stages, after a stock backup, restore drill and readback checks; I never wrote BOOT1. The owner-built chain that now replaces the kit (Kaeru and Koboreru built from the unit's own `lk_a`/`tee1`, preloader from the unit's own BOOT0 only) is not yet hardware-proven. | [phase-03](../lab-notes/phase-03/) |
 | Kernel | Source-built ARM64 kernel (6.18 LTS on `upstream/feature/linux-6.18-0.15` plus the Lidar branch) boots from a boot slot. | [step 3-9](../lab-notes/phase-06/hw-20261121/) |
 | Wi-Fi | MT7668 SDIO driver ported to 6.18; DHCP, DNS, link flap and supplicant restart pass. Association is pinned to the first BSS, and DHCP is one-shot. | [step11-net](../lab-notes/phase-06/hw-20261121/step11-net/) |
 | Bluetooth | Mainline `btmtksdio`; my phone paired, A2DP and AVRCP worked. | [step26-bt](../lab-notes/phase-06/hw-20261121/step26-bt/) |
@@ -43,9 +43,9 @@ statements below.
 ## What does not work, or is unproven
 
 - A second unit has not gone through the install guide end to end. An external tester runs
-  [acceptance-test.md](acceptance-test.md) on it. The chain directory's chain write has
-  passed host tests only and has never run on a device; the lab gates run from
-  [tools/lab-install.py](../tools/lab-install.py) and passed dry runs only
+  [acceptance-test.md](acceptance-test.md) on it. The chain write from
+  `--build-lidar-chain` has passed host tests only and has never run on a device; the lab
+  gates run from [tools/lab-install.py](../tools/lab-install.py) and passed dry runs only
   ([prep-command](../lab-notes/phase-07/prep-command.md)).
 - The boot chain built from source is not hardware-proven. The earlier normal-boot failure was
   inconclusive ([phase-03 notes](../lab-notes/phase-03/notes.md), "Limitation").

@@ -55,13 +55,12 @@ LibreEcho fork, which holds the Lidar sections until it merges upstream.
     unit's own BOOT0. With `--build-lidar-chain` the installer copies BOOT0 area 1
     from the backup it just verified, refuses it unless it matches the pinned sha256
     `fb987ad9cd2af5e4d86e6476f1f154e555795d915d247a23110b80ed0363de45`, and then
-    runs `modules/lidar_chain.py` to write it. A unit whose BOOT0 holds any other
-    preloader, including the 2023 build, is unsupported; this port does not host,
-    link or accept a preloader file from another source. The 2023 build cannot take
-    its place: it enforces RPMB anti-rollback, and the chain replaces the stock
-    preloader with the signed 2019 one. Writing any other preloader generation can
-    brick the chain against RPMB. Amazon's current Lidar update packages carry only
-    the 2023 preloader.
+    runs `modules/lidar_chain.py` to write it. A unit whose own BOOT0 holds any
+    other preloader, including the 2023 build, is unsupported: this port does not
+    host, link or accept a preloader from another source. The 2023 build enforces
+    RPMB anti-rollback, this port has no reviewed way to replace it, and writing
+    any other preloader generation can brick the chain. Whether Amazon's current
+    Lidar update packages carry only the 2023 preloader is an open question.
   - No unit has yet been confirmed to pass both gates: the pinned 2019 preloader in
     its own BOOT0 and `lk_a`/`tee1` matching a reviewed donor.
 
@@ -175,28 +174,18 @@ under `private/`; it refuses any other path, because the session holds Amazon
 firmware read from the unit and never publishes. The files read from the unit
 are Amazon firmware: never commit or share the `.bin` and `.img` files.
 
-### 2. Read the stock boot image
-
-The lab OTA is built from the unit's stock `boot_a`, and the installer overwrites
-`boot_a`, so read it first. [Enter BROM](#enter-brom), then:
-
-```sh
-python3 work/integration/amonet/modules/lidar_brom.py read \
-    --offset 0x2980000 --length 0x1000000 --output private/unit1/boot_a.img
-```
-
-### 3. Build the lab OTA
+### 2. Build the lab OTA
 
 ```sh
 python3 tools/workspace.py keygen
-python3 tools/lab-build.py build --version <X.Y.Z> --stock-boot private/unit1/boot_a.img
+python3 tools/lab-build.py build --version <X.Y.Z>
 ```
 
 The signed build lands in `work/builds/v<X.Y.Z>/`. Its `provenance.json` field
 `release` is the release tag you pass in the next step. [BUILDING.md](../BUILDING.md)
 has the detail.
 
-### 4. Run the gates and install
+### 3. Run the gates and install
 
 [Enter BROM](#enter-brom) again, then do a dry run, and then the real run:
 
