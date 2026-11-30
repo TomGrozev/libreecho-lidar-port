@@ -48,10 +48,13 @@ LibreEcho fork, which holds the Lidar sections until it merges upstream.
     already holds the 2019 build, the tools take it from the backup. Otherwise you
     supply the file yourself, and the tools check it against the pinned sha256
     `fb987ad9cd2af5e4d86e6476f1f154e555795d915d247a23110b80ed0363de45`. The
-    [davidwatters/echo-plus-2-unlock](https://github.com/davidwatters/echo-plus-2-unlock)
-    project documents the 2019 image this port uses; obtain it there or from your own
-    unit. This port does not host it, and Amazon's current Lidar update packages carry
-    only the newer 2023 preloader.
+    installer uses the 2019 preloader already in the unit's BOOT0 when it
+    matches the pinned digest. If the unit has the newer 2023 preloader, you
+    must obtain the 2019 image yourself; this port does not host or link one.
+    The 2023 build cannot take its place: it enforces RPMB anti-rollback, and
+    the chain replaces the stock preloader with the signed 2019 one. Writing
+    any other preloader generation can brick the chain against RPMB. Amazon's
+    current Lidar update packages carry only the 2023 preloader.
 
 ### Enter BROM
 
