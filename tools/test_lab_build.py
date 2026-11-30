@@ -1011,19 +1011,39 @@ class BootChainTest(unittest.TestCase):
             files[area]['sha256'] = digest
         write_json(self.backup / 'backup-manifest.json', {'files': files})
 
+    def allowlist(self) -> dict[str, set[str]]:
+        return {area: {sha256(self.backup / f'{area}.bin')} for area in ('lk_a', 'tee1')}
+
     def test_missing_donor_is_refused(self) -> None:
+        allowlist = self.allowlist()
         (self.backup / 'tee1.bin').unlink()
         with self.assertRaisesRegex(self.lab_build.Fail, 'tee1.bin is missing'):
-            self.lab_build.verify_donors(self.backup)
+            self.lab_build.verify_donors(self.backup, allowlist)
 
     def test_donor_digest_must_match_the_backup_manifest(self) -> None:
         self.write_manifest(lk_a='0' * 64)
         with self.assertRaisesRegex(self.lab_build.Fail, 'backup-manifest.json records'):
-            self.lab_build.verify_donors(self.backup)
+            self.lab_build.verify_donors(self.backup, self.allowlist())
         self.write_manifest()
-        donors, manifest = self.lab_build.verify_donors(self.backup)
+        donors, manifest = self.lab_build.verify_donors(self.backup, self.allowlist())
         self.assertEqual(donors['tee1']['sha256'], sha256(self.backup / 'tee1.bin'))
         self.assertIsNotNone(manifest)
+
+    def test_unreviewed_donor_is_refused(self) -> None:
+        with self.assertRaisesRegex(self.lab_build.Fail, 'not a reviewed stock donor'):
+            self.lab_build.verify_donors(
+                self.backup, {area: {'0' * 64} for area in ('lk_a', 'tee1')})
+
+    def test_donor_allowlist_is_read_from_the_product_table(self) -> None:
+        product = self.tmp / 'product'
+        write_json(product / self.lab_build.LIDAR_DONORS_REL, {
+            'schema': 'libreecho-lidar-donors-v1',
+            'donors': {area: [{'sha256': 'a' * 64, 'firmware': 'Fire OS 6 (test)'}]
+                       for area in ('lk_a', 'tee1')}})
+        with mock.patch.object(self.lab_build, 'integration_source',
+                               return_value=FakeSource(product)):
+            allowlist = self.lab_build.load_donor_allowlist({})
+        self.assertEqual(allowlist, {area: {'a' * 64} for area in ('lk_a', 'tee1')})
 
     def test_out_inside_a_checkout_must_be_under_its_private_tree(self) -> None:
         run_git(self.tmp, 'init', '-q')
@@ -1066,6 +1086,9 @@ class BootChainTest(unittest.TestCase):
                 self.lab_build,
                 host_toolchain_record=mock.Mock(return_value={}),
                 integration_source=lambda lock, name: sources[name],
+                load_donor_allowlist=lambda lock: {
+                    'lk_a': {sha256(self.backup / 'lk_a.bin')},
+                    'tee1': {sha256(self.backup / 'tee1.bin')}},
                 prepare_boot_chain=mock.Mock(),
                 build_boot_chain=build), \
                 mock.patch.dict('os.environ', {}, clear=False), \

@@ -178,6 +178,10 @@ BROM_SOC = 'mt8167'
 AMONET_REPO = 'amonet'
 KAERU_REPO = 'kaeru'
 KOBORERU_REPO = 'amonet-koboreru'
+PRODUCT_REPO = 'LibreEcho'
+# The reviewed stock donor table lives in the product, where the chain is built.
+LIDAR_DONORS_REL = 'release/lidar-donors.json'
+LIDAR_DONOR_REPORT = 'https://github.com/aslater3/LibreEcho/issues/394'
 # The two stock areas `tools/lidar_lab.py backup` writes that the builds patch.
 DONOR_AREAS = ('lk_a', 'tee1')
 BACKUP_MANIFEST = 'backup-manifest.json'
@@ -1247,9 +1251,38 @@ def check_boot_chain_out(out: Path) -> Path:
     return out
 
 
-def verify_donors(backup_dir: Path) -> tuple[dict, dict | None]:
+def load_donor_allowlist(lock: dict) -> dict[str, set[str]]:
+    """The reviewed stock lk_a/tee1 digests from the product's donor table."""
+    path = integration_source(lock, PRODUCT_REPO).path / LIDAR_DONORS_REL
+    if not path.is_file():
+        raise Fail(f'{rel_to_ws(path)} is missing; the product checkout has no donor table')
+    value = read_json(path)
+    if value.get('schema') != 'libreecho-lidar-donors-v1':
+        raise Fail(f'{rel_to_ws(path)} has an unknown schema')
+    donors = value.get('donors')
+    if not isinstance(donors, dict):
+        raise Fail(f'{rel_to_ws(path)} has no donors map')
+    allowlist: dict[str, set[str]] = {}
+    for area in DONOR_AREAS:
+        entries = donors.get(area)
+        if not isinstance(entries, list) or not entries:
+            raise Fail(f'{rel_to_ws(path)} has no reviewed {area} donor')
+        digests = set()
+        for entry in entries:
+            digest = entry.get('sha256') if isinstance(entry, dict) else None
+            firmware = entry.get('firmware') if isinstance(entry, dict) else None
+            if not isinstance(digest, str) or len(digest) != 64 or not isinstance(firmware, str) \
+                    or not firmware.strip():
+                raise Fail(f'{rel_to_ws(path)} has a malformed {area} entry')
+            digests.add(digest)
+        allowlist[area] = digests
+    return allowlist
+
+
+def verify_donors(backup_dir: Path, allowlist: dict[str, set[str]]) -> tuple[dict, dict | None]:
     """The stock LK and TEE from a `tools/lidar_lab.py backup` directory, checked
-    against its manifest when the manifest is there."""
+    against its manifest when the manifest is there, and against the reviewed
+    donor table. An unknown LK or TEE build is refused before anything is built."""
     backup_dir = backup_dir.expanduser().resolve()
     manifest_path = backup_dir / BACKUP_MANIFEST
     files = None
@@ -1276,6 +1309,12 @@ def verify_donors(backup_dir: Path) -> tuple[dict, dict | None]:
             if digest != expected:
                 raise Fail(f'{path} is {digest}, but {BACKUP_MANIFEST} records {expected}; '
                            'the backup is damaged or from another set')
+        if digest not in allowlist[area]:
+            raise Fail(f'{area} sha256 {digest} is not a reviewed stock donor build; '
+                       f'refusing to build a chain from unknown firmware. To have a new '
+                       f'firmware version reviewed, open an issue at {LIDAR_DONOR_REPORT} '
+                       'with the firmware version and this digest; never attach the dump, '
+                       'a path or a serial number')
         donors[area] = {'path': str(path), 'sha256': digest}
     return donors, manifest
 
@@ -1460,13 +1499,13 @@ def cmd_boot_chain(args) -> int:
         return 0
     out = check_boot_chain_out(Path(args.out))
     backup_dir = Path(args.backup_dir)
-    donors, manifest = verify_donors(backup_dir)
-    preloader, preloader_record = resolve_preloader(backup_dir, args.preloader)
     pinned = container_enabled(args)
     host_tools = None if pinned else host_toolchain_record()
     handle = open_build_lock()
     try:
         lock = read_lock()
+        donors, manifest = verify_donors(backup_dir, load_donor_allowlist(lock))
+        preloader, preloader_record = resolve_preloader(backup_dir, args.preloader)
         sources = {name: integration_source(lock, name)
                    for name in (KAERU_REPO, KOBORERU_REPO, AMONET_REPO)}
         for source in sources.values():
