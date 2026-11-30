@@ -47,7 +47,7 @@ ZIMAGE_MAGIC = 0x016F2818
 ZIMAGE_SHA256 = "4e144959eb0ffaee91b37d05a0f871863a74f4abb1bad0474c2fec358d5176a6"
 SYSTEM_MAP_SHA256 = "527292112edd28e8facf2998eefe2224b08a05b193efc73634cd998e9113ba95"
 CONNECTIVITY_BUNDLE_ID = "mt8163-v181-stock-v1"
-CONNECTIVITY_IMPORTER_SHA256 = "09eb59c58320faf833e99e2c1a199f9bb02c99664326df9d73b16757dc3223ae"
+CONNECTIVITY_IMPORTER_SHA256 = "58b45d57407bdef3ca59c54febbcbe88ff3024c70e47c41d413da25c5e1d31f2"
 CONNECTIVITY_STOCK_SYSTEM_SHA256 = "56540b3a9ac4437901a5510d9fb5e09b1a8d0cc229548f0b08bb5c22d78684fe"
 CONNECTIVITY_EVIDENCE_MANIFEST_SHA256 = "d1eedd04efe0dbc78853f2b0f9357c092b4ca66242648908c0369956538441eb"
 WPA_SUPPLICANT_VERSION = "2.10"
@@ -62,7 +62,7 @@ WIRELESS_TOOLS_VERSION = "30~pre9"
 WIRELESS_TOOLS_SOURCE_SHA256 = "abd9c5c98abf1fdd11892ac2f8a56737544fe101e1be27c6241a564948f34c63"
 WIRELESS_TOOLS_SOURCE_URL = "https://archive.ubuntu.com/ubuntu/pool/main/w/wireless-tools/wireless-tools_30~pre9.orig.tar.gz"
 
-INIT_SHA256 = "fa144009e1e56691a4a3f384dcb78ba52b959e8b9b88cda46e95ddc362d92d8a"
+INIT_SHA256 = "333e62cd51b472e2566c1262e7158a12bc3b5919117b771fb03eb492049ff1f6"
 BOOT_ENVELOPE_SHA256 = "e83e11b9ef8338cf3262144870790d2b005df16baf4d119849658943e64bbf7a"
 OVERLAY_FILES = {
     "default.prop": 0o644,
@@ -91,6 +91,7 @@ OVERLAY_FILES = {
     "libreecho-config-migrate": 0o755,
     "libreecho-generation-transaction": 0o755,
     "ota-source.conf": 0o644,
+    "libreecho-wifi": 0o755,
     "regulatory.db": 0o644,
     "regulatory.db.p7s": 0o644,
 }
@@ -123,6 +124,7 @@ OVERLAY_TARGETS = {
     "libreecho-config-migrate": "usr/local/sbin/libreecho-config-migrate",
     "libreecho-generation-transaction": "usr/local/sbin/libreecho-generation-transaction",
     "ota-source.conf": "etc/libreecho/ota-source.conf",
+    "libreecho-wifi": "sbin/libreecho-wifi",
     "regulatory.db": "lib/firmware/regulatory.db",
     "regulatory.db.p7s": "lib/firmware/regulatory.db.p7s",
 }
@@ -1315,26 +1317,33 @@ def shell_function(text: str, name: str) -> str:
     return match.group(0)
 
 
-def validate_target_identity_parsers(entries: dict[str, Entry], init_data: bytes) -> None:
+def validate_target_identity_parsers(entries: dict[str, Entry]) -> None:
     """Every in-image target parser must map the image's own target id.
 
-    v0.2.30 booted with an intact /etc/libreecho/target but no lidar case in
-    libreecho-init's loader, so the slot ran without Wi-Fi. Run each shipped
-    parser against the built image's target file, and require the Lidar radio
-    bring-up path and its health gate.
+    v0.2.30 booted with an intact /etc/libreecho/target but no case for it in
+    libreecho-init's loader, so the slot ran without its product radio. Run
+    each shipped parser against the built image's target file and require the
+    same target id and release slug.
     """
     errors: list[str] = []
-    if b"lidar_radio_bringup" not in init_data:
-        errors.append("Lidar Wi-Fi bring-up path is missing from libreecho-init")
-    if b"last_check=wifi-radio" not in init_data:
-        errors.append("Lidar wifi-radio health gate is missing from libreecho-init")
     target_entry = entries.get("etc/libreecho/target")
     busybox_entry = entries.get("bin/busybox")
     qemu = shutil.which("qemu-arm-static")
     host_busybox = shutil.which("busybox") or (
         "/bin/busybox" if Path("/bin/busybox").is_file() else None)
+    target_id = release_slug = ""
     if target_entry is None:
         errors.append("image target file is missing")
+    else:
+        fields: dict[str, str] = {}
+        for line in target_entry.data.decode("utf-8", "replace").splitlines():
+            key, separator, value = line.partition("=")
+            if separator:
+                fields[key] = value
+        target_id = fields.get("target_id", "")
+        release_slug = fields.get("release_slug", "")
+        if not target_id or not release_slug:
+            errors.append("image target file lacks target_id or release_slug")
     if qemu is None and host_busybox is None:
         errors.append("no busybox sh available to exercise the image target parsers")
     if qemu is not None and busybox_entry is None:
@@ -1388,9 +1397,10 @@ def validate_target_identity_parsers(entries: dict[str, Entry], init_data: bytes
             )
             result = subprocess.run([*command, "sh", str(script)],
                                     capture_output=True, text=True)
-            expected = "lidar" if function_name == "load_fetch_target" else "lidar lidar"
+            expected = (release_slug if function_name == "load_fetch_target"
+                        else f"{target_id} {release_slug}")
             if result.returncode != 0 or result.stdout.strip() != expected:
-                errors.append(f"image target parser does not map lidar: {label} "
+                errors.append(f"image target parser does not map the image target: {label} "
                               f"(rc={result.returncode}, out={result.stdout.strip()!r}, "
                               f"err={result.stderr.strip()!r})")
     if errors:

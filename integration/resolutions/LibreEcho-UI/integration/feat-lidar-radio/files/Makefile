@@ -27,18 +27,26 @@ override CPPFLAGS += -D_POSIX_C_SOURCE=200809L -Isrc/adapter -DLE_TLS_AVAILABLE=
     -DLE_SOURCE_DIGEST=\"$(SOURCE_DIGEST)\"
 CFLAGS ?= -O2
 BUILD = build
-TARGET = $(BUILD)/libreecho-web
+# The product whose per-target sources are compiled (src/adapter/targets/$(TARGET)).
+# TARGET= overrides it; the default product is the legacy Radar Puffin board.
+TARGET ?= radar_puffin
+TARGET_SOURCE_DIR = src/adapter/targets/$(TARGET)
+WEB_TARGET = $(BUILD)/libreecho-web
 LOGD_TARGET = $(BUILD)/libreecho-logd
 ADAPTER_TARGETS = $(BUILD)/libreecho-networkd $(BUILD)/libreecho-timed $(BUILD)/libreecho-audiod $(BUILD)/libreecho-micd $(BUILD)/libreecho-ledd $(BUILD)/libreecho-buttond $(BUILD)/libreecho-watchdogd $(BUILD)/libreecho-timerd $(BUILD)/libreecho-capture-mux $(BUILD)/libreecho-radiod $(BUILD)/libreecho-btd $(BUILD)/libreecho-airplayd $(BUILD)/libreecho-ttsd $(BUILD)/libreecho-sttd $(BUILD)/libreecho-agentd $(BUILD)/libreecho-esphomed $(BUILD)/libreecho-lived $(BUILD)/libreecho-sttd-wyoming $(BUILD)/libreecho-ttsd-wyoming $(BUILD)/libreecho-mdnsd
 NETWORKD_SOURCES = src/adapter/networkd.c src/adapter/network_health.c \
 	src/adapter/gateway_probe.c src/adapter/network_recovery.c \
-	src/adapter/adapter_server.c src/log.c
+	src/adapter/adapter_server.c src/log.c \
+	$(wildcard $(TARGET_SOURCE_DIR)/networkd.c)
 TIMED_SOURCES = src/adapter/timed.c src/log.c
-AUDIOD_SOURCES = src/adapter/audiod.c src/adapter/adapter_client.c src/adapter/adapter_server.c src/log.c
-MICD_SOURCES = src/adapter/micd.c src/adapter/voice_dsp.c src/adapter/mic_beamformer.c src/adapter/adapter_server.c src/log.c
+AUDIOD_SOURCES = src/adapter/audiod.c src/adapter/adapter_client.c src/adapter/adapter_server.c src/log.c \
+	$(wildcard $(TARGET_SOURCE_DIR)/audiod.c)
+MICD_SOURCES = src/adapter/micd.c src/adapter/voice_dsp.c src/adapter/mic_beamformer.c src/adapter/adapter_server.c src/log.c \
+	$(wildcard $(TARGET_SOURCE_DIR)/micd.c)
 LEDD_SOURCES = src/adapter/ledd.c src/adapter/adapter_server.c src/log.c \
 	src/adapter/led_output.c src/adapter/music_visualizer_protocol.c \
-	src/adapter/led_music_director.c src/adapter/led_music_render.c
+	src/adapter/led_music_director.c src/adapter/led_music_render.c \
+	$(wildcard $(TARGET_SOURCE_DIR)/ledd.c)
 BUTTOND_SOURCES = src/adapter/buttond.c src/adapter/buttond_timing.c src/adapter/buttond_gesture.c src/adapter/adapter_client.c src/json.c src/log.c
 WATCHDOGD_SOURCES = src/adapter/watchdogd.c src/adapter/watchdog_policy.c src/service_env.c src/adapter/adapter_client.c src/json.c src/log.c
 CAPTURE_MUX_SOURCES = src/adapter/capture_mux.c src/adapter/mic_array_render.c
@@ -53,7 +61,7 @@ RADIOD_OPUS_LIBS ?= $(if $(strip $(RADIOD_OPUS_PREFIX)),\
 	$(RADIOD_OPUS_PREFIX)/lib/libopusfile.a $(RADIOD_OPUS_PREFIX)/lib/libopus.a $(RADIOD_OPUS_PREFIX)/lib/libogg.a)
 RADIOD_OPUS_CPPFLAGS = $(if $(strip $(RADIOD_OPUS_PREFIX)),\
 	-DLE_RADIOD_ENABLE_OPUS -I$(RADIOD_OPUS_PREFIX)/include/opus -I$(RADIOD_OPUS_PREFIX)/include)
-BTD_SOURCES = src/adapter/btd.c src/adapter/bt_adv_proxy.c src/adapter/bt_profile.c src/adapter/radio_resample.c src/adapter/bt_mgmt_events.c src/adapter/bt_pairing_events.c src/adapter/bt-sbc/sbc.c src/adapter/bt-sbc/sbc_primitives.c src/adapter/bt-sbc/sbc_primitives_neon.c src/adapter/bt-sbc/sbc_primitives_armv6.c src/adapter/bt-sbc/sbc_primitives_sse.c src/adapter/bt-sbc/sbc_primitives_mmx.c src/adapter/bt-sbc/sbc_primitives_iwmmxt.c src/adapter/adapter_client.c src/adapter/adapter_server.c src/log.c
+BTD_SOURCES = src/adapter/btd.c src/adapter/bt_adv_proxy.c src/adapter/bt_profile.c src/adapter/radio_resample.c src/adapter/bt_mgmt_events.c src/adapter/bt_pairing_events.c src/adapter/bt-sbc/sbc.c src/adapter/bt-sbc/sbc_primitives.c src/adapter/bt-sbc/sbc_primitives_neon.c src/adapter/bt-sbc/sbc_primitives_armv6.c src/adapter/bt-sbc/sbc_primitives_sse.c src/adapter/bt-sbc/sbc_primitives_mmx.c src/adapter/bt-sbc/sbc_primitives_iwmmxt.c src/adapter/adapter_client.c src/adapter/adapter_server.c src/log.c $(wildcard $(TARGET_SOURCE_DIR)/btd.c)
 AIRPLAYD_SOURCES = src/adapter/airplayd.c src/adapter/mdns_client.c src/adapter/mdns_lease.c src/adapter/adapter_client.c src/adapter/adapter_server.c src/log.c
 TIMERD_SOURCES = src/adapter/timerd.c src/adapter/timer_schedule.c src/adapter/adapter_client.c src/adapter/adapter_server.c src/json.c src/log.c
 TTSD_SOURCES = src/adapter/ttsd.c src/adapter/tts_engine_mock.c src/adapter/adapter_server.c src/log.c
@@ -100,7 +108,7 @@ LIVED_SOURCES = src/adapter/lived.c src/adapter/live_session.c \
 LOGD_SOURCES = src/logd.c src/log.c
 TLS_SOURCES = $(if $(and $(strip $(WEB_TLS_LIBS)),$(strip $(RADIOD_TLS_LIBS))),src/tls.c,src/tls_stub.c)
 TLS_AVAILABLE = $(if $(and $(strip $(WEB_TLS_LIBS)),$(strip $(RADIOD_TLS_LIBS))),1,0)
-SOURCES = src/main.c src/http_server.c src/inherited_fds.c $(TLS_SOURCES) src/api.c src/sound_store.c src/news.c src/provision.c src/update_identity.c src/diagnostic_export.c src/boot_control.c src/feature_provenance.c src/authority_provenance.c src/factory_reset.c src/auth.c src/backend.c src/backend_mock.c src/backend_linux.c src/config_store.c src/event_bus.c src/json.c src/log.c src/service_env.c src/adapter/adapter_client.c src/adapter/adapter_server.c src/adapter/wyoming_client.c src/adapter/voice_stream.c src/wake_model.c src/wake_model_store.c src/peers.c src/adapter/mdns_client.c src/adapter/mdns_lease.c src/peer_auth.c src/peer_link.c src/peer_group.c src/peer_settings.c src/peer_announce.c src/adapter/timer_schedule.c src/adapter/voice_clip_store.c
+SOURCES = src/main.c src/http_server.c src/inherited_fds.c $(TLS_SOURCES) src/api.c src/sound_store.c src/news.c src/provision.c src/update_identity.c src/diagnostic_export.c src/boot_control.c src/feature_provenance.c src/authority_provenance.c src/factory_reset.c src/auth.c src/backend.c src/backend_mock.c src/backend_linux.c src/config_store.c src/event_bus.c src/json.c src/log.c src/service_env.c src/adapter/adapter_client.c src/adapter/adapter_server.c src/adapter/wyoming_client.c src/adapter/voice_stream.c src/wake_model.c src/wake_model_store.c src/peers.c src/adapter/mdns_client.c src/adapter/mdns_lease.c src/peer_auth.c src/peer_link.c src/peer_group.c src/peer_settings.c src/peer_announce.c src/adapter/timer_schedule.c src/adapter/voice_clip_store.c $(wildcard $(TARGET_SOURCE_DIR)/api_radio.c)
 OBJECTS = $(SOURCES:src/%.c=$(BUILD)/%.o)
 NETWORKD_OBJECTS = $(NETWORKD_SOURCES:src/%.c=$(BUILD)/%.o)
 TIMED_OBJECTS = $(TIMED_SOURCES:src/%.c=$(BUILD)/%.o)
@@ -133,10 +141,10 @@ GC_LDFLAGS ?= $(if $(filter Darwin,$(shell uname -s)),-Wl$(comma)-dead_strip,-Wl
 
 .PHONY: all adapters clean release provenance test install test-wyoming-protocol test-esphome check-esphomed-crypto test-voice-listening-feedback
 all: CPPFLAGS += -DLE_DEV_CONTROLS=1
-all: $(TARGET) $(LOGD_TARGET) adapters
+all: $(WEB_TARGET) $(LOGD_TARGET) adapters
 
 # WEB_TLS_LIBS, like RADIOD_TLS_LIBS, must follow the objects for a static link.
-$(TARGET): $(OBJECTS)
+$(WEB_TARGET): $(OBJECTS)
 	$(CROSS_COMPILE)$(CC) $(CFLAGS) $(OBJECTS) $(LDFLAGS) $(WEB_TLS_LIBS) -o $@
 
 $(LOGD_TARGET): $(LOGD_OBJECTS)
@@ -711,7 +719,15 @@ $(BUILD)/test-bt-pairing-events: tests/test_bt_pairing_events.c \
 
 $(BUILD)/test-networkd-health: $(NETWORKD_SOURCES)
 	$(CC) -D_POSIX_C_SOURCE=200809L -DLE_NETWORKD_TESTING \
-		-DLE_IMAGE_TARGET_FILE=\"$(CURDIR)/$(BUILD)/networkd-test-target\" \
+		$(CSTD) \
+		$(WARN) -Werror -Isrc -Isrc/adapter $^ -o $@
+
+# Same daemon with the Lidar target source, so the build-time selection and the
+# roaming-profile hook are exercised on the host.
+$(BUILD)/test-networkd-health-lidar: \
+		$(filter-out src/adapter/targets/lidar/networkd.c,$(NETWORKD_SOURCES)) \
+		src/adapter/targets/lidar/networkd.c
+	$(CC) -D_POSIX_C_SOURCE=200809L -DLE_NETWORKD_TESTING \
 		$(CSTD) \
 		$(WARN) -Werror -Isrc -Isrc/adapter $^ -o $@
 
@@ -879,6 +895,20 @@ $(BUILD)/test-audiod-review: tests/test_audiod_review.c src/owner_eq.h \
 		src/adapter/audiod.c src/adapter/adapter_client.c \
 		src/adapter/adapter_server.c src/log.c
 	$(CC) -D_POSIX_C_SOURCE=200809L $(CSTD) $(WARN) -Werror -Isrc -Isrc/adapter $< \
+		src/adapter/adapter_client.c src/adapter/adapter_server.c src/log.c \
+		-lm -o $@
+
+# The Lidar target source is a separate object, so its strong hook definitions
+# replace the weak defaults inside the harness's audiod.c exactly as they do in
+# the daemon.
+$(BUILD)/test-audiod-lidar: tests/test_audiod_lidar.c src/owner_eq.h \
+		src/adapter/targets/lidar/audiod.c src/adapter/adapter_client.c \
+		src/adapter/adapter_server.c src/log.c
+	@mkdir -p $(BUILD)
+	$(CC) -D_POSIX_C_SOURCE=200809L $(CSTD) $(WARN) -Werror -Isrc -Isrc/adapter \
+		-c $< -o $(BUILD)/test-audiod-lidar.o
+	$(CC) -D_POSIX_C_SOURCE=200809L $(CSTD) $(WARN) -Werror -Isrc -Isrc/adapter \
+		$(BUILD)/test-audiod-lidar.o src/adapter/targets/lidar/audiod.c \
 		src/adapter/adapter_client.c src/adapter/adapter_server.c src/log.c \
 		-lm -o $@
 
@@ -1228,15 +1258,27 @@ $(BUILD)/test-config-import-linux: tests/test_config_import_linux.c \
 		src/factory_reset.c src/adapter/adapter_client.c \
 		src/adapter/wyoming_client.c src/service_env.c \
 		src/adapter/timer_schedule.c -o $@
+# The default build has no radio API: the weak hooks in api.c answer 404 and
+# write no radio key.  The Lidar variant links the same target source the web
+# binary does, so build selection is exercised on the host as well.
+CONFIG_IMPORT_RADIO_OBJECTS = $(filter-out $(BUILD)/api.o $(BUILD)/main.o $(BUILD)/http_server.o $(BUILD)/adapter/targets/lidar/api_radio.o,$(OBJECTS))
 $(BUILD)/test-config-import-radio: tests/test_config_import_radio.c \
-	$(filter-out $(BUILD)/api.o $(BUILD)/main.o $(BUILD)/http_server.o,$(OBJECTS))
+	$(CONFIG_IMPORT_RADIO_OBJECTS)
 	@mkdir -p $(BUILD)
 	$(CC) $(CPPFLAGS) -D_POSIX_C_SOURCE=200809L -std=c99 -O2 -Wall -Wextra \
 		-Wpedantic -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		-Isrc -Isrc/adapter $< \
-		$(filter-out $(BUILD)/api.o $(BUILD)/main.o $(BUILD)/http_server.o,$(OBJECTS)) \
+		$(CONFIG_IMPORT_RADIO_OBJECTS) \
 		$(LDFLAGS) $(WEB_TLS_LIBS) -lm -lpthread -o $@
-
+$(BUILD)/test-config-import-radio-lidar: tests/test_config_import_radio.c \
+		src/adapter/targets/lidar/api_radio.c $(CONFIG_IMPORT_RADIO_OBJECTS)
+	@mkdir -p $(BUILD)
+	$(CC) $(CPPFLAGS) -D_POSIX_C_SOURCE=200809L -DLE_TEST_RADIO_SUPPORTED \
+		-std=c99 -O2 -Wall -Wextra \
+		-Wpedantic -ffunction-sections -fdata-sections -Wl,--gc-sections \
+		-Isrc -Isrc/adapter $< src/adapter/targets/lidar/api_radio.c \
+		$(CONFIG_IMPORT_RADIO_OBJECTS) \
+		$(LDFLAGS) $(WEB_TLS_LIBS) -lm -lpthread -o $@
 $(BUILD)/test-voice-pipeline-restart: tests/test_voice_pipeline_restart.c \
 	src/api.c src/wake_model.c src/wake_model_store.c src/backend.c src/json.c src/config_store.c src/adapter/wyoming_client.c src/service_env.c src/adapter/timer_schedule.c src/adapter/voice_clip_store.c
 	@mkdir -p $(BUILD)
@@ -1476,7 +1518,7 @@ $(BUILD)/adapter/radiod.o $(BUILD)/adapter/radio_opus.o: $(RADIOD_OPUS_STAMP)
 FORCE:
 
 $(BUILD)/%.o: src/%.c
-	@mkdir -p $(BUILD) $(BUILD)/adapter $(BUILD)/adapter/bt-sbc
+	@mkdir -p $(BUILD) $(BUILD)/adapter $(BUILD)/adapter/bt-sbc $(dir $@)
 	$(CROSS_COMPILE)$(CC) $(CPPFLAGS) $(CSTD) $(WARN) $(CFLAGS) -MMD -MP -Isrc -c $< -o $@
 
 $(BUILD)/backend_linux.o $(BUILD)/backend_mock.o: VERSION src/version.h
@@ -1487,7 +1529,7 @@ $(BUILD)/backend_linux.o $(BUILD)/backend_mock.o: VERSION src/version.h
 -include $(shell find $(BUILD) -name '*.d' 2>/dev/null)
 
 release: clean
-	$(MAKE) CROSS_COMPILE="$(CROSS_COMPILE)" CC="$(CC)" CPPFLAGS='$(CPPFLAGS)' ESPHOMED_NOISE="$(ESPHOMED_NOISE)" ESPHOMED_TLS_PREFIX="$(ESPHOMED_TLS_PREFIX)" ESPHOMED_TLS_LIBS="$(ESPHOMED_TLS_LIBS)" WEB_TLS_LIBS="$(WEB_TLS_LIBS)" RADIOD_TLS_LIBS="$(RADIOD_TLS_LIBS)" CFLAGS="-Os -ffunction-sections -fdata-sections" LDFLAGS="$(GC_LDFLAGS)" $(TARGET) $(LOGD_TARGET) $(ADAPTER_TARGETS)
+	$(MAKE) TARGET="$(TARGET)" CROSS_COMPILE="$(CROSS_COMPILE)" CC="$(CC)" CPPFLAGS='$(CPPFLAGS)' ESPHOMED_NOISE="$(ESPHOMED_NOISE)" ESPHOMED_TLS_PREFIX="$(ESPHOMED_TLS_PREFIX)" ESPHOMED_TLS_LIBS="$(ESPHOMED_TLS_LIBS)" WEB_TLS_LIBS="$(WEB_TLS_LIBS)" RADIOD_TLS_LIBS="$(RADIOD_TLS_LIBS)" CFLAGS="-Os -ffunction-sections -fdata-sections" LDFLAGS="$(GC_LDFLAGS)" $(WEB_TARGET) $(LOGD_TARGET) $(ADAPTER_TARGETS)
 	$(MAKE) provenance
 
 provenance:
@@ -1499,9 +1541,9 @@ test:
 	$(MAKE) all
 	ESPHOMED_TEST_TLS_PREFIX="$(ESPHOMED_TEST_TLS_PREFIX)" ESPHOMED_CRYPTO_PYTHON="$(ESPHOMED_CRYPTO_PYTHON)" ESPHOMED_AIO_PYTHON="$(ESPHOMED_AIO_PYTHON)" sh tests/run_tests.sh
 
-install: $(TARGET) $(LOGD_TARGET) adapters
+install: $(WEB_TARGET) $(LOGD_TARGET) adapters
 	install -d $(DESTDIR)$(PREFIX)/sbin $(DESTDIR)$(PREFIX)/share/libreecho/web $(DESTDIR)/etc/libreecho $(DESTDIR)/etc/init.d $(DESTDIR)/var/log/libreecho
-	install -m 0755 $(TARGET) $(DESTDIR)$(PREFIX)/sbin/libreecho-web
+	install -m 0755 $(WEB_TARGET) $(DESTDIR)$(PREFIX)/sbin/libreecho-web
 	install -m 0755 $(LOGD_TARGET) $(DESTDIR)$(PREFIX)/sbin/libreecho-logd
 	install -m 0755 $(ADAPTER_TARGETS) $(DESTDIR)$(PREFIX)/sbin/
 	cp -R web/* $(DESTDIR)$(PREFIX)/share/libreecho/web/
@@ -1524,7 +1566,7 @@ clean:
 		$(TIMERD_OBJECTS) \
 		$(STTD_OBJECTS) $(AGENTD_OBJECTS) $(ESPHOMED_OBJECTS) $(LIVED_OBJECTS) \
 		$(ADAPTER_TARGETS) \
-		$(TARGET) $(LOGD_TARGET)
+		$(WEB_TARGET) $(LOGD_TARGET)
 	rm -f $(BUILD)/libreecho-waked $(BUILD)/libreecho-waked-arm32 \
 		$(BUILD)/libreecho-waked-mww-arm32 \
 		$(BUILD)/test-voice-aec $(BUILD)/test-voice-reference \
@@ -1568,6 +1610,7 @@ clean:
 		$(BUILD)/test-voice-whisper \
 		$(BUILD)/test-config-import-linux \
 		$(BUILD)/test-config-import-radio \
+		$(BUILD)/test-config-import-radio-lidar \
 		$(BUILD)/test-service-env-isolation \
 		$(BUILD)/test-service-cancel-linux \
 		$(BUILD)/test-voice-pipeline-env-isolation \

@@ -244,9 +244,6 @@ class RuntimeTargetTests(unittest.TestCase):
             else: target_file.write_text('target_id=' + target + '\n')
             raw = fixture.text.replace('board=radar_puffin', 'board=' + board)
             if board == 'biscuit': raw = raw.replace('libreecho-radar-puffin-', 'libreecho-biscuit-')
-            if board == 'lidar':
-                raw = (raw.replace('soc=mt8163', 'soc=mt8167')
-                          .replace('libreecho-radar-puffin-', 'libreecho-lidar-'))
             if mutate: raw = mutate(raw)
             if consumer == 'libreecho-update':
                 return fixture.inspect(raw)
@@ -266,15 +263,6 @@ class RuntimeTargetTests(unittest.TestCase):
             result = self.check(target, target)
             self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_lidar_v3_acceptance_requires_mt8167(self):
-        for consumer in ('libreecho-update', 'libreecho-feature-transaction'):
-            result = self.check('lidar', 'lidar', consumer=consumer)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            result = self.check('lidar', 'lidar', consumer=consumer,
-                                mutate=lambda raw: raw.replace('soc=mt8167', 'soc=mt8163'))
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn('manifest-soc', result.stderr)
-
     def test_every_builder_target_id_maps_in_every_identity_parser(self):
         parsers = [
             ('initramfs/libreecho-init', 'load_image_target'),
@@ -284,8 +272,7 @@ class RuntimeTargetTests(unittest.TestCase):
             ('initramfs/libreecho-ping', 'hardware'),
         ]
         identities = [('radar_puffin', 'radar-puffin', 'radar'),
-                      ('biscuit', 'biscuit', 'biscuit'),
-                      ('lidar', 'lidar', 'lidar')]
+                      ('biscuit', 'biscuit', 'biscuit')]
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); target = root / 'target'
             for identity, slug, hardware in identities:
@@ -319,14 +306,13 @@ class RuntimeTargetTests(unittest.TestCase):
                     self.assertEqual(result.stdout.strip(), expected,
                                      f'{name}:{function_name} {identity}')
 
-    def test_fetch_target_identity_accepts_lidar_and_refuses_unknown(self):
+    def test_fetch_target_identity_accepts_base_targets_and_refuses_unknown(self):
         source = (TOOLS / 'initramfs/libreecho-update-fetch').read_text()
         body = function(source, 'load_fetch_target')
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); target = root / 'target'
             for identity, slug, accepted in [('radar_puffin', 'radar-puffin', True),
                                              ('biscuit', 'biscuit', True),
-                                             ('lidar', 'lidar', True),
                                              ('unknown', None, False)]:
                 target.write_text('target_id=' + identity + '\n')
                 script = root / 'fetch-target.sh'
@@ -603,7 +589,10 @@ class RadarTreeDiffTests(unittest.TestCase):
                'usr/local/share/licenses/libreecho-core/mbedtls-3.6.4-NOTICE.txt',
                'usr/local/share/licenses/libreecho-core/mbedtls-3.6.7-NOTICE.txt',
                # Persistent local services supervisor (#170), new in the core initramfs.
-               'usr/local/sbin/libreecho-local'}
+               'usr/local/sbin/libreecho-local',
+               # Shared WLAN client now sources its profile repair from a named
+               # product hook (Lidar overlay); every target's bytes change.
+               'sbin/libreecho-wifi'}
     # Separately reviewed ESPHome satellite change (Platform #212), pinned to
     # its exact reviewed bytes rather than widening the multi-target allowlist.
     ESPHOME_COMMIT = '37de1c11109453194ce6170f360450f887a615d4'
@@ -734,12 +723,21 @@ class RadarTreeDiffTests(unittest.TestCase):
             # OTA v3 moved feature payload mounting to the generation. The
             # reviewed v3 startup contract is pinned to its exact source.
             # The saved-SSH-switch change (activation contract and persistent
-            # host key) edits add_ssh_bundle; pin its reviewed source too.
-            v3_reviewed = {'validate_ui_startup_contract': 'd1e5c29bf01607ecad84f450aa3509872161ba4678ec7bcbb9c8da506840e9eb',
+            # host key) edits add_ssh_bundle; pin its reviewed source too. The
+            # startup contract was re-reviewed for the configured-topology gate
+            # (AirPlay default kept, 0.1 s probe for 60 s, then 1 s) and the
+            # merged Lidar hook/target-identity change.
+            v3_reviewed = {'validate_ui_startup_contract': '6216b7390770469b8c8af033369d66603ca168cf82603de50eaeca97c6034466',
                            'add_ssh_bundle': 'b82b051f1e05d650aa5ac9387c7f1ed46b14e0ca3db86b7b1083382b57a976c1'}
             for name, digest in v3_reviewed.items():
                 self.assertEqual(hashlib.sha256(new_functions[name].encode()).hexdigest(), digest, name)
-            for name in old_functions.keys() & new_functions.keys() - {'main', 'add_overlay', 'add_ota_tools'} - v3_reviewed.keys():
+            # microWakeWord packaging replaces the reduced openWakeWord runtime,
+            # so pin its reviewed staging source instead of the base copy.
+            wakeword_reviewed = {
+                'add_wakeword_external_payload': '0c3d4a26aa881a292835d125f39cbad5ac89be021bab326672954db37ac63a5f'}
+            for name, digest in wakeword_reviewed.items():
+                self.assertEqual(hashlib.sha256(new_functions[name].encode()).hexdigest(), digest, name)
+            for name in old_functions.keys() & new_functions.keys() - {'main', 'add_overlay', 'add_ota_tools'} - v3_reviewed.keys() - wakeword_reviewed.keys():
                 expected = esphome_functions[name] if name in esphome_changed else old_functions[name]
                 self.assertEqual(expected, new_functions[name], name)
             summary = {'base': self.BASE, 'evidence_class': 'unit_staging_not_ARM_image',

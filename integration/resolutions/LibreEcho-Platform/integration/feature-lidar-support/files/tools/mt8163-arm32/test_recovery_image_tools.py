@@ -894,12 +894,12 @@ class SourceTests(unittest.TestCase):
         self.assertIn("CONFIG_DRIVER_NL80211=y", config)
         self.assertIn("CONFIG_LIBNL32=y", config)
         self.assertIn("CONFIG_DRIVER_WEXT=y", config)
-        self.assertIn("CONFIG_BGSCAN_SIMPLE=y", config)
-        self.assertIn("BGSCAN='simple:30:-65:300'", wifi)
-        self.assertIn("TARGET_FILE=${WIFI_TARGET:-/etc/libreecho/target}", wifi)
-        self.assertIn('= lidar ] || return 0', wifi)
-        self.assertIn("bgscan=\\\"$BGSCAN\\\"", wifi)
+        self.assertNotIn("CONFIG_BGSCAN_SIMPLE=y", config)
+        self.assertIn("le_hook wifi-profile-repair", wifi)
+        self.assertNotIn('bgscan', wifi)
+        self.assertNotIn('lidar', wifi)
         self.assertIn("--libnl-archive FILE", builder)
+        self.assertIn("--config FILE", builder)
         self.assertIn("libnl_source_sha256", builder)
         self.assertIn('LIBNL_INC="$libnl_src/include"', builder)
         self.assertIn(
@@ -1796,7 +1796,8 @@ class VendorAssetContractTests(unittest.TestCase):
             )
 
     def test_vendor_firmware_policy_documents_no_redistribution(self) -> None:
-        policy = TOOLS_DIR / "initramfs/vendor-assets/README.md"
+        policy = (TOOLS_DIR.parent / "mt8167-arm64" / "initramfs" /
+                  "vendor-assets/README.md")
         text = policy.read_text()
         self.assertIn("not distributed", text)
         self.assertIn("does not grant redistribution rights", text)
@@ -1851,6 +1852,25 @@ class VendorAssetContractTests(unittest.TestCase):
             self.assertNotIn("DATA_CLEANUP_TOLERATED", result.stderr)
             for name in names:
                 self.assertTrue((update / name).exists(), name)
+
+    def test_data_cleanup_keeps_failure_logs_for_the_rollback(self) -> None:
+        """#394: the logs reconcile preserves must outlive the next boot."""
+        cleanup = TOOLS_DIR / "initramfs/libreecho-data-cleanup"
+        with tempfile.TemporaryDirectory() as temporary:
+            data_root = Path(temporary) / "data"
+            logs = data_root / "libreecho/logs"
+            logs.mkdir(parents=True)
+            (logs / "reconcile-failure.log").write_text("evidence\n")
+            result = subprocess.run(
+                ["/bin/sh", str(cleanup)],
+                env={**os.environ, "LIBREECHO_DATA_TEST_MODE": "1",
+                     "DATA_ROOT": str(data_root)},
+                text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertNotIn("DATA_CLEANUP_REMOVED=libreecho/logs", result.stdout)
+            self.assertNotIn("DATA_CLEANUP_TOLERATED=libreecho/logs", result.stderr)
+            self.assertEqual((logs / "reconcile-failure.log").read_text(), "evidence\n")
 
     def test_data_contract_keeps_owner_local_services(self) -> None:
         """#170: /data/libreecho/local is the owner's; never cleaned or fatal."""
@@ -2108,13 +2128,20 @@ class PolicyTests(unittest.TestCase):
             "STARTUP_READY=${STARTUP_READY:-/run/libreecho/startup-ready}",
             "STARTUP_READY_TIMEOUT_TICKS=${STARTUP_READY_TIMEOUT_TICKS:-600}",
             "STARTUP_READY_SLOW_DELAY=${STARTUP_READY_SLOW_DELAY:-1}",
-            "SOCKET_DIR=${SOCKET_DIR:-/run/libreecho}",
             "BT_READY_PATH=${BT_READY_PATH:-/run/libreecho/bluetooth-ready}",
+            "ESPHOMED_PIDFILE=${LIBREECHO_ESPHOMED_PIDFILE:-/var/run/libreecho-esphomed.pid}",
+            "ESPHOME_STATUS_FILE=${LIBREECHO_ESPHOME_STATUS_FILE:-/run/libreecho/esphome-status.json}",
             "ESPHOMED_DAEMON=${LIBREECHO_ESPHOMED_DAEMON:-/usr/local/sbin/libreecho-esphomed}",
+            "ESPHOME_PORT=${LIBREECHO_ESPHOME_PORT:-6053}",
+            "SOCKET_DIR=${SOCKET_DIR:-/run/libreecho}",
             "integration_state() {",
             "    bit=$1",
             "    default=$2",
-            "    printf '%s\\n' \"$default\"",
+            "    integrations=",
+            "    case \"$integrations\" in",
+            "        ''|*[!0-9]*) printf '%s\\n' \"$default\" ;;",
+            "        *) printf 'disabled\\n' ;;",
+            "    esac",
             "}",
             "bluetooth_integration_state() {",
             "    printf 'disabled\\n'",
@@ -2126,6 +2153,9 @@ class PolicyTests(unittest.TestCase):
             "        *) return 1 ;;",
             "    esac",
             "}",
+            "feature_policy() {",
+            "    :",
+            "}",
             "service_alive() {",
             "    pidfile=\"/var/run/libreecho-$1.pid\"",
             "    [ -s \"$pidfile\" ] || return 1",
@@ -2134,7 +2164,8 @@ class PolicyTests(unittest.TestCase):
             "    kill -0 \"$pid\" 2>/dev/null",
             "}",
             "esphome_service_ready() {",
-            "    \"$ESPHOMED_DAEMON\" --health-check ready",
+            "    \"$ESPHOMED_DAEMON\" --health-check \"$ESPHOMED_PIDFILE\" \"$ESPHOME_STATUS_FILE\" \\",
+            "        \"$ESPHOME_PORT\" \"$ESPHOMED_DAEMON\" ready",
             "}",
             "startup_services_ready() {",
             "    for socket in network audio mic led; do",
@@ -2148,10 +2179,15 @@ class PolicyTests(unittest.TestCase):
             "            ;;",
             "        *) return 1 ;;",
             "    esac",
+            "    if [ \"$(feature_policy)\" = community-noncommercial ]; then",
+            "        service_alive waked || return 1",
+            '        [ -S "$SOCKET_DIR/wakeword.sock" ] || return 1',
+            "    fi",
             "    case \"$(bluetooth_integration_state)\" in",
             "        disabled) ;;",
             "        enabled)",
             "            service_alive btd || return 1",
+            '            [ -S "$SOCKET_DIR/bluetooth.sock" ] || return 1',
             "            bluetooth_ready || return 1",
             "            ;;",
             "        *) return 1 ;;",
@@ -2160,7 +2196,10 @@ class PolicyTests(unittest.TestCase):
             "        esphome_service_ready",
             "    else",
             "        for service in sttd ttsd agentd; do",
-            "            service_alive \"$service\" || return 1",
+            '            service_alive "$service" || return 1',
+            "        done",
+            "        for socket in stt tts agent; do",
+            '            [ -S "$SOCKET_DIR/$socket.sock" ] || return 1',
             "        done",
             "    fi",
             "}",
@@ -2272,16 +2311,21 @@ class PolicyTests(unittest.TestCase):
 
             builder.validate_ui_startup_contract(bundle)
 
-            one_shot_web = valid_web
-            for marker in (
-                "STARTUP_READY_TIMEOUT_TICKS=${STARTUP_READY_TIMEOUT_TICKS:-600}\n",
-                "    while :; do\n",
+            poll_block = (
                 '        if [ "$count" -lt "$STARTUP_READY_TIMEOUT_TICKS" ]; then\n'
                 "            count=$((count + 1))\n"
                 "            sleep 0.1\n"
                 "        else\n"
                 '            sleep "$STARTUP_READY_SLOW_DELAY"\n'
-                "        fi\n",
+                "        fi\n"
+            )
+            self.assertIn(poll_block, valid_web)
+            one_shot_web = valid_web
+            for marker in (
+                "STARTUP_READY_TIMEOUT_TICKS=${STARTUP_READY_TIMEOUT_TICKS:-600}\n",
+                "STARTUP_READY_SLOW_DELAY=${STARTUP_READY_SLOW_DELAY:-1}\n",
+                "    while :; do\n",
+                poll_block,
             ):
                 one_shot_web = one_shot_web.replace(marker, "")
             loop_done = one_shot_web.rfind("    done\n")
@@ -2290,6 +2334,47 @@ class PolicyTests(unittest.TestCase):
             web.write_text(one_shot_web)
             with self.assertRaisesRegex(SystemExit, "STARTUP_READY_TIMEOUT_TICKS"):
                 builder.validate_ui_startup_contract(bundle)
+            web.write_text(valid_web)
+
+            # Earlier gate shapes are refused: the 5 s exponential backoff
+            # (late startup marker), ten probes a second forever (no slow
+            # phase), and an integrations-mask fallback that reads AirPlay
+            # as disabled (gate opens without airplayd).
+            backoff_web = valid_web.replace(
+                "STARTUP_READY_TIMEOUT_TICKS=${STARTUP_READY_TIMEOUT_TICKS:-600}\n"
+                "STARTUP_READY_SLOW_DELAY=${STARTUP_READY_SLOW_DELAY:-1}\n",
+                "STARTUP_READY_MAX_DELAY=${STARTUP_READY_MAX_DELAY:-5}\n",
+            ).replace("    count=0\n", "    delay=1\n").replace(
+                poll_block,
+                '        sleep "$delay"\n'
+                "        delay=$((delay * 2))\n"
+                '        [ "$delay" -le "$STARTUP_READY_MAX_DELAY" ] || delay=$STARTUP_READY_MAX_DELAY\n',
+            )
+            self.assertNotEqual(backoff_web, valid_web)
+            web.write_text(backoff_web)
+            with self.assertRaisesRegex(SystemExit, "STARTUP_READY_TIMEOUT_TICKS"):
+                builder.validate_ui_startup_contract(bundle)
+            forever_web = valid_web.replace(
+                "STARTUP_READY_SLOW_DELAY=${STARTUP_READY_SLOW_DELAY:-1}\n", ""
+            ).replace(
+                poll_block,
+                "        sleep 0.1\n"
+                "        count=$((count + 1))\n"
+                '        [ "$count" -lt "$STARTUP_READY_TIMEOUT_TICKS" ] || count=0\n',
+            )
+            self.assertNotEqual(forever_web, valid_web)
+            web.write_text(forever_web)
+            with self.assertRaisesRegex(SystemExit, "STARTUP_READY_SLOW_DELAY"):
+                builder.validate_ui_startup_contract(bundle)
+            for old, new in (
+                ('case "$(integration_state 16 enabled)" in',
+                 'case "$(integration_state 16)" in'),
+                ("printf '%s\\n' \"$default\" ;;", "printf '%s\\n' disabled ;;"),
+            ):
+                self.assertIn(old, valid_web)
+                web.write_text(valid_web.replace(old, new))
+                with self.assertRaisesRegex(SystemExit, "startup contract missing"):
+                    builder.validate_ui_startup_contract(bundle)
             web.write_text(valid_web)
 
             noncanonical_led = valid_led.replace(
@@ -2306,11 +2391,11 @@ class PolicyTests(unittest.TestCase):
             web.write_text(valid_web)
 
             malformed_web = valid_web.replace(
-                "        else\n"
+                '            sleep "$STARTUP_READY_SLOW_DELAY"\n'
+                "        fi\n"
+                "    done\n",
                 '            sleep "$STARTUP_READY_SLOW_DELAY"\n'
                 "        fi\n",
-                "        else\n"
-                '            sleep "$STARTUP_READY_SLOW_DELAY"\n',
             )
             web.write_text(malformed_web)
             with self.assertRaisesRegex(SystemExit, "invalid shell syntax"):
@@ -2318,8 +2403,8 @@ class PolicyTests(unittest.TestCase):
             web.write_text(valid_web)
 
             web.write_text(valid_web.replace(
-                '        [ -S "$SOCKET_DIR/$socket.sock" ] || return 1\n',
-                '        : "$socket"\n',
+                "            bluetooth_ready || return 1\n",
+                "            :\n",
             ))
             with self.assertRaisesRegex(SystemExit, "startup contract missing"):
                 builder.validate_ui_startup_contract(bundle)
@@ -4281,47 +4366,31 @@ start_feature_service_if_enabled
         separate wrapper partitions. Both must validate, the Amonet set must be tried
         first so a unit already on that layout keeps its existing path, and a unit
         matching neither must still fail closed rather than accept either set loosely.
+
+        The product (Lidar) layout is a separate compile-time set tested beside the
+        MT8167 builder, not in this shared image.
         """
         source = (TOOLS_DIR / "ota/libreecho_bootctl.c").read_text()
         updater = (TOOLS_DIR / "initramfs/libreecho-update").read_text()
         inspector = (TOOLS_DIR / "inspect_boot_control_root.sh").read_text()
 
-        # Both contract sets exist, and the legacy set is selected first.
+        # Both shared contract sets exist, and the legacy set is selected first.
         self.assertIn("partitions_amonet[]", source)
         self.assertIn("partitions_pinned[]", source)
-        self.assertIn("partitions_lidar[]", source)
         self.assertLess(
             source.index('boot_layout = "amonet"'),
             source.index('boot_layout = "pinned"'),
         )
-        self.assertLess(
-            source.index('boot_layout = "pinned"'),
-            source.index('boot_layout = "lidar"'),
-        )
 
         # The pinned set pins the same nodes and sizes and has no wrappers.
-        pinned = source[
-            source.index("partitions_pinned[]") : source.index("partitions_lidar[]")
-        ]
+        pinned_start = source.index("partitions_pinned[]")
+        pinned = source[pinned_start : source.index("};", pinned_start)]
         for expected in ("mmcblk0p8", "mmcblk0p9", "mmcblk0p10", "mmcblk0p11", "mmcblk0p16"):
             self.assertIn(expected, pinned)
         self.assertIn('"boot_a", 32768', pinned)
         self.assertIn('"boot_b", 32768', pinned)
         self.assertNotIn("mmcblk0p17", pinned)
         self.assertNotIn("mmcblk0p18", pinned)
-
-        # The Lidar set is the measured MT8167 GPT: misc 1024, a p12 swdl
-        # partition, the exact userdata, and no wrappers. Its store mode is one
-        # table entry so a hardware result flips one line.
-        lidar_start = source.index("partitions_lidar[]")
-        lidar = source[lidar_start : source.index("};", lidar_start)]
-        self.assertIn('"misc", 1024', lidar)
-        self.assertIn('"swdl", 65536', lidar)
-        self.assertIn('"userdata", 9647071', lidar)
-        self.assertNotIn("mmcblk0p17", lidar)
-        self.assertNotIn("mmcblk0p18", lidar)
-        self.assertIn('{"lidar", "slotted", "/dev/mmcblk0p10", "/dev/mmcblk0p11"',
-                      source)
 
         # Probing the unused layout stays quiet; the failing set still reports, and
         # the selected layout is reported so an operator can see which one matched.

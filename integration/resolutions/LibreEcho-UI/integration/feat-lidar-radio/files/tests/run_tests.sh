@@ -157,6 +157,8 @@ make build/test-sound-store build/test-event-sound
 ./build/test-dnd-audio
 ./build/test-cue-rate-limit
 ./build/test-audiod-review
+make build/test-audiod-lidar
+./build/test-audiod-lidar
 ./build/test-led-night-review
 ./build/test-button-settings
 ./build/test-buttond-privacy
@@ -291,6 +293,8 @@ make build/test-config-import-linux
 ./build/test-config-import-linux
 make build/test-config-import-radio
 ./build/test-config-import-radio
+make build/test-config-import-radio-lidar
+./build/test-config-import-radio-lidar
 make build/test-home-assistant-discovery
 ./build/test-home-assistant-discovery
 sh tests/test_wake_led.sh
