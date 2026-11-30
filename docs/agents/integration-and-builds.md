@@ -13,7 +13,8 @@ layout, the commands and the recipes.
 | `work/forks/<repo>` | Your fork checkout, cloned by `tools/workspace.py init`. Extra worktrees may be attached for topic work. |
 | `work/integration/<repo>` | Generated worktree on branch `integration`. Rebuilds replace its contents. |
 | `integration.json` | Per-repo fork and upstream URLs, base, topic list in merge order, and `in_ota`. |
-| `work/integration/integration.lock.json` | Written by a rebuild: each integration head, the base, the topic heads, and the manifest sha256. |
+| `integration/resolutions/` | Committed conflict resolutions, keyed by the merge's index stages. `capture-resolution` writes here; a rebuild replays it. |
+| `work/integration/integration.lock.json` | Written by a rebuild: each integration head, the base, the topic heads, the manifest sha256, and the resolution-store sha256. |
 | `work/inputs/` | Public build inputs fetched and hash-verified by `workspace.py init`. |
 | `work/builds/v<version>/` | Build output: boot images, OTA bundle, logs, `provenance.json`, `SHA256SUMS`. |
 | `private/` | Private build inputs: `private/local.json` (input paths), the OTA signing keys, the stock boot backup. Never published, never committed. |
@@ -106,10 +107,12 @@ branch name, with the parts to merge onto the repo's `base`:
 
 `rebuild` keeps a base that still holds every input with only merges on top, so
 the topics stacked on it (and a signed rewrite of it) stay valid. When an input
-moves, it regenerates the base in a temporary worktree (merges + rerere), points
-the local ref at the result, then builds the integration branch on top; the
-topics that stack on it must then be rebased onto the new base. A new Lidar
-dependency is added to the base's `branches` list. There is no separate base
+moves, it regenerates the base in a temporary worktree (merges replayed from
+`integration/resolutions/`), points the local ref at the result, then builds the
+integration branch on top; the topics that stack on it must then be rebased onto
+the new base. If a base-generation conflict has no stored resolution, the
+temporary worktree is kept so the operator can resolve and capture it. A new
+Lidar dependency is added to the base's `branches` list. There is no separate base
 branch to maintain or force-push.
 
 `private/tools/reauth.py` reads the same `bases` block and signs the base merges
@@ -142,23 +145,25 @@ remote that the manifest does not list. It exits 1 when any repository has a pro
 `python3 tools/integrate.py rebuild [repo...]` recreates the integration branch and
 writes the lock (`write_lock`, run by `cmd_rebuild`):
 
-- It enables `rerere.enabled`, `rerere.autoupdate`, `gc.reflogExpire` and
-  `gc.reflogExpireUnreachable` in the fork.
+- It turns `rerere.enabled` and `rerere.autoupdate` off in the fork, so a local
+  `rr-cache` can never commit a conflict on its own. It sets `gc.reflogExpire` and
+  `gc.reflogExpireUnreachable` to `never`.
 - It fetches the base remote. A tag or local base is not fetched unless it is missing,
   then tags are fetched. `--no-fetch` skips this.
 - It refuses a dirty integration worktree, then resets the branch to the base and
   merges the topics in manifest order.
-- It refuses while `integration.json` has uncommitted changes in the port repo, so the
-  lock pins a committed manifest; `--allow-dirty-manifest` overrides that.
+- It refuses while `integration.json` or `integration/resolutions/` has uncommitted
+  changes in the port repo, so the lock pins committed inputs;
+  `--allow-dirty-manifest` overrides that.
 - `--only-in-ota` skips repositories whose `in_ota` is not true.
 - It refuses while a lab build holds `work/builds/.build.lock`, because resetting a
   worktree mid-compile makes the compiler read half-merged files. Only the build's own
   call passes `--allow-during-build`; an environment variable does not exempt a
   rebuild, so a stray export cannot skip the check.
 
-`python3 tools/integrate.py check-lock` verifies that the lock's manifest sha256
-matches `integration.json` and that each recorded worktree exists, is clean, and has
-the recorded head (`cmd_check_lock`).
+`python3 tools/integrate.py check-lock` verifies that the lock's manifest sha256 and
+resolution-store sha256 match the checkout, and that each recorded worktree exists, is
+clean, and has the recorded head (`cmd_check_lock`).
 
 ### Conflict handling
 
@@ -166,13 +171,35 @@ A conflicting merge stops the rebuild and leaves the merge in progress. Resolve 
 one of two ways:
 
 1. Fix the commit on the topic branch, then rerun the rebuild. This is the normal fix
-   when the topic itself is wrong.
-2. Resolve once in the integration worktree: edit the files, `git add` them, and run
-   `git commit --no-edit`. `rerere` records the resolution and `rerere.autoupdate`
-   applies it on later rebuilds. Rerun the rebuild.
+   when the topic itself is wrong. A moved input makes any stored resolution stale, so
+   the rebuild fails closed until the store is refreshed.
+2. Resolve once in the worktree and record the resolution in the committed store:
+   edit the files, then run:
 
-Do not commit unrelated work in the integration worktree. `rerere` keys on the
-conflict hunk, so the recorded resolution applies to the same conflict later.
+   ```
+   python3 tools/integrate.py capture-resolution --repo <repo> --part <topic-or-upstream-pr> \
+       [--worktree <path>] [--target <branch>]
+   ```
+
+   The command reads the unmerged index stages, refuses conflict markers and worktree
+   changes outside the unmerged set, writes
+   `integration/resolutions/<repo>/integration/<part>/`, stages the paths, and runs
+   `git commit --no-edit`. Commit the store in the port repo, then rerun the rebuild.
+
+`capture-resolution` defaults `--worktree` to the repo's integration worktree and
+`--target` to `integration`. For a generated base, pass `--target base/<name>` and the
+temporary worktree the failed rebuild printed. The store key is the merge's stage 1/2/3
+entries (mode, blob, stage), not the conflict text: it is stable across clones and git
+versions, and changes exactly when the merge inputs change. On a rebuild, every
+unmerged path must match the stored signature. A missing entry keeps the old failure
+and names the capture command; a mismatch fails closed and names the stale path.
+
+Do not commit unrelated work in the integration worktree. `capture-resolution` records
+only the paths that are still unmerged.
+
+`python3 tools/integrate.py capture-resolution` requires a merge in progress
+(`MERGE_HEAD`). A store entry is reviewed data in the port repo, not a local cache, so
+a fresh clone replays it without any `rr-cache`.
 
 ## tools/lab-build.py
 
