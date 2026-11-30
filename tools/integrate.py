@@ -718,10 +718,19 @@ def cmd_capture_resolution(ws, manifest, repo_name, worktree, target, part):
 
     proc = git(ip, "status", "--porcelain", "-z", "--untracked-files=no", check=False)
     outside = []
-    for record in proc.stdout.split("\0"):
-        if len(record) < 4:
-            continue
-        code, path = record[:2], record[3:]
+    # In -z output a rename or copy entry is "XY new\0old\0": the old path
+    # carries no status of its own, so it must not be read as a changed file.
+    # It may be shorter than a status record's own prefix, so keep every record
+    # and pair the old path away instead of filtering by length.
+    records = proc.stdout.split("\0")
+    if records and not records[-1]:
+        records.pop()
+    index = 0
+    while index < len(records):
+        code, path = records[index][:2], records[index][3:]
+        if code[0] in "RC":
+            index += 1
+        index += 1
         if path in conflicts:
             continue
         if code[1] != " ":

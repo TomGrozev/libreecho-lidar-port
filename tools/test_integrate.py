@@ -413,6 +413,23 @@ class ResolutionStoreTest(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(self.integrate.cmd_check_lock(self.ws), 0)
 
+    def test_capture_pairs_a_rename_before_a_short_old_path(self) -> None:
+        commit(self.repo, 'ab', 'old\n', 'add ab')
+        commit(self.repo, 'other.txt', 'other\n', 'add other')
+        self.conflict_topics()
+        entry = self.entry('feature/a', 'feature/b')
+        ip = self.ws / 'work/integration/alpha'
+        with self.assertRaises(self.integrate.Fail):
+            self.rebuild(entry)
+        (ip / 'shared.txt').write_text('one\nresolved\nthree\n', encoding='utf-8')
+        # The rename record ends with the two-character old path "ab". Dropping
+        # short records would make the following " M other.txt" look like that
+        # old path and hide the outside worktree change.
+        git(ip, 'mv', 'ab', 'abc.txt')
+        (ip / 'other.txt').write_text('changed\n', encoding='utf-8')
+        with self.assertRaisesRegex(self.integrate.Fail, 'outside the unmerged set'):
+            self.capture(entry, ip, 'integration', 'feature/b')
+
     def test_a_moved_topic_makes_the_stored_resolution_stale(self) -> None:
         self.conflict_topics()
         entry = self.entry('feature/a', 'feature/b')
