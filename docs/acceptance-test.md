@@ -22,8 +22,9 @@ and return the same evidence. Pick one:
   lab OTA.
 - **Lab build**: the guide's
   [Install a lab build](install-new-lidar.md#install-a-lab-build) path. You
-  build the OTA from a fresh clone and the lab gates (backup, restore drill,
-  stock boot) run before the installer. This is the path the maintainer used
+  build the OTA from a fresh clone and the lab gates (backup, `check`, restore drill,
+  stock boot) run before the installer. `check` refuses a unit unless its BOOT0 holds the
+  pinned 2019 preloader and its `lk_a`/`tee1` are reviewed donors. This is the path the maintainer used
   on the development unit, and it produces the full report set.
 
 If you have neither a lab build nor a release tag, build the lab OTA as in the
@@ -45,8 +46,8 @@ capture from the unit.
 One directory with:
 
 1. The session directory reports from the install guide: the `identify`
-   output, `backup-manifest.json` with its hashes, `drill-report.json` and
-   `prepare.jsonl`. Leave out the `.bin` and `.img` files: they are Amazon firmware.
+   output, the `check` output, `backup-manifest.json` with its hashes, `drill-report.json`
+   and `prepare.jsonl`. Leave out the `.bin` and `.img` files: they are Amazon firmware.
 2. The installer log from the install step.
 3. The update state pulled over adb: `/data/libreecho/update/boot-health`,
    `boot-history`, `installed` and `state`.
