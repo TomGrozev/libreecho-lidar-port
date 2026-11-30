@@ -77,7 +77,7 @@ and PR.
 | `fix/<area>-<short>` | One fix per branch. It needs its own manifest entry and its own PR, so it can merge before or without the rest. |
 | `feat/<name>` | A general feature that is not Lidar-specific. It needs its own manifest entry and its own PR. |
 | `feature/lidar-support` | Lidar work, experimental. In Platform and Linux it stacks on the generated `base/lidar-fixes`; in UI on the generated `base/lidar-support`; in LibreEcho on the generated `lidar-base`; in Installer-Web on `fix/install-hide-unaccepted-boards`. Its manifest `topics` entry sets `base` to that branch. |
-| `feat/lidar-radio` | Thread/Zigbee radio work, stacked on `feature/lidar-support` and merged after it. It is its own later PR, not part of the first stack. |
+| `feat/lidar-radio` | Thread/Zigbee radio work, stacked on `feature/lidar-support` and merged after it. In Platform it sits on the generated `base/lidar-radio`, a merge of `feature/lidar-support` and `feat/radio-hooks`; in UI and LibreEcho it stacks directly on `feature/lidar-support`. It is its own later PR, not part of the first stack. |
 
 ### Generated base branches
 
@@ -345,7 +345,7 @@ each PR head, and `check-lock` verifies it. The manifest pins:
 | --- | --- | --- |
 | LibreEcho-Platform | `upstream/release/0.15.0` | #329, #330, #331, #332; the Lidar topic sits on `base/lidar-fixes`, which includes #329 |
 | LibreEcho-UI | `upstream/release/0.15.0` | #577, #578, #579, #580, #581, #582; `feat/wake-word-selection` sits on the generated `base/wake-word`, a merge of #577 and #580 |
-| LibreEcho | `upstream/release/0.15.0` | #395, #396, #399; `feat/micro-wake-word` and `feat/build-container` sit on #396, the Lidar topic on the generated `lidar-base`, a merge of #396 and #399 |
+| LibreEcho | `upstream/release/0.15.0` | #333, #395, #396, #397, #399; `feat/micro-wake-word` sits on #396; `feat/build-container` on the generated `base/build-container`, a merge of #395 and #397; `fix/build-target-contracts-6.18-dtb` on `base/target-contracts`, a merge of #396 and #399; the Lidar topic on the generated `lidar-base`, a merge of #396, #399 and #333 |
 | LibreEcho-Linux | `upstream/feature/linux-6.18-0.15` | none; the Lidar topic sits on `base/lidar-fixes`, which starts from this base |
 
 The UI wake topic (`feat/wake-word-selection`) also needs Platform's

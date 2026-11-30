@@ -66,7 +66,7 @@ chain. [docs/plan.md](docs/plan.md), Phase 8, records the earlier stacked plan.
 
 | Fork | Upstream | Upstream PRs it sits on |
 | --- | --- | --- |
-| [LibreEcho](https://github.com/TomGrozev/LibreEcho) | [aslater3/LibreEcho](https://github.com/aslater3/LibreEcho) | #395, #396, #399 |
+| [LibreEcho](https://github.com/TomGrozev/LibreEcho) | [aslater3/LibreEcho](https://github.com/aslater3/LibreEcho) | #333, #395, #396, #397, #399 |
 | [LibreEcho-Platform](https://github.com/TomGrozev/LibreEcho-Platform) | [aslater3/LibreEcho-Platform](https://github.com/aslater3/LibreEcho-Platform) | #329 to #332 |
 | [LibreEcho-UI](https://github.com/TomGrozev/LibreEcho-UI) | [aslater3/LibreEcho-UI](https://github.com/aslater3/LibreEcho-UI) | #577 to #582 |
 | [LibreEcho-Linux](https://github.com/TomGrozev/LibreEcho-Linux) | [aslater3/LibreEcho-Linux](https://github.com/aslater3/LibreEcho-Linux) | none; the base is `upstream/feature/linux-6.18-0.15` (the Linux PR #20 branch) |
