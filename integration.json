@@ -14,7 +14,9 @@
         "base/lidar-fixes": {
           "upstream_prs": [329],
           "branches": ["fix/test-lab-paths", "fix/cross-link-sysroot", "feat/target-descriptor-fields",
-                       "feat/vendor-import-import-profile", "feat/image-control-plane"]
+                       "feat/vendor-import-import-profile", "feat/image-control-plane",
+                       "feat/audio-engine-build-flags", "feat/wpa-supplicant-build-config",
+                       "feat/audio-profile-harness"]
         },
         "base/lidar-radio": {
           "branches": ["feature/lidar-support", "feat/radio-hooks"]
@@ -31,6 +33,9 @@
         {"branch": "feat/vendor-import-import-profile", "scope": "general"},
         {"branch": "feat/image-control-plane", "scope": "general"},
         {"branch": "feat/radio-hooks", "scope": "general", "base": "feat/image-control-plane"},
+        {"branch": "feat/audio-engine-build-flags", "scope": "general"},
+        {"branch": "feat/wpa-supplicant-build-config", "scope": "general"},
+        {"branch": "feat/audio-profile-harness", "scope": "general"},
         {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-fixes"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "base/lidar-radio"}
       ]
@@ -49,7 +54,7 @@
         },
         "base/lidar-support": {
           "branches": ["feat/audio-profile", "fix/audiod-pga-mute-gain", "fix/esphomed-mac-fallback",
-                       "feat/target-hooks"]
+                       "feat/target-hooks", "feat/about-device-table"]
         }
       },
       "in_ota": true,
@@ -62,6 +67,7 @@
         {"branch": "fix/audiod-pga-mute-gain", "scope": "general"},
         {"branch": "fix/esphomed-mac-fallback", "scope": "general"},
         {"branch": "feat/target-hooks", "scope": "general"},
+        {"branch": "feat/about-device-table", "scope": "general"},
         {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-support"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
       ]

@@ -94,7 +94,8 @@ branch name, with the parts to merge onto the repo's `base`:
 "bases": {
   "base/lidar-support": {
     "branches": ["feat/audio-profile", "fix/audiod-pga-mute-gain",
-                 "fix/esphomed-mac-fallback", "feat/target-hooks"]
+                 "fix/esphomed-mac-fallback", "feat/target-hooks",
+                 "feat/about-device-table"]
   }
 }
 ```
@@ -103,11 +104,14 @@ branch name, with the parts to merge onto the repo's `base`:
 - `branches`: local fix branches merged next, in order.
 - Platform's `base/lidar-fixes` merges PR #329, then `fix/test-lab-paths`,
   `fix/cross-link-sysroot`, `feat/target-descriptor-fields`,
-  `feat/vendor-import-import-profile` and `feat/image-control-plane`. Its
-  `base/lidar-radio` merges `feature/lidar-support` and `feat/radio-hooks` and is
-  the base for `feat/lidar-radio`.
+  `feat/vendor-import-import-profile`, `feat/image-control-plane`,
+  `feat/audio-engine-build-flags`, `feat/wpa-supplicant-build-config` and
+  `feat/audio-profile-harness`. Its `base/lidar-radio` merges
+  `feature/lidar-support` and `feat/radio-hooks` and is the base for
+  `feat/lidar-radio`.
 - UI's `base/lidar-support` merges `feat/audio-profile`,
-  `fix/audiod-pga-mute-gain`, `fix/esphomed-mac-fallback` and `feat/target-hooks`.
+  `fix/audiod-pga-mute-gain`, `fix/esphomed-mac-fallback`, `feat/target-hooks`
+  and `feat/about-device-table`.
   Its `base/wake-word` (PRs #577, #580) carries `feat/wake-word-selection`.
 - Linux's `base/lidar-fixes` merges `fix/aic32x4`, `fix/musb-fixes` and
   `fix/amz-privacy-style`.
