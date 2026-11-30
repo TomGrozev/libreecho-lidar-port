@@ -73,7 +73,7 @@ chain. [docs/plan.md](docs/plan.md), Phase 8, records the earlier stacked plan.
 | [LibreEcho-Installer-Web](https://github.com/TomGrozev/LibreEcho-Installer-Web) | [aslater3/LibreEcho-Installer-Web](https://github.com/aslater3/LibreEcho-Installer-Web) | conflicts with upstream #15; unchanged |
 | [kaeru](https://github.com/TomGrozev/kaeru) | upstream Kaeru | none planned |
 | [amonet](https://github.com/TomGrozev/amonet) | upstream Amonet | none planned; the chain writer and BROM payload are built from source |
-| [amonet-koboreru](https://github.com/TomGrozev/amonet-koboreru) | upstream Amonet Koboreru | none; the owner writes this PR himself |
+| [amonet-koboreru](https://github.com/TomGrozev/amonet-koboreru) | upstream Amonet Koboreru | none; it stays downstream (its upstream `AGENTS.md` requires `SLOPWARE:` markers on LLM commits) |
 
 Testing on a second unit: [docs/acceptance-test.md](docs/acceptance-test.md) is the
 tester's page. It maps the checklist to the install paths and names the evidence to send

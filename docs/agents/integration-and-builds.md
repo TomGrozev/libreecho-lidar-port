@@ -348,6 +348,10 @@ each PR head, and `check-lock` verifies it. The manifest pins:
 | LibreEcho | `upstream/release/0.15.0` | #333, #395, #396, #397, #399; `feat/micro-wake-word` sits on #396; `feat/build-container` on the generated `base/build-container`, a merge of #395 and #397; `fix/build-target-contracts-6.18-dtb` on `base/target-contracts`, a merge of #396 and #399; the Lidar topic on the generated `lidar-base`, a merge of #396, #399 and #333 |
 | LibreEcho-Linux | `upstream/feature/linux-6.18-0.15` | none; the Lidar topic sits on `base/lidar-fixes`, which starts from this base |
 
+`amonet-koboreru` stays downstream. Its upstream `AGENTS.md` requires `SLOPWARE:` markers
+on commits, issues and pull requests made by an LLM, so the owner keeps the Koboreru
+patches in his fork and builds from it. It is not proposed upstream.
+
 The UI wake topic (`feat/wake-word-selection`) also needs Platform's
 `feat/micro-wake-word`, so the Platform PRs must merge before the UI wake PR builds
 against the integration branch.
