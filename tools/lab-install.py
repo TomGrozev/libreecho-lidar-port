@@ -43,6 +43,7 @@ LAB_TOOL = ROOT / "tools/lidar_lab.py"
 AMONET = WORK / "integration/amonet"
 INSTALLER = WORK / "integration/LibreEcho/tools/libreecho-install.py"
 RUN_ONE_SHOT = WORK / "integration/LibreEcho/tools/run-one-shot.sh"
+DONOR_TABLE = WORK / "integration/LibreEcho/release/lidar-donors.json"
 
 
 class Fail(RuntimeError):
@@ -70,6 +71,8 @@ def prepare_commands(session: Path, *, dry_run: bool = False) -> list[list[str]]
     return [
         [*common, "identify"],
         [*common, "backup", "--backup-dir", str(backup)],
+        [*common, "check", "--backup-dir", str(backup),
+         "--donor-table", str(DONOR_TABLE)],
         [*common, "drill", "--backup-dir", str(backup),
          "--report", str(session / "drill-report.json"), "--yes"],
         [*common, "stock-boot", "--report", str(session / "stock-boot-report.json")],
@@ -133,7 +136,8 @@ def main(argv=None) -> int:
         session = require_private_output(args.session)
         if args.release_dir and not args.release_tag:
             raise Fail("--release-dir needs --release-tag from the build provenance")
-        targets = [LAB_TOOL, INSTALLER if args.release_dir else RUN_ONE_SHOT]
+        targets = [LAB_TOOL, INSTALLER if args.release_dir else RUN_ONE_SHOT,
+                   DONOR_TABLE]
         for path in targets:
             if not path.is_file():
                 raise Fail(f"missing integration file: {path}; run tools/workspace.py init")
@@ -150,16 +154,10 @@ def main(argv=None) -> int:
             print("+ " + " ".join(handoff), flush=True)
             return 0
 
-        # identify and backup only read. The product installer verifies the
-        # backup and refuses a missing or wrong preloader before its first write.
-        for command in commands[:2]:
-            status = run(command)
-            if status != 0:
-                print(f"ERROR: stage failed with exit {status}; nothing was installed",
-                      file=sys.stderr)
-                return status
-
-        for command in commands[2:]:
+        # Each stage stops the run on failure. identify and backup only read, and
+        # check refuses a unit whose BOOT0 is not the pinned 2019 preloader or whose
+        # lk_a/tee1 are unreviewed, all before the drill's first write.
+        for command in commands:
             status = run(command)
             if status != 0:
                 print(f"ERROR: stage failed with exit {status}; nothing was installed",

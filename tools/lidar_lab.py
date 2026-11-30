@@ -2,15 +2,18 @@
 # SPDX-License-Identifier: MIT
 """Lab-only boot-chain gates for the Echo Plus 2nd Gen (Lidar, MT8167).
 
-The fresh-unit install runs the chain directory's writer, which identifies the unit,
-reads nothing back and writes the chain.  These stages are the extra lab work
-that needs an operator: a read-only identity and stock backup, the same-byte
-restore drill and the stock-boot power-cycle check.  Every device command goes
-through ``modules/lidar_brom.py`` in an Amonet checkout (``--amonet`` or
-``AMONET``); this tool only decides what to read, write and verify.
+The fresh-unit install builds the chain from the unit's own backup with the
+product installer's ``--build-lidar-chain`` route.  These stages are the extra lab
+work that needs an operator: a read-only identity and stock backup, a check of
+the pinned BOOT0 preloader and the reviewed donors, the same-byte restore drill
+and the stock-boot power-cycle check.  Every device command goes through
+``modules/lidar_brom.py`` in an Amonet checkout (``--amonet`` or ``AMONET``);
+this tool only decides what to read, write and verify.
 
     identify   BROM identity is MT8167 and the GPT is the Lidar geometry
     backup     read the backup set, write it with a manifest, verify a second read
+    check      refuse a BOOT0 that is not the pinned 2019 preloader and an
+               lk_a/tee1 outside the reviewed donor table, before the drill writes
     drill      rewrite each boot-chain area with its own bytes and read it back
     stock-boot the operator confirms the stock device still boots
 
@@ -23,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -43,9 +47,13 @@ GPT_BACKUP_BYTES = 0x4200  # 33 sectors: 32 entry sectors + header
 
 SCHEMA_BACKUP = "libreecho-lidar-lab-backup-v1"
 SCHEMA_DRILL = "libreecho-lidar-drill-v1"
+SCHEMA_CHECK = "libreecho-lidar-check-v1"
 SCHEMA_STOCK_BOOT = "libreecho-lidar-stock-boot-v1"
 STOCK_BOOT_TOKEN = "stock-boot-ok"
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+# The two stock areas the chain is built from; the reviewed digests live in the
+# product's donor table, not here.
+DONOR_AREAS = ("lk_a", "tee1")
 # expdb on a unit with Kaeru carries this header.  Restoring or rewriting it
 # would overwrite the chain the port installs, so both stages refuse it.
 KAERU_EXPDB_MAGIC = b"\x88\x16\x88\x58"
@@ -466,6 +474,74 @@ def verify_backup(backup_dir: Path, manifest_path: Path) -> dict[str, dict]:
     return files
 
 
+def build_tool():
+    """The sibling ``tools/lab-build.py`` module, loaded once.
+
+    It owns the pinned 2019 preloader digest and the donor-table parser, so the
+    lab gate reads the same pins the chain build does instead of copying them.
+    """
+    global _BUILD_TOOL
+    if _BUILD_TOOL is None:
+        path = Path(__file__).resolve().with_name("lab-build.py")
+        spec = importlib.util.spec_from_file_location("lidar_lab_build_tool", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _BUILD_TOOL = module
+    return _BUILD_TOOL
+
+
+_BUILD_TOOL = None
+
+
+def stage_check(backup_dir: Path, manifest_path: Path, donor_table: Path,
+                log: JsonlLog, *, dry_run: bool = False) -> dict:
+    """Refuse an unsupported unit before the drill's first write.
+
+    The backup must hold the pinned 2019 preloader in BOOT0 and a reviewed
+    ``lk_a``/``tee1`` donor.  A unit that fails here is unsupported, and the
+    restore drill never runs.
+    """
+    tool = build_tool()
+    pin = tool.PRELOADER_SHA256
+    if dry_run:
+        print(f"DRY-RUN check: require boot0 sha256 {pin} and lk_a/tee1 in "
+              f"{donor_table}", flush=True)
+        log.event("check", "planned", preloader_sha256=pin,
+                  donor_table=str(donor_table))
+        return {"schema": SCHEMA_CHECK, "ok": True}
+
+    files = verify_backup(backup_dir, manifest_path)
+    boot0 = Path(backup_dir) / files["boot0"]["file"]
+    digest = sha256_file(boot0)
+    if digest != pin:
+        raise Refusal(
+            f"BOOT0 sha256 {digest} is not the pinned 2019 preloader {pin}; this port "
+            "supports only a unit whose own BOOT0 holds it, so the drill is refused")
+    try:
+        allowlist = tool.read_donor_table(donor_table)
+    except tool.Fail as error:
+        raise Refusal(str(error)) from error
+    donors = {}
+    for area in DONOR_AREAS:
+        digest = files[area]["sha256"]
+        if digest not in allowlist[area]:
+            raise Refusal(
+                f"{area} sha256 {digest} is not a reviewed stock donor build; "
+                "the drill is refused. To have a new firmware version reviewed, open an "
+                f"issue at {tool.LIDAR_DONOR_REPORT} with the firmware version and this "
+                "digest; never attach the dump, a path or a serial number")
+        donors[area] = digest
+    report = {
+        "schema": SCHEMA_CHECK,
+        "ok": True,
+        "preloader_sha256": files["boot0"]["sha256"],
+        "donors": donors,
+    }
+    log.event("check", "ok", preloader_sha256=report["preloader_sha256"],
+              donors=donors)
+    return report
+
+
 def stage_identify(adapter: Amonet, log: JsonlLog) -> None:
     result = measure(adapter)
     if result is None:
@@ -659,6 +735,12 @@ def build_parser() -> argparse.ArgumentParser:
     backup_cmd = sub.add_parser("backup", help="read the boot-chain backup set")
     backup_cmd.add_argument("--backup-dir", required=True, type=Path)
 
+    check = sub.add_parser(
+        "check", help="refuse a BOOT0 preloader or donors the chain cannot use")
+    check.add_argument("--backup-dir", required=True, type=Path)
+    check.add_argument("--donor-table", required=True, type=Path,
+                       help="the product's reviewed release/lidar-donors.json")
+
     drill = sub.add_parser("drill",
                            help="same-byte restore drill over the boot-chain areas")
     drill.add_argument("--backup-dir", required=True, type=Path)
@@ -693,6 +775,9 @@ def main(argv=None, *, adapter_factory=None, prompt=input) -> int:
     try:
         if args.command == "stock-boot":
             stage_stock_boot(log, args.report, dry_run=args.dry_run, prompt=prompt)
+        elif args.command == "check":
+            stage_check(args.backup_dir, args.backup_dir / "backup-manifest.json",
+                        args.donor_table, log, dry_run=args.dry_run)
         else:
             factory = adapter_factory or _make_adapter
             adapter = factory(args)

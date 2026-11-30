@@ -225,12 +225,14 @@ The run goes through these stages and stops at the first refusal:
    GPT layout.
 2. `backup` saves `boot0`, `boot1`, both GPT tables, `lk_a`, `tee1` and `expdb` to
    the session directory with a manifest, reading each twice.
-3. `drill` writes those same bytes back to `gpt`, `gpt_backup`, `expdb`, `tee1` and
+3. `check` refuses a unit whose own BOOT0 is not the pinned 2019 preloader or whose
+   `lk_a`/`tee1` is not a reviewed donor, before the drill writes.
+4. `drill` writes those same bytes back to `gpt`, `gpt_backup`, `expdb`, `tee1` and
    BOOT0 (sector 0 last) and checks each readback. BOOT1 is only read.
-4. `stock-boot` asks you to remove power, power on without USB, confirm the unit
+5. `stock-boot` asks you to remove power, power on without USB, confirm the unit
    boots its stock firmware, then return it to BROM. It asks you to type a
    confirmation token.
-5. The handoff runs the one-shot installer with `--build-lidar-chain` and
+6. The handoff runs the one-shot installer with `--build-lidar-chain` and
    `--lidar-backup-dir private/unit1/backup`. The installer verifies and reuses the
    session backup, copies its BOOT0 area 1 as the preloader only when it matches the
    pinned 2019 digest, builds Kaeru and Koboreru from the backup's `lk_a` and `tee1` at

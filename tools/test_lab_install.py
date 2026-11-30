@@ -25,23 +25,25 @@ def args(**overrides):
 
 
 class PrepareCommandTests(unittest.TestCase):
-    def test_gates_run_identify_backup_drill_stock_boot(self):
+    def test_gates_run_identify_backup_check_drill_stock_boot(self):
         session = Path("/private/session")
         commands = LAB.prepare_commands(session)
         stages = [command[6] if command[6] != "--dry-run" else command[7]
                   for command in commands]
-        self.assertEqual(stages, ["identify", "backup", "drill", "stock-boot"])
+        self.assertEqual(stages, ["identify", "backup", "check", "drill", "stock-boot"])
         for command in commands:
             self.assertEqual(command[:5], [
                 LAB.sys.executable, str(LAB.LAB_TOOL),
                 "--amonet", str(LAB.AMONET), "--log"])
-        self.assertIn("--report", commands[2])
-        self.assertIn("--yes", commands[2])
-        self.assertEqual(commands[2][commands[2].index("--report") + 1],
-                         str(session / "drill-report.json"))
+        self.assertEqual(commands[2][commands[2].index("--donor-table") + 1],
+                         str(LAB.DONOR_TABLE))
+        self.assertIn("--report", commands[3])
+        self.assertIn("--yes", commands[3])
         self.assertEqual(commands[3][commands[3].index("--report") + 1],
+                         str(session / "drill-report.json"))
+        self.assertEqual(commands[4][commands[4].index("--report") + 1],
                          str(session / "stock-boot-report.json"))
-        self.assertNotIn("--drill-report", commands[2])
+        self.assertNotIn("--drill-report", commands[3])
 
     def test_dry_run_adds_the_prepare_dry_run_flag(self):
         commands = LAB.prepare_commands(Path("/private/session"), dry_run=True)

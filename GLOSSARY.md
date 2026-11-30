@@ -64,8 +64,9 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **LK** (little kernel): The MT8167 third boot stage. The stock LK verifies and loads the
   kernel and DTBs, and applies the BCB slot decision. Kaeru replaces it.
 - **Lab gates**: The pre-install checks `tools/lab-install.py` runs from this repository
-  before the one-shot installer: `identify`, a full stock `backup`, the restore `drill` and
-  the `stock-boot` check. They accept a session directory only under `private/`.
+  before the one-shot installer: `identify`, a full stock `backup`, a `check` of the pinned
+  BOOT0 preloader and reviewed donors, the restore `drill` and the `stock-boot` check. They
+  accept a session directory only under `private/`.
 - **Main**: The supervising agent in the AI coding workflow this port used. The ground
   rules in [AGENTS.md](AGENTS.md) bound it: it gated each hardware write and decision, and
   the maintainer approved pushes and releases.

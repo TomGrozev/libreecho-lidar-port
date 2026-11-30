@@ -11,6 +11,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("lidar_lab", ROOT / "tools/lidar_lab.py")
@@ -369,6 +371,44 @@ class ManifestTests(unittest.TestCase):
             (Path(tmp) / "backup" / "tee1.bin").write_bytes(b"\0" * LAB.BY_NAME["tee1"].size)
             with self.assertRaisesRegex(LAB.Refusal, "manifest pins"):
                 LAB.verify_backup(Path(tmp) / "backup", manifest)
+
+
+class CheckTests(unittest.TestCase):
+    def tool(self, pin, allowlist):
+        return SimpleNamespace(PRELOADER_SHA256=pin, read_donor_table=lambda _path: allowlist,
+                               Fail=LAB.Refusal,
+                               LIDAR_DONOR_REPORT="https://example.invalid/report")
+
+    def run_check(self, files, tool):
+        with tempfile.TemporaryDirectory() as tmp:
+            backup = write_backup(Path(tmp) / "backup", files).parent
+            log = LAB.JsonlLog(Path(tmp) / "log.jsonl")
+            with mock.patch.object(LAB, "build_tool", return_value=tool):
+                return LAB.stage_check(backup, backup / "backup-manifest.json",
+                                       Path(tmp) / "donors.json", log)
+
+    def donor_allowlist(self, files):
+        return {area: {hashlib.sha256(files[area]).hexdigest()} for area in LAB.DONOR_AREAS}
+
+    def test_the_pinned_preloader_and_reviewed_donors_pass(self):
+        files = device_files()
+        report = self.run_check(files, self.tool(
+            hashlib.sha256(files["boot0"]).hexdigest(), self.donor_allowlist(files)))
+        self.assertEqual(report["schema"], LAB.SCHEMA_CHECK)
+        self.assertTrue(report["ok"])
+
+    def test_another_preloader_is_refused(self):
+        files = device_files()
+        with self.assertRaisesRegex(LAB.Refusal, "not the pinned 2019 preloader"):
+            self.run_check(files, self.tool("0" * 64, self.donor_allowlist(files)))
+
+    def test_an_unreviewed_donor_is_refused(self):
+        files = device_files()
+        allowlist = self.donor_allowlist(files)
+        allowlist["lk_a"] = {"0" * 64}
+        with self.assertRaisesRegex(LAB.Refusal, "not a reviewed stock donor"):
+            self.run_check(files, self.tool(
+                hashlib.sha256(files["boot0"]).hexdigest(), allowlist))
 
 
 class MainTests(unittest.TestCase):

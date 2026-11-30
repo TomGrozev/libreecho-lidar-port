@@ -1251,9 +1251,9 @@ def check_boot_chain_out(out: Path) -> Path:
     return out
 
 
-def load_donor_allowlist(lock: dict) -> dict[str, set[str]]:
-    """The reviewed stock lk_a/tee1 digests from the product's donor table."""
-    path = integration_source(lock, PRODUCT_REPO).path / LIDAR_DONORS_REL
+def read_donor_table(path: Path) -> dict[str, set[str]]:
+    """The reviewed stock lk_a/tee1 digests from a product donor table."""
+    path = Path(path)
     if not path.is_file():
         raise Fail(f'{rel_to_ws(path)} is missing; the product checkout has no donor table')
     value = read_json(path)
@@ -1277,6 +1277,12 @@ def load_donor_allowlist(lock: dict) -> dict[str, set[str]]:
             digests.add(digest)
         allowlist[area] = digests
     return allowlist
+
+
+def load_donor_allowlist(lock: dict) -> dict[str, set[str]]:
+    """The reviewed stock lk_a/tee1 digests from the product's donor table."""
+    path = integration_source(lock, PRODUCT_REPO).path / LIDAR_DONORS_REL
+    return read_donor_table(path)
 
 
 def verify_donors(backup_dir: Path, allowlist: dict[str, set[str]]) -> tuple[dict, dict | None]:
