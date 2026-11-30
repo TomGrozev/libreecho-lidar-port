@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Lab-only boot-chain gates for the Echo Plus 2nd Gen (Lidar, MT8167).
 
-The fresh-unit install runs the pinned Amonet ZIP, which identifies the unit,
+The fresh-unit install runs the chain directory's writer, which identifies the unit,
 reads nothing back and writes the chain.  These stages are the extra lab work
 that needs an operator: a read-only identity and stock backup, the same-byte
 restore drill and the stock-boot power-cycle check.  Every device command goes

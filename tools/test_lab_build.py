@@ -991,6 +991,18 @@ class BootChainTest(unittest.TestCase):
         self.backup.mkdir()
         (self.backup / 'lk_a.bin').write_bytes(b'stock lk')
         (self.backup / 'tee1.bin').write_bytes(b'stock tee')
+        self.pin = mock.patch.object(self.lab_build, 'PRELOADER_SHA256',
+                                     sha256_bytes(b'pinned'))
+        self.pin.start()
+        self.addCleanup(self.pin.stop)
+        self.amonet = self.root / 'amonet'
+        (self.amonet / 'modules').mkdir(parents=True)
+        (self.amonet / 'modules' / 'common.py').write_text('x', encoding='utf-8')
+        (self.amonet / 'bootrom-step.sh').write_text('#!/bin/bash\n', encoding='utf-8')
+        payload = self.amonet / 'brom-payload/build/mt8167'
+        payload.mkdir(parents=True)
+        (payload / 'payload.bin').write_bytes(b'payload')
+        (payload / 'stage1.bin').write_bytes(b'stage1')
 
     def write_manifest(self, **overrides: str) -> None:
         files = {area: {'file': f'{area}.bin', 'sha256': sha256(self.backup / f'{area}.bin')}
@@ -1020,12 +1032,26 @@ class BootChainTest(unittest.TestCase):
         allowed = self.lab_build.check_boot_chain_out(self.tmp / 'private' / 'boot-chain')
         self.assertEqual(allowed, self.tmp / 'private' / 'boot-chain')
 
+    def test_missing_preloader_is_refused(self) -> None:
+        with self.assertRaisesRegex(self.lab_build.Fail, 'no pinned 2019 preloader'):
+            self.lab_build.resolve_preloader(self.backup, None)
+
+    def test_wrong_supplied_preloader_is_refused(self) -> None:
+        wrong = self.tmp / 'preloader.img'
+        wrong.write_bytes(b'a stock 2023 preloader')
+        with self.assertRaisesRegex(self.lab_build.Fail, 'not the pinned 2019 preloader'):
+            self.lab_build.resolve_preloader(self.backup, str(wrong))
+
     def test_outputs_are_recorded_and_no_stale_flags_printed(self) -> None:
         write_json(self.root / 'work/integration/integration.lock.json',
                    {'schema_version': 1, 'repos': {}})
-        sources = {name: FakeSource(self.root / name) for name in ('kaeru', 'amonet-koboreru')}
+        sources = {name: FakeSource(self.root / name)
+                   for name in ('kaeru', 'amonet-koboreru', 'amonet')}
+        sources['amonet'].path = self.amonet
         for source in sources.values():
             source.validate = lambda: None
+
+        (self.backup / 'boot0.bin').write_bytes(b'pinned')
 
         def build(pinned: bool) -> None:
             scratch = self.lab_build.BOOT_CHAIN_ROOT
@@ -1046,15 +1072,27 @@ class BootChainTest(unittest.TestCase):
                 mock.patch('sys.stdout', stdout):
             os.environ.pop('LIBREECHO_CONTAINER', None)
             rc = self.lab_build.cmd_boot_chain(SimpleNamespace(
-                backup_dir=str(self.backup), out=str(out), no_container=True))
+                backup_dir=str(self.backup), out=str(out), preloader=None,
+                no_container=True))
         self.assertEqual(rc, 0)
         self.assertNotIn('lidar_prepare', stdout.getvalue())
         sums = {line.split('  ', 1)[1]: line.split('  ', 1)[0]
                 for line in (out / 'SHA256SUMS').read_text(encoding='utf-8').splitlines()}
-        for name in ('lidar-kaeru.bin', 'tee-payload-lidar.img'):
+        for name in ('lidar-kaeru.bin', 'tee-payload.bin', 'preloader.img',
+                     'bootrom-step.sh', 'modules/common.py',
+                     'brom-payload/build/mt8167/payload.bin',
+                     'brom-payload/build/mt8167/stage1.bin'):
             self.assertEqual(sums[name], sha256(out / name))
+        self.assertEqual((out / 'tee-payload.bin').read_bytes(), b'tee-payload-lidar.img')
         provenance = json.loads((out / 'provenance.json').read_text(encoding='utf-8'))
         self.assertEqual(provenance['donors']['lk_a']['sha256'], sha256(self.backup / 'lk_a.bin'))
+        self.assertEqual(provenance['preloader']['source'], 'unit-boot0')
+        self.assertEqual(provenance['preloader']['sha256'], sha256_bytes(b'pinned'))
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
 
 
 class WorkflowPinTest(unittest.TestCase):
