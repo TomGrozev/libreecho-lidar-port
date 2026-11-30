@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Platform",
+  "target": "integration",
+  "part": "feat/radio-hooks",
+  "paths": {
+    "tools/mt8163-arm32/build_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "d9a53155f9adb8964b65bdf8ff4fc5ec8880ee8e",
+          "1"
+        ],
+        [
+          "100755",
+          "04ee1262ca547f2f062520a6f8eff71a1740835d",
+          "2"
+        ],
+        [
+          "100755",
+          "b4f7237a51adf3c8e514d18974e494a10f840934",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    },
+    "tools/mt8163-arm32/verify_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "3a8231d0dd2fffb2e95cdd6dad6a374f10d6382a",
+          "1"
+        ],
+        [
+          "100755",
+          "64a91906c81f7910f60402813d558dac2185993d",
+          "2"
+        ],
+        [
+          "100755",
+          "2224d47be8dea88a8c85b3caff8ce33bb413558d",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    }
+  }
+}

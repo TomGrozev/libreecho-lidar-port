@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho",
+  "target": "integration",
+  "part": "feature/lidar-support",
+  "paths": {
+    "tools/libreecho-install.py.sha256": {
+      "stages": [
+        [
+          "100644",
+          "0b5df61665482f0797bd3d6b40410fce7e5680ce",
+          "1"
+        ],
+        [
+          "100644",
+          "098ceb047ecd7c554009c50267548e6e4e7c6d09",
+          "2"
+        ],
+        [
+          "100644",
+          "c35f9c9b40b549b2007ec4c369ba2ac6e2914ada",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    }
+  }
+}

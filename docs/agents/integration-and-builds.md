@@ -94,7 +94,7 @@ branch name, with the parts to merge onto the repo's `base`:
 "bases": {
   "base/lidar-support": {
     "branches": ["feat/audio-profile", "fix/audiod-pga-mute-gain",
-                 "fix/esphomed-mac-fallback"]
+                 "fix/esphomed-mac-fallback", "feat/target-hooks"]
   }
 }
 ```
@@ -102,21 +102,24 @@ branch name, with the parts to merge onto the repo's `base`:
 - `upstream_prs`: upstream PR heads merged first (fetched like the repo's other PRs).
 - `branches`: local fix branches merged next, in order.
 - Platform's `base/lidar-fixes` merges PR #329, then `fix/test-lab-paths`,
-  `fix/airplay-sysroot`, `fix/opus-link-sysroot`, `feat/target-release-slug`,
-  `feat/target-manifest-soc`, `feat/ping-hardware-field`,
-  `feat/vendor-import-import-profile` and `feat/image-control-plane`.
+  `fix/cross-link-sysroot`, `feat/target-descriptor-fields`,
+  `feat/vendor-import-import-profile` and `feat/image-control-plane`. Its
+  `base/lidar-radio` merges `feature/lidar-support` and `feat/radio-hooks` and is
+  the base for `feat/lidar-radio`.
 - UI's `base/lidar-support` merges `feat/audio-profile`,
-  `fix/audiod-pga-mute-gain` and `fix/esphomed-mac-fallback`. Its `base/wake-word`
-  (PRs #577, #580) carries `feat/wake-word-selection`.
-- Linux's `base/lidar-fixes` merges `fix/aic32x4-page-selector`,
-  `fix/aic32x4-clock-bulk`, `fix/musb-fixes` and `feat/amz-privacy`.
-- LibreEcho's `lidar-base` merges PRs #396 and #399, then the seven release and
-  build branches: `fix/build-target-contracts-6.18-dtb`,
-  `feat/build-aarch64-kernel-cross`, `feat/multi-target-release-tooling`,
-  `feat/release-target-gate`, `feat/release-donor-asset-gate`,
-  `feat/build-private-source-offers` and `fix/release-candidate-path`. Its
-  `base/target-contracts` merges the same PRs #396 and #399 and is the base for
-  `fix/build-target-contracts-6.18-dtb`.
+  `fix/audiod-pga-mute-gain`, `fix/esphomed-mac-fallback` and `feat/target-hooks`.
+  Its `base/wake-word` (PRs #577, #580) carries `feat/wake-word-selection`.
+- Linux's `base/lidar-fixes` merges `fix/aic32x4`, `fix/musb-fixes` and
+  `fix/amz-privacy-style`.
+- LibreEcho's `lidar-base` merges PRs #396, #399 and #333, then the seven release,
+  build and installer branches: `fix/build-target-contracts-6.18-dtb`,
+  `feat/multi-target-release-tooling`, `feat/release-target-gate`,
+  `feat/release-donor-asset-gate`, `feat/build-private-source-offers`,
+  `fix/build-service-profile-after-cli` and
+  `fix/install-verify-geometry-before-format`. Its `base/target-contracts` merges
+  PRs #396 and #399 and is the base for `fix/build-target-contracts-6.18-dtb`;
+  `base/build-container` merges PRs #395 and #397 and is the base for
+  `feat/build-container`.
 - Installer-Web declares no base. Its `feature/lidar-support` stacks on
   `fix/install-hide-unaccepted-boards`.
 

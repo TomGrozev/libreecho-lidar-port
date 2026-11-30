@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho",
+  "target": "integration",
+  "part": "fix/install-verify-geometry-before-format",
+  "paths": {
+    "tools/libreecho-install.py.sha256": {
+      "stages": [
+        [
+          "100644",
+          "10bb35c9be3bb00771a531d462aaeef38fb78b9e",
+          "1"
+        ],
+        [
+          "100644",
+          "e984011a424acedaa2cd2289c05182ca6262e854",
+          "2"
+        ],
+        [
+          "100644",
+          "8a366d97f585322f7ec0f3656d08c49eee9a9b99",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    }
+  }
+}
