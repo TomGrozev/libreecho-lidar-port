@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Linux",
+  "target": "integration",
+  "part": "fix/mt8163-amznspi-worker-policy",
+  "paths": {
+    "libreecho/run_contract_tests.py": {
+      "stages": [
+        [
+          "100644",
+          "ddfdfd44512d8c05f27521746c948f7fcef67943",
+          "1"
+        ],
+        [
+          "100644",
+          "f341c86c7b6e3d6ed4a6c0d4cff504075283987d",
+          "2"
+        ],
+        [
+          "100644",
+          "8b2b25ce0992b1109cd5da8125a19da75a4d12e8",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    }
+  }
+}

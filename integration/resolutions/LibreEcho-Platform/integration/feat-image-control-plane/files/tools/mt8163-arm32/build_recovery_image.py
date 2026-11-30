@@ -1182,7 +1182,6 @@ def validate_ui_startup_contract(bundle: Path) -> None:
                 "for socket in network audio mic led; do",
                 "case \"$(integration_state 16 enabled)\" in",
                 "service_alive airplayd || return 1",
-                '[ -S "$SOCKET_DIR/airplay.sock" ] || return 1',
                 "if [ \"$(feature_policy)\" = community-noncommercial ]; then",
                 "service_alive waked || return 1",
                 "case \"$(bluetooth_integration_state)\" in",

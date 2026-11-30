@@ -2,23 +2,23 @@
   "schema_version": 1,
   "repo": "LibreEcho-Platform",
   "target": "integration",
-  "part": "feat/lidar-radio",
+  "part": "feat/image-control-plane",
   "paths": {
     "tools/mt8163-arm32/build_recovery_image.py": {
       "stages": [
         [
           "100755",
-          "dd095e229b8d1768d11c338dcb4f0adca8dc4055",
+          "c64488196b7a6c12aa46977b914842981db433e7",
           "1"
         ],
         [
           "100755",
-          "232820817f3b874740f170566bcfaf733135c6e9",
+          "2479b211aed83922061a25a55542d2ef4799f6e8",
           "2"
         ],
         [
           "100755",
-          "69b32f00949dcfd7417951d5e2d7e9e5e9fa86c6",
+          "1d150c53fb1ebe8c5848d7c479e267e7cd28b22a",
           "3"
         ]
       ],
@@ -28,17 +28,17 @@
       "stages": [
         [
           "100755",
-          "01f40de2212d6ef87d8b2ef067be1da3f9cfcaa7",
+          "0e4214fdcd6f1f1515e133e6f5eee90936425f62",
           "1"
         ],
         [
           "100755",
-          "f92ae462c2cebfef9a0218a48e2bcd164c48e562",
+          "6d51d304a19c14386f0820b84546f3e8c3968da2",
           "2"
         ],
         [
           "100755",
-          "b17d63be802827c43a04a0a15e687965e689acd1",
+          "4b2e4af714bce5a689a1b5df2359f7c0a07726b2",
           "3"
         ]
       ],

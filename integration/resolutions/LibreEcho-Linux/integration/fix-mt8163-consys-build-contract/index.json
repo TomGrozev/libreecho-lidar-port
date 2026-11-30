@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Linux",
+  "target": "integration",
+  "part": "fix/mt8163-consys-build-contract",
+  "paths": {
+    "libreecho/run_contract_tests.py": {
+      "stages": [
+        [
+          "100644",
+          "ddfdfd44512d8c05f27521746c948f7fcef67943",
+          "1"
+        ],
+        [
+          "100644",
+          "5bcd4f3dea0917856b94afdd36ab686c20c2a1e0",
+          "2"
+        ],
+        [
+          "100644",
+          "f4d97e19f86db1ef82cb34674a91715fae78edb7",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    }
+  }
+}
