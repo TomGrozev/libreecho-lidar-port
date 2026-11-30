@@ -51,9 +51,6 @@ SCHEMA_CHECK = "libreecho-lidar-check-v1"
 SCHEMA_STOCK_BOOT = "libreecho-lidar-stock-boot-v1"
 STOCK_BOOT_TOKEN = "stock-boot-ok"
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
-# The two stock areas the chain is built from; the reviewed digests live in the
-# product's donor table, not here.
-DONOR_AREAS = ("lk_a", "tee1")
 # expdb on a unit with Kaeru carries this header.  Restoring or rewriting it
 # would overwrite the chain the port installs, so both stages refuse it.
 KAERU_EXPDB_MAGIC = b"\x88\x16\x88\x58"
@@ -522,7 +519,7 @@ def stage_check(backup_dir: Path, manifest_path: Path, donor_table: Path,
     except tool.Fail as error:
         raise Refusal(str(error)) from error
     donors = {}
-    for area in DONOR_AREAS:
+    for area in tool.DONOR_AREAS:
         digest = files[area]["sha256"]
         if digest not in allowlist[area]:
             raise Refusal(

@@ -33,6 +33,7 @@ stage still prompts on the terminal for its operator token.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -43,7 +44,26 @@ LAB_TOOL = ROOT / "tools/lidar_lab.py"
 AMONET = WORK / "integration/amonet"
 INSTALLER = WORK / "integration/LibreEcho/tools/libreecho-install.py"
 RUN_ONE_SHOT = WORK / "integration/LibreEcho/tools/run-one-shot.sh"
-DONOR_TABLE = WORK / "integration/LibreEcho/release/lidar-donors.json"
+
+
+def build_tool():
+    """The sibling ``tools/lab-build.py`` module, loaded once.
+
+    It owns the donor-table path, so this tool and the chain build read the
+    same file instead of naming it twice.
+    """
+    global _BUILD_TOOL
+    if _BUILD_TOOL is None:
+        path = ROOT / "tools" / "lab-build.py"
+        spec = importlib.util.spec_from_file_location("lab_install_build_tool", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _BUILD_TOOL = module
+    return _BUILD_TOOL
+
+
+_BUILD_TOOL = None
+DONOR_TABLE = WORK / "integration/LibreEcho" / build_tool().LIDAR_DONORS_REL
 
 
 class Fail(RuntimeError):

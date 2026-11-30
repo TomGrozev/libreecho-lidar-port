@@ -376,7 +376,7 @@ class ManifestTests(unittest.TestCase):
 class CheckTests(unittest.TestCase):
     def tool(self, pin, allowlist):
         return SimpleNamespace(PRELOADER_SHA256=pin, read_donor_table=lambda _path: allowlist,
-                               Fail=LAB.Refusal,
+                               Fail=LAB.Refusal, DONOR_AREAS=LAB.build_tool().DONOR_AREAS,
                                LIDAR_DONOR_REPORT="https://example.invalid/report")
 
     def run_check(self, files, tool):
@@ -388,7 +388,8 @@ class CheckTests(unittest.TestCase):
                                        Path(tmp) / "donors.json", log)
 
     def donor_allowlist(self, files):
-        return {area: {hashlib.sha256(files[area]).hexdigest()} for area in LAB.DONOR_AREAS}
+        areas = LAB.build_tool().DONOR_AREAS
+        return {area: {hashlib.sha256(files[area]).hexdigest()} for area in areas}
 
     def test_the_pinned_preloader_and_reviewed_donors_pass(self):
         files = device_files()
