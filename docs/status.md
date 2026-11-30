@@ -27,7 +27,7 @@ statements below.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| Custom boot chain | I installed the chain from the reference kit's hardware-proven Kaeru and Koboreru stages, after a stock backup, restore drill and readback checks; I never wrote BOOT1. The pinned Amonet ZIP (`amonet-lidar-v1.0.2.zip`) that now replaces the kit, and the same chain built from source, are not yet hardware-proven. | [phase-03](../lab-notes/phase-03/) |
+| Custom boot chain | I installed the chain from the reference kit's hardware-proven Kaeru and Koboreru stages, after a stock backup, restore drill and readback checks; I never wrote BOOT1. The owner-built chain directory that now replaces the kit (Kaeru and Koboreru built from the unit's own `lk_a`/`tee1`, preloader from BOOT0 or a supplied file) is not yet hardware-proven. | [phase-03](../lab-notes/phase-03/) |
 | Kernel | Source-built ARM64 kernel (6.18 LTS on `upstream/feature/linux-6.18-0.15` plus the Lidar branch) boots from a boot slot. | [step 3-9](../lab-notes/phase-06/hw-20261121/) |
 | Wi-Fi | MT7668 SDIO driver ported to 6.18; DHCP, DNS, link flap and supplicant restart pass. Association is pinned to the first BSS, and DHCP is one-shot. | [step11-net](../lab-notes/phase-06/hw-20261121/step11-net/) |
 | Bluetooth | Mainline `btmtksdio`; my phone paired, A2DP and AVRCP worked. | [step26-bt](../lab-notes/phase-06/hw-20261121/step26-bt/) |
@@ -43,7 +43,7 @@ statements below.
 ## What does not work, or is unproven
 
 - A second unit has not gone through the install guide end to end. An external tester runs
-  [acceptance-test.md](acceptance-test.md) on it. The pinned Amonet ZIP's chain write has
+  [acceptance-test.md](acceptance-test.md) on it. The chain directory's chain write has
   passed host tests only and has never run on a device; the lab gates run from
   [tools/lab-install.py](../tools/lab-install.py) and passed dry runs only
   ([prep-command](../lab-notes/phase-07/prep-command.md)).
@@ -77,7 +77,7 @@ statements below.
   ([phase-07](../lab-notes/phase-07/README.md)). Merging the upstream pull request stack is
   the acceptance gate. The LibreEcho descriptor keeps `hardware_accepted: false` and the web
   installer hides Lidar; a later PR flips the flag after
-  [acceptance-test.md](acceptance-test.md) passes on the pinned Amonet v1.0.2 chain. A
+  [acceptance-test.md](acceptance-test.md) passes on the owner-built chain. A
   second-unit run feeds that gate. The `amonet-koboreru` PR is written by the owner only,
   because upstream forbids AI-written code.
 

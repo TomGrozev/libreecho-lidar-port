@@ -11,10 +11,13 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **amonet**: The MT8163-era boot-chain exploit toolkit LibreEcho used on earlier models.
   **Koboreru** is its MT8167 successor: a payload loaded through a signed preloader that
   patches the chain in RAM.
-- **Amonet ZIP**: The published boot-chain archive (`amonet-lidar-v1.0.2.zip`) from the
-  amonet fork's GitHub release. Its `bootrom-step.sh` writes Kaeru into `expdb`, Koboreru
-  into `tee1` and the signed 2019 preloader into BOOT0 area 1. The install guide pins its
-  sha256, and the installer refuses any other file.
+- **chain directory**: The owner-built boot-chain input the installer takes as
+  `--lidar-chain DIR`. It holds Kaeru (`lidar-kaeru.bin`), Koboreru (`tee-payload.bin`),
+  the 2019 preloader (`preloader.img`) and the Amonet chain-writer tree. Kaeru and
+  Koboreru are built locally from the unit's own `lk_a` and `tee1`; the preloader comes
+  from the unit's own BOOT0 or a file the owner supplies, checked against a pinned sha256.
+  `bootrom-step.sh` writes Kaeru into `expdb`, Koboreru into `tee1` and the preloader into
+  BOOT0 area 1.
 - **BCB** (bootloader control block): A small record in the `misc` partition that holds slot
   priorities, tries and success flags. On Lidar it sits at `misc` offset 0x360, and the stock
   LK reads it to pick a slot.
@@ -32,7 +35,7 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **DA** (download agent): The second-stage loader BROM executes to read and write eMMC.
   mtkclient uses a proprietary MediaTek DA, which stays out of production scripts.
 - **DTB** (device tree blob): The compiled hardware description the kernel reads at boot. A
-  Lidar boot image carries the stock DTBs plus a Lidar DTB.
+  Lidar boot image carries a generated header and our own Lidar DTB.
 - **eFuse / SBC / SLA**: One-time programmable fuses in the SoC. SBC (secure boot chain)
   makes BROM verify the next stage's signature; SLA (secure download authentication) gates
   custom download agents. The unit reports secure boot enabled.

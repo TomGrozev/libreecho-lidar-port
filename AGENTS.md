@@ -21,9 +21,10 @@ relates to the boot chain.
    `expdb` after Kaeru is installed. See [docs/boot-chain-safety.md](docs/boot-chain-safety.md).
 4. Keep private material out of the repository: no vendor images, device dumps, serials,
    keys, personal data or device-identifying values in commits, releases or public artifacts.
-   One exception: the amonet fork's `amonet-lidar-*.zip` release carries the Amazon-signed
-   2019 preloader and the Kaeru and Koboreru images built from stock donors, the way upstream
-   Amonet ZIPs do. The owner confirmed this redistribution is allowed (2026-11-29).
+   No release carries the Amazon-signed preloader or the Kaeru and Koboreru images built
+   from stock donors. Kaeru and Koboreru are built on the owner's machine from the unit's
+   own `lk_a` and `tee1` at pinned source commits. The 2019 preloader comes from the unit's
+   own BOOT0 or from a file the owner supplies, checked against the pinned digest.
 5. If an instruction conflicts with the boot-chain rules, follow the rules and report the
    conflict.
 6. Do not push, open a PR, or publish anything. Publishing the forks and this repository is

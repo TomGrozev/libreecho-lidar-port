@@ -8,19 +8,19 @@ running LibreEcho install. There are two ways to do it:
 |Install a published LibreEcho release|[Install a published release](#install-a-published-release). It is the LibreEcho installation guide's flow; this page only points at the right sections.|
 |Install your own lab build from this repository, with the backup and restore drill first|[Install a lab build](#install-a-lab-build).|
 
-Both paths install the same boot chain from the same pinned Amonet ZIP, and both end
+Both paths install the same owner-built boot chain, and both end
 at [Check the install](#check-the-install).
 
 Lidar is experimental. The target descriptor sets `hardware_accepted: false`, and the web
 installer hides the board. No upstream release carries Lidar until
 aslater3/LibreEcho#394 merges and [acceptance-test.md](acceptance-test.md) passes on the
-pinned Amonet v1.0.2 chain. Until then the lab-build path is the install path, and the
+owner-built chain. Until then the lab-build path is the install path, and the
 published-release path applies once a release carries Lidar.
 
 > [!WARNING]
 > The boot-chain step writes the eMMC boot area. Read
 > [boot-chain-safety.md](boot-chain-safety.md) first. In short: BOOT1 (eMMC boot
-> area 2) is never written; `expdb` is written only by the Amonet ZIP's
+> area 2) is never written; `expdb` is written only by the chain directory's
 > `bootrom-step.sh`; keep any stock backup you take, because it is the only way back
 > to stock. Once the chain is written, `expdb` holds the Kaeru stage: never write or
 > erase it again, and never restore the stock `expdb` alone. The port's tools refuse
@@ -39,18 +39,19 @@ LibreEcho fork, which holds the Lidar sections until it merges upstream.
 - A way to reach the USB pads on the base board: see the LibreEcho guide's
   [Equipment](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#equipment)
   section.
-- The boot-chain archive, `amonet-lidar-v1.0.2.zip`, from the amonet fork's
-  release:
-
-  ```sh
-  curl -fL -o ~/Downloads/amonet-lidar-v1.0.2.zip \
-    "https://github.com/TomGrozev/amonet/releases/download/lidar-v1.0.2/amonet-lidar-v1.0.2.zip"
-  sha256sum ~/Downloads/amonet-lidar-v1.0.2.zip
-  ```
-
-  The digest must be
-  `1e0ed7133563a2cf9f769622c9e9728b736486e489c6ca844a4b659f33fc47f8` (1,386,375
-  bytes). The installer checks it again and refuses any other file.
+- The boot-chain inputs, which you build or read on your own machine. Nothing here
+  is downloaded as a binary release:
+  - **Kaeru and Koboreru** are built from source at pinned commits from the unit's
+    own `lk_a` and `tee1`, which the lab backup reads over BROM.
+    [tools/lab-build.py](../tools/lab-build.py) `boot-chain` does this for you.
+  - **The 2019 preloader** (`preloader.img`, BOOT0 area 1). If the unit's own BOOT0
+    already holds the 2019 build, the tools take it from the backup. Otherwise you
+    supply the file yourself, and the tools check it against the pinned sha256
+    `fb987ad9cd2af5e4d86e6476f1f154e555795d915d247a23110b80ed0363de45`. The
+    [davidwatters/echo-plus-2-unlock](https://github.com/davidwatters/echo-plus-2-unlock)
+    project documents the 2019 image this port uses; obtain it there or from your own
+    unit. This port does not host it, and Amazon's current Lidar update packages carry
+    only the newer 2023 preloader.
 
 ### Enter BROM
 
@@ -68,13 +69,13 @@ has the same steps with more detail.
 
 ## What the installer does to the boot chain
 
-The installer verifies the archive and each image in it, extracts its `amonet/`
-tree, and runs the archive's `bootrom-step.sh` from BROM. That script writes Kaeru
-(the fastboot bootloader) into `expdb`, Koboreru (the TEE payload) into `tee1`, and
-the signed 2019 preloader into BOOT0 area 1 with sector 0 last, verifying each
-readback. It must end with the line `AMONET LIDAR CHAIN WRITTEN`. The installer then
-waits for Kaeru fastboot to report product `LIDAR` and flashes LibreEcho into
-`boot_a`, `boot_b` and `userdata`.
+The installer checks the chain directory: Kaeru and Koboreru built locally from the
+unit's own `lk_a` and `tee1`, and the preloader against the pinned 2019 digest. It then
+runs the chain writer from BROM, which writes Kaeru (the fastboot bootloader) into
+`expdb`, Koboreru (the TEE payload) into `tee1`, and the signed 2019 preloader into BOOT0
+area 1 with sector 0 last, verifying each readback. It must end with the line
+`AMONET LIDAR CHAIN WRITTEN`. The installer then waits for Kaeru fastboot to report
+product `LIDAR` and flashes LibreEcho into `boot_a`, `boot_b` and `userdata`.
 
 A unit already on the Kaeru chain starts in fastboot (hold **Action** at power-on)
 and skips the chain step.
@@ -85,14 +86,14 @@ Follow the LibreEcho installation guide in order:
 
 1. [Download and verify the release](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#1-download-and-verify-the-release).
    The tag must be a product-wide `radar-puffin-*` tag, and the assets it carries are named `libreecho-lidar-*`.
-2. Download and check the Amonet ZIP as in [What you need](#what-you-need).
+2. Build the chain directory and obtain the preloader as in [What you need](#what-you-need).
 3. [Enter BROM](#enter-brom).
 4. [Run the installer](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#3-run-the-installer)
    with the Lidar command:
 
    ```sh
    ./run-one-shot.sh "$TAG" --target lidar \
-     --amonet-zip ~/Downloads/amonet-lidar-v1.0.2.zip \
+     --lidar-chain private/unit1/chain \
      --fastboot-serial auto --slots both --execute-hardware
    ```
 
@@ -163,12 +164,16 @@ has the detail.
 ```sh
 python3 tools/lab-install.py private/unit1 \
     --release-dir work/builds/v<X.Y.Z> --release-tag <tag> \
-    --amonet-zip ~/Downloads/amonet-lidar-v1.0.2.zip --dry-run
+    --lidar-chain private/unit1/chain --dry-run
 
 python3 tools/lab-install.py private/unit1 \
     --release-dir work/builds/v<X.Y.Z> --release-tag <tag> \
-    --amonet-zip ~/Downloads/amonet-lidar-v1.0.2.zip --yes
+    --lidar-chain private/unit1/chain --yes
 ```
+
+If the unit's BOOT0 does not hold the 2019 preloader, add `--preloader <file>` to both
+commands. The tools refuse before any hardware write when it is missing or has the wrong
+digest.
 
 To install a published release with the same gates, replace `--release-dir` and
 `--release-tag` with `--published <tag>`.
@@ -184,13 +189,12 @@ The run goes through these stages and stops at the first refusal:
 4. `stock-boot` asks you to remove power, power on without USB, confirm the unit
    boots its stock firmware, then return it to BROM. It asks you to type a
    confirmation token.
-5. The handoff runs the one-shot installer, which installs the chain from the
-   Amonet ZIP and flashes LibreEcho, as in
+5. `tools/lab-build.py boot-chain` builds Kaeru and Koboreru from the backup's `lk_a`
+   and `tee1` at pinned source commits and stages the chain directory, unless it is
+   already populated.
+6. The handoff runs the one-shot installer, which installs the chain from that
+   directory and flashes LibreEcho, as in
    [What the installer does](#what-the-installer-does-to-the-boot-chain).
-
-`tools/lab-build.py boot-chain` builds Kaeru and Koboreru from source for a
-separate experiment. The install above does not use those images; it takes the
-chain from the Amonet ZIP.
 
 ### Reruns and recovery
 

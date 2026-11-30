@@ -588,8 +588,8 @@ with OTA v0.2.24 confirmed on slot a and my wake and Home Assistant timer retest
       read as `88 16 88 58 …` and `check_expdb_prefix` returned `kaeru-v2`
       (`lab-notes/phase-07/hw-2026-11-26/08-expdb-magic.log`,
       `09-expdb-guard-verdict.log`). The refusals now live in `tools/lidar_lab.py` and the
-      Amonet ZIP's chain writer: `tools/lidar_lab.py` refuses a chain write when expdb holds
-      Kaeru, and the ZIP's chain writer refuses before its first write. Open: the
+      chain directory's chain writer: `tools/lidar_lab.py` refuses a chain write when expdb
+      holds Kaeru, and the chain writer refuses before its first write. Open: the
       guard's refuse path has not fired on hardware; the accept path read `kaeru-v2` on
       2026-11-26 (`lab-notes/phase-07/expdb-guard.md`).
 - [ ] Replace the experimental mtkclient and reference steps with reviewed production
@@ -598,10 +598,11 @@ with OTA v0.2.24 confirmed on slot a and my wake and Home Assistant timer retest
       `c10b2b455` removed the mtkclient device path; Platform `317d9c0d4` then removed
       `lidar_prepare.py` and `tools/mt8167-arm64/prepare/`. The install and the expdb
       refusal now live in this repository's `tools/lab-install.py` and `tools/lidar_lab.py`,
-      and in the Amonet ZIP, so the command reaches a unit only through Amonet (`--amonet
-      <checkout>` names the checkout). The preloader comes from the
-      verified backup's boot0 and must match the reviewed 2019 digest; Kaeru and Koboreru are
-      source-built inputs with pinned digests. The command refuses without a verified backup
+      and in the chain directory's writer, so the command reaches a unit only through Amonet
+      (`--amonet <checkout>` names the checkout). The preloader comes from the
+      verified backup's boot0 and must match the reviewed 2019 digest, or from a file the
+      owner supplies; Kaeru and Koboreru are source-built inputs with pinned digests. The
+      command refuses without a verified backup
       and drill report, never writes BOOT1, and checks expdb before the tee1 and boot0 writes.
       Host tests pass. On 2026-11-26 `identify` and `backup` ran only as `--dry-run`
       (`lab-notes/phase-07/hw-2026-11-26/notes.md`, "Check 3"); BROM identify, backup and
@@ -690,8 +691,9 @@ Desired final user flow (target design, not current behavior):
 
 No manual offsets, no eMMC short, and no reference ZIP step appear in this path. At the time
 this was written, the manual `gpt_backup` offset and the reference-ZIP chain binaries were
-still part of the install; the current install takes the chain from the pinned Amonet v1.0.2
-ZIP ([install-new-lidar.md](install-new-lidar.md)).
+still part of the install; the current install builds the chain on the owner's machine
+from the unit's own `lk_a` and `tee1` and takes it as `--lidar-chain`
+([install-new-lidar.md](install-new-lidar.md)).
 
 Gate: the documented one-command path works end to end on the device with
 `hardware_accepted` still `false`.
@@ -740,7 +742,7 @@ Gate: the documented one-command path works end to end on the device with
       | LibreEcho | `feature/lidar-support` → `main`: `lidar.json`, schema and validator generalization | none |
       | LibreEcho-Installer-Web | `feature/lidar-support` → `main` | Product PR and hardware acceptance |
       | kaeru | `feature/lidar-support` → `main` in my fork; no upstream PR planned | n/a |
-      | amonet | `mt8167-lidar` → `upstream/mt8163-echo-show`; published as the pinned `amonet-lidar-*.zip` release; no upstream PR planned | n/a |
+      | amonet | `mt8167-lidar` → `upstream/mt8163-echo-show`; the chain writer and BROM payload build from source; no upstream PR planned | n/a |
       | amonet-koboreru | `feature/lidar-support` → `main`; the owner writes this PR himself, because upstream forbids AI-written code | n/a |
       | Platform, UI, LibreEcho | `feat/lidar-radio` → each Lidar branch: Thread and Zigbee radio | later, not in first stack |
 - [x] Give each PR evidence that distinguishes host, CI, image, and hardware tests. Done for
@@ -765,7 +767,7 @@ acceptance on a second unit and the upstream PRs stay open.
 branches are split to one fix per branch, each with its own manifest entry and PR, and the
 Platform and Linux Lidar topics sit on the local `base/lidar-fixes` merge ref. The LibreEcho
 descriptor keeps `hardware_accepted: false`; a later PR flips it after
-[acceptance-test.md](acceptance-test.md) passes on the pinned Amonet v1.0.2 chain. Nothing
+[acceptance-test.md](acceptance-test.md) passes on the owner-built chain. Nothing
 of that chain has run on hardware.
 
 Merging the upstream PR stack is the acceptance gate. The descriptor stays

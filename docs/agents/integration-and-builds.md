@@ -298,15 +298,16 @@ boot-chain images from a stock backup directory such as the `backup/` stage of
 [tools/lidar_lab.py](../../tools/lidar_lab.py) (the lab gates that
 `tools/lab-install.py` runs) leaves under the session directory. Kaeru patches `DIR/lk_a.bin`
 into `lidar-kaeru.bin` and Koboreru uses `DIR/tee1.bin` as its donor for
-`tee-payload-lidar.img`. It refuses a missing donor, or one that does not match the backup
+`tee-payload.bin`. It refuses a missing donor, or one that does not match the backup
 manifest when the manifest is present. It builds in a scratch copy under `work/`, never in
 `work/integration/`, because `integrate.py` runs `git clean -fd` on those worktrees. By
 default it runs in the build image with the pinned Arm GNU toolchains from `work/inputs/`
 and a venv of pinned Python packages under `work/`; `--no-container` uses host tools. OUT
-receives both images, `SHA256SUMS` and `provenance.json` (source heads from the lock, donor
-and toolchain digests). OUT must sit outside any git checkout or under its `private/`,
-because the images embed Amazon LK and TEE bytes. The install flow takes the chain from
-the published Amonet ZIP instead; this command serves the separate chain experiment.
+receives the chain directory the installer takes as `--lidar-chain`: the two images, the
+preloader (from the backup's BOOT0 when it matches the pinned 2019 digest, else from
+`--preloader`), the Amonet chain-writer tree, `SHA256SUMS` and `provenance.json` (source
+heads from the lock, donor and toolchain digests). OUT must sit outside any git checkout
+or under its `private/`, because the images embed Amazon LK and TEE bytes.
 
 ## Upstream pull requests
 
@@ -327,8 +328,8 @@ The UI wake topic (`feat/wake-word-selection`) also needs Platform's
 against the integration branch.
 
 The overall adoption is tracked in aslater3/LibreEcho#394. Each topic pull request
-references it, and the Lidar targets stay `hardware_accepted: false` until the pinned
-Amonet v1.0.2 chain passes [acceptance-test.md](../../docs/acceptance-test.md) on
+references it, and the Lidar targets stay `hardware_accepted: false` until the owner-built
+chain passes [acceptance-test.md](../../docs/acceptance-test.md) on
 hardware.
 
 ## Recipes

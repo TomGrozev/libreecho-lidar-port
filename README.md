@@ -24,8 +24,7 @@ and A/B OTA with automatic fallback. Home Assistant voice with microWakeWord ran
 device and works (owner report, 2026-11-29); microWakeWord ships as its own topic. Lidar is
 experimental: the target descriptor keeps `hardware_accepted: false`, so the web installer
 hides the board. Phase 7 and Phase 8 of the plan are open. A fresh unit has not run the
-install guide end to end, and the pinned Amonet v1.0.2 chain and the source-built chain
-stages have not run on hardware. The branch work is coordinated with upstream in
+install guide end to end, and the source-built chain stages have not run on hardware. The branch work is coordinated with upstream in
 aslater3/LibreEcho#394. The upstream pull requests are open (the Lidar ones as drafts), and merging the upstream PR
 stack is the acceptance gate. [docs/status.md](docs/status.md) lists what works, what does
 not, and the evidence for each entry.
@@ -35,11 +34,13 @@ not, and the evidence for each entry.
 A stock unit runs Amazon's signed boot chain: the BROM hands off to a preloader, then to the
 LK bootloader. The port replaces LK with **Kaeru**, a custom bootloader that provides
 fastboot, and uses **Koboreru**, a payload the signed preloader loads to patch the chain in
-RAM. The chain installs from `amonet-lidar-v1.0.2.zip`, passed to the installer as
-`--amonet-zip`: its `bootrom-step.sh` writes `expdb` (Kaeru) and `tee1` (Koboreru), then the
-2019 preloader to BOOT0 area 1 with sector 0 last. It never writes BOOT1. From
-fastboot, the LibreEcho installer (`--target lidar`) writes LibreEcho to the boot slots, and
-updates arrive as A/B OTA.
+RAM. The chain is built on your own machine: Kaeru and Koboreru come from source at pinned
+commits, patched against the unit's own `lk_a` and `tee1`, and the 2019 preloader comes
+from the unit's own BOOT0 or a file you supply, checked against a pinned sha256. The
+installer takes that chain directory as `--lidar-chain`: its `bootrom-step.sh` writes
+`expdb` (Kaeru) and `tee1` (Koboreru), then the 2019 preloader to BOOT0 area 1 with
+sector 0 last. It never writes BOOT1. From fastboot, the LibreEcho installer
+(`--target lidar`) writes LibreEcho to the boot slots, and updates arrive as A/B OTA.
 
 ![Install path from stock Fire OS to LibreEcho and A/B OTA updates](docs/diagrams/readme-install-path.svg)
 
@@ -55,7 +56,7 @@ the upstream pull-request dependencies are in [integration.json](integration.jso
 [docs/agents/integration-and-builds.md](docs/agents/integration-and-builds.md). Upstream
 adoption is tracked in aslater3/LibreEcho#394, and the upstream pull requests are open;
 merging the stack is the acceptance gate. Lidar stays `hardware_accepted: false` until
-[docs/acceptance-test.md](docs/acceptance-test.md) passes on the pinned Amonet v1.0.2
+[docs/acceptance-test.md](docs/acceptance-test.md) passes on the owner-built
 chain. [docs/plan.md](docs/plan.md), Phase 8, records the earlier stacked plan.
 
 | Fork | Upstream | Upstream PRs it sits on |
@@ -66,7 +67,7 @@ chain. [docs/plan.md](docs/plan.md), Phase 8, records the earlier stacked plan.
 | [LibreEcho-Linux](https://github.com/TomGrozev/LibreEcho-Linux) | [aslater3/LibreEcho-Linux](https://github.com/aslater3/LibreEcho-Linux) | none; the base is `upstream/feature/linux-6.18-0.15` (the Linux PR #20 branch) |
 | [LibreEcho-Installer-Web](https://github.com/TomGrozev/LibreEcho-Installer-Web) | [aslater3/LibreEcho-Installer-Web](https://github.com/aslater3/LibreEcho-Installer-Web) | conflicts with upstream #15; unchanged |
 | [kaeru](https://github.com/TomGrozev/kaeru) | upstream Kaeru | none planned |
-| [amonet](https://github.com/TomGrozev/amonet) | upstream Amonet | none planned; published as the pinned Amonet ZIP |
+| [amonet](https://github.com/TomGrozev/amonet) | upstream Amonet | none planned; the chain writer and BROM payload are built from source |
 | [amonet-koboreru](https://github.com/TomGrozev/amonet-koboreru) | upstream Amonet Koboreru | none; the owner writes this PR himself |
 
 Testing on a second unit: [docs/acceptance-test.md](docs/acceptance-test.md) is the

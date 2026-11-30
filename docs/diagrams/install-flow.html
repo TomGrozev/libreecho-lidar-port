@@ -55,7 +55,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="install-flow-title install-flow-desc">
         <title id="install-flow-title">LibreEcho install flow with recovery paths</title>
-        <desc id="install-flow-desc">Twelve numbered install steps: enter BROM, identify, backup, read the stock boot image boot_a, optionally build the boot-chain images from lk_a and tee1 for the separate chain experiment, build the lab OTA, drill, power-cycle and stock-boot, install the chain from the pinned Amonet ZIP, confirm, install LibreEcho, validate; a failed check or a refusal leads to Recovery and a restore back to BROM.</desc>
+        <desc id="install-flow-desc">Twelve numbered install steps: enter BROM, identify, backup, read the stock boot image boot_a, build the boot-chain images from lk_a and tee1, build the lab OTA, drill, power-cycle and stock-boot, install the chain from the owner-built chain directory, confirm, install LibreEcho, validate; a failed check or a refusal leads to Recovery and a restore back to BROM.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#434C5E"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8C2F3C"/></marker>
@@ -155,7 +155,7 @@
         <rect x="72" y="348" width="20" height="12" rx="2" fill="none" stroke="rgba(46,52,64,0.40)" stroke-width="0.8"/>
         <text x="82" y="357" fill="rgba(46,52,64,0.80)" font-size="7" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">09</text>
         <text x="144" y="378" fill="#2E3440" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Install chain</text>
-        <text x="144" y="398" fill="#434C5E" font-size="9" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle">Amonet ZIP · dry-run first</text>
+        <text x="144" y="398" fill="#434C5E" font-size="9" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle">chain dir · dry-run first</text>
         <rect x="264" y="340" width="160" height="80" rx="6" fill="#ECEFF4"/>
         <rect x="264" y="340" width="160" height="80" rx="6" fill="#E5E9F0" stroke="#2E3440" stroke-width="1"/>
         <rect x="272" y="348" width="20" height="12" rx="2" fill="none" stroke="rgba(46,52,64,0.40)" stroke-width="0.8"/>

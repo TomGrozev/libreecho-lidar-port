@@ -75,16 +75,17 @@ From a fresh clone:
    existing build plus one patch; pass `--version X.Y.Z` for the first build. The step is
    host-only and never touches a device.
 
-7. **Build the boot-chain images (optional; needs a device backup).**
+7. **Build the chain directory (needs a device backup and the preloader).**
 
    ```sh
-   python3 tools/lab-build.py boot-chain --backup-dir private/session/backup --out private/session/images
+   python3 tools/lab-build.py boot-chain --backup-dir private/session/backup --out private/session/chain
    ```
 
    This builds Kaeru and Koboreru from the `lk_a.bin` and `tee1.bin` of the `backup` stage
-   for the separate chain experiment; the install flow takes the chain from the published
-   `amonet-lidar-v1.0.2.zip`, as in [docs/install-new-lidar.md](docs/install-new-lidar.md).
-   See [What `lab-build.py boot-chain` runs](#what-lab-buildpy-boot-chain-runs).
+   and stages the chain directory the installer takes as `--lidar-chain`. The preloader
+   comes from the backup's BOOT0 when it matches the pinned 2019 digest; otherwise pass
+   `--preloader <file>`. See [What `lab-build.py boot-chain` runs](#what-lab-buildpy-boot-chain-runs)
+   and [docs/install-new-lidar.md](docs/install-new-lidar.md).
 
 8. **Deploy (optional; writes the device).**
 
@@ -208,15 +209,18 @@ deploy is a hardware write and reboot; the command refuses without `--yes`.
 
 ## What `lab-build.py boot-chain` runs
 
-`python3 tools/lab-build.py boot-chain --backup-dir DIR --out OUT` builds the two
-boot-chain stages that `bootrom-step.sh` in `amonet-lidar-v1.0.2.zip` writes. The install
-flow takes those stages from the published ZIP (the Amonet fork's `makedist.sh` packs the
-maintainer-supplied `bin/` donors and the Kaeru fork's `lidar-kaeru.bin`, and the result
-goes out as a GitHub release); this command builds them from source for the separate
-chain experiment:
+`python3 tools/lab-build.py boot-chain --backup-dir DIR --out OUT` builds the chain
+directory the installer takes as `--lidar-chain`. The Amonet fork's `makedist.sh` packs
+only the source-built payloads and host modules, never the chain images, so the chain is
+built on your own machine:
 
 - Kaeru (`lidar-kaeru.bin`) from the stock LK in `DIR/lk_a.bin`.
-- Koboreru (`tee-payload-lidar.img`) from the stock TEE in `DIR/tee1.bin`.
+- Koboreru (`tee-payload.bin`) from the stock TEE in `DIR/tee1.bin`.
+- The 2019 preloader (`preloader.img`) from the backup's BOOT0 when its digest matches the
+  pinned 2019 build, or from `--preloader FILE` otherwise. The command refuses a preloader
+  whose digest does not match, and refuses when no preloader is available.
+- The Amonet chain-writer tree (`bootrom-step.sh`, `modules/`,
+  `brom-payload/build/mt8167/`) staged beside the images.
 
 The command refuses when either donor file is missing. When the backup manifest is present,
 it also refuses a donor file whose digest does not match the manifest.
@@ -231,13 +235,12 @@ the host Python packages are `pyserial` and `pyusb`, as
 [What you need](docs/install-new-lidar.md#what-you-need) in the install guide
 lists.
 
-The output directory receives `lidar-kaeru.bin`, `tee-payload-lidar.img`, `SHA256SUMS` and
+The output directory receives the chain images, the chain-writer tree, `SHA256SUMS` and
 `provenance.json`. The provenance records the source heads from the integration lock, the
-donor digests and the toolchain digests. The images embed Amazon LK and TEE bytes, so the
-command refuses an output directory inside a git checkout unless it is under that
-checkout's `private/`. It ends by printing the real paths and digests of the two images.
-No image
-from this command has run on a device yet.
+donor digests, the preloader source and digest, and the toolchain digests. The images embed
+Amazon LK and TEE bytes, so the command refuses an output directory inside a git checkout
+unless it is under that checkout's `private/`. It ends by printing the real paths and
+digests of the staged files. No image from this command has run on a device yet.
 
 ## Building is the host side
 
