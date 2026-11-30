@@ -44,13 +44,19 @@ From a fresh clone:
 3. **Read the stock boot image from the device.** The build needs your unit's stock
    `boot_a`. Read it on the device side with steps 1 and 2 of
    [docs/install-new-lidar.md](docs/install-new-lidar.md): enter BROM, then run
-   `lidar_brom.py read --offset 0x2980000 --length 0x1000000`, which saves the 16 MiB
-   `boot_a` to the session directory as `private/session/boot_a.bin`. Read it before the
-   LibreEcho installer overwrites `boot_a`.
+
+   ```sh
+   python3 work/integration/amonet/modules/lidar_brom.py read \
+       --offset 0x2980000 --length 0x1000000 --output private/unit1/boot_a.img
+   ```
+
+   which saves the 16 MiB `boot_a` to the session directory as
+   `private/unit1/boot_a.img`. Read it before the LibreEcho installer overwrites
+   `boot_a`.
 
 4. **Point `private/local.json` at the stock boot image.** `keygen` created
    `private/local.json` from [tools/local.example.json](tools/local.example.json). Set
-   `stock_boot` to `private/session/boot_a.bin`; a relative path counts from the
+   `stock_boot` to `private/unit1/boot_a.img`; a relative path counts from the
    repository root. Set `device_host` too if you know the device's Wi-Fi adb address.
 
 5. **Check the workspace.**
@@ -78,7 +84,7 @@ From a fresh clone:
 7. **Build the chain directory (needs a device backup and the preloader).**
 
    ```sh
-   python3 tools/lab-build.py boot-chain --backup-dir private/session/backup --out private/session/chain
+   python3 tools/lab-build.py boot-chain --backup-dir private/unit1/backup --out private/unit1/chain
    ```
 
    This builds Kaeru and Koboreru from the `lk_a.bin` and `tee1.bin` of the `backup` stage
@@ -223,7 +229,14 @@ built on your own machine:
   `brom-payload/build/mt8167/`) staged beside the images.
 
 The command refuses when either donor file is missing. When the backup manifest is present,
-it also refuses a donor file whose digest does not match the manifest.
+it also refuses a donor file whose digest does not match the manifest. It also refuses a
+stock LK or TEE whose sha256 is not in the reviewed table
+`release/lidar-donors.json` in the product fork, which currently accepts Fire OS 6 with LK
+build `6f7225e-20230407_030004`. To have a new firmware version reviewed, open an issue at
+[aslater3/LibreEcho#394](https://github.com/aslater3/LibreEcho/issues/394) with the
+firmware version and the `lk_a` and `tee1` digests only; never attach the dump, a path or a
+serial number. The product installer embeds the same table as `LIDAR_DONORS` and refuses
+the same builds by itself.
 
 The build copies the Kaeru and Koboreru integration worktrees to a scratch directory under
 `work/` and builds there, so it leaves no files in `work/integration/`. By default it runs

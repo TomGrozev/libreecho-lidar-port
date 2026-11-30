@@ -299,7 +299,9 @@ boot-chain images from a stock backup directory such as the `backup/` stage of
 `tools/lab-install.py` runs) leaves under the session directory. Kaeru patches `DIR/lk_a.bin`
 into `lidar-kaeru.bin` and Koboreru uses `DIR/tee1.bin` as its donor for
 `tee-payload.bin`. It refuses a missing donor, or one that does not match the backup
-manifest when the manifest is present. It builds in a scratch copy under `work/`, never in
+manifest when the manifest is present. It also refuses a donor whose sha256 is not in the
+reviewed `release/lidar-donors.json` table, so a chain is never built from unreviewed
+firmware. It builds in a scratch copy under `work/`, never in
 `work/integration/`, because `integrate.py` runs `git clean -fd` on those worktrees. By
 default it runs in the build image with the pinned Arm GNU toolchains from `work/inputs/`
 and a venv of pinned Python packages under `work/`; `--no-container` uses host tools. OUT

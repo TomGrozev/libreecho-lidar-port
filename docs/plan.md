@@ -4,6 +4,13 @@ The phase state and gate outcomes are in [docs/status.md](status.md); the boot-c
 are in [boot-chain-safety.md](boot-chain-safety.md), and the external acceptance test is in
 [acceptance-test.md](acceptance-test.md).
 
+> Note (2026-11-30): the owner follows [aslater3/LibreEcho#394, comment
+> 7256083378](https://github.com/aslater3/LibreEcho/issues/394#issuecomment-7256083378).
+> No Amazon code or binary is hosted by this repository or linked to a copy hosted
+> elsewhere. The chain, including the 2019 preloader, is built on the owner's machine by
+> `tools/lab-build.py boot-chain` from the unit's own backup. The reference kit this plan
+> records is history, not a supply route.
+
 LibreEcho keeps Echo hardware that people already own useful, repairable and private. As of
 2026-11-24, the release supported two MT8163 ARM32 models, `radar_puffin` and `biscuit`; the
 product's own target list is authoritative. This plan

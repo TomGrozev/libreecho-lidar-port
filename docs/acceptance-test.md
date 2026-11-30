@@ -17,8 +17,9 @@ and return the same evidence. Pick one:
 
 - **Published release**: the guide's
   [Install a published release](install-new-lidar.md#install-a-published-release)
-  path. You need the chain directory and preloader from
-  [What you need](install-new-lidar.md#what-you-need) and no build.
+  path. You still build the chain directory from this unit's backup as in
+  [What you need](install-new-lidar.md#what-you-need), but you do not build a
+  lab OTA.
 - **Lab build**: the guide's
   [Install a lab build](install-new-lidar.md#install-a-lab-build) path. You
   build the OTA from a fresh clone and the lab gates (backup, restore drill,

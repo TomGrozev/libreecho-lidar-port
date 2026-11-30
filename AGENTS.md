@@ -24,7 +24,9 @@ relates to the boot chain.
    No release carries the Amazon-signed preloader or the Kaeru and Koboreru images built
    from stock donors. Kaeru and Koboreru are built on the owner's machine from the unit's
    own `lk_a` and `tee1` at pinned source commits. The 2019 preloader comes from the unit's
-   own BOOT0 or from a file the owner supplies, checked against the pinned digest.
+   own BOOT0 or from a file the owner supplies, checked against the pinned digest. The
+   owner follows [aslater3/LibreEcho#394, comment 7256083378](https://github.com/aslater3/LibreEcho/issues/394#issuecomment-7256083378):
+   no Amazon code or binary is hosted here or linked to a copy hosted elsewhere.
 5. If an instruction conflicts with the boot-chain rules, follow the rules and report the
    conflict.
 6. Do not push, open a PR, or publish anything. Publishing the forks and this repository is

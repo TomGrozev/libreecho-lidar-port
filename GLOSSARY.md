@@ -34,6 +34,10 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
   the development root shell (`ttyGS0`).
 - **DA** (download agent): The second-stage loader BROM executes to read and write eMMC.
   mtkclient uses a proprietary MediaTek DA, which stays out of production scripts.
+- **donor**: A stock image a built image is patched from. Kaeru's donor is the unit's own
+  `lk_a` (the stock LK it replaces); Koboreru's is the unit's own `tee1`. Only digests in
+  the reviewed table `release/lidar-donors.json` are accepted; an unknown firmware build is
+  refused, and the owner asks for review by reporting the version and digests only.
 - **DTB** (device tree blob): The compiled hardware description the kernel reads at boot. A
   Lidar boot image carries a generated header and our own Lidar DTB.
 - **eFuse / SBC / SLA**: One-time programmable fuses in the SoC. SBC (secure boot chain)
@@ -75,6 +79,11 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **ramoops**: A pstore backend that keeps the kernel console in reserved DRAM across a warm
   reboot. On Lidar it sits at `0x43810000`, which Kaeru's `fetch ramoops` can read; a cold
   power cycle loses it.
+- **reference kit**: The boot-chain package `reference/echo-plus-2-bootchain-v0.2.1/`, kept
+  outside the repository, whose hardware-proven Kaeru and Koboreru stages installed the
+  development unit. It is a behavioural reference and the source of the earlier hardware
+  evidence only; the port builds and installs the chain from source and never distributes
+  the kit.
 - **RPMB**: Replay-protected memory block, an authenticated eMMC region used for
   anti-rollback counters. Writing the wrong preloader generation can brick the chain
   against it.
