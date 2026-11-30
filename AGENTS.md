@@ -29,7 +29,7 @@ relates to the boot chain.
    no Amazon code or binary is hosted here or linked to a copy hosted elsewhere.
 5. If an instruction conflicts with the boot-chain rules, follow the rules and report the
    conflict.
-6. Do not push, open a PR, or publish anything. Publishing the forks and this repository is
+6. Do not push, open a PR, comment on an issue or PR, or publish anything. Publishing the forks and this repository is
    done by the maintainer's private tooling.
 
 ## What lives where
@@ -63,6 +63,10 @@ branches in merge order.
   `check-lock`.
 - The reflog is the undo for a rebase or rewrite: the old head stays at `<branch>@{1}`. Tag a
   commit only when evidence cites it, such as a build that ran on hardware.
+
+Read [docs/agents/upstream-rules.md](docs/agents/upstream-rules.md) before you change any
+fork branch or draft PR text: it records the maintainer's rules on product isolation, PR
+structure and Amazon bytes.
 
 For the layout, the commands, conflict handling and step-by-step recipes, read
 [docs/agents/integration-and-builds.md](docs/agents/integration-and-builds.md). The build
