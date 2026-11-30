@@ -91,12 +91,14 @@ has the same steps with more detail.
 
 The installer's Lidar route is `--build-lidar-chain`; the prepared-directory
 `--lidar-chain` route has been removed. On a stock unit the installer runs the lab gate
-order with its own tools: `identify` over BROM, a full boot-chain `backup`, the restore
-`drill`, and the `stock-boot` confirmation. Its backup goes to `--lidar-backup-dir`, or by
-default `~/.local/state/libreecho-installer/lidar-backup/<install-id>`, outside any git
-checkout; it refuses a directory inside one. When that directory already holds a verified
-backup manifest the installer verifies and reuses it, then still runs the drill and the
-stock-boot gate.
+order with its own tools: `identify` over BROM, a full boot-chain `backup`, a `check` that
+the backup's BOOT0 holds the pinned 2019 preloader and its `lk_a`/`tee1` are reviewed
+donors, the restore `drill`, and the `stock-boot` confirmation. Its backup goes to
+`--lidar-backup-dir`, or by default
+`~/.local/state/libreecho-installer/lidar-backup/<install-id>`, outside any git checkout;
+it refuses a directory inside one. When that directory already holds a verified backup
+manifest the installer verifies and reuses it, then still runs the check, the drill and
+the stock-boot gate.
 
 After the gates it builds the chain from that backup. It copies BOOT0 area 1 as
 `preloader.img` only when it matches the pinned 2019 digest, and builds Kaeru and
@@ -132,7 +134,7 @@ Follow the LibreEcho installation guide in order:
    yet. `--accept-unaccepted-target` is needed because the Lidar descriptor keeps
    `hardware_accepted: false`; the installer otherwise refuses the target before any
    device operation. `--build-lidar-chain` makes the installer run its own identify,
-   backup, restore drill and stock-boot gate, then build the chain from that backup,
+   backup, check, restore drill and stock-boot gate, then build the chain from that backup,
    as described in
    [What the installer does to the boot chain](#what-the-installer-does-to-the-boot-chain).
 4. Continue with the guide's

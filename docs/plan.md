@@ -606,9 +606,9 @@ with OTA v0.2.24 confirmed on slot a and my wake and Home Assistant timer retest
       `lidar_prepare.py` and `tools/mt8167-arm64/prepare/`. The install and the expdb
       refusal now live in this repository's `tools/lab-install.py` and `tools/lidar_lab.py`,
       and in the chain directory's writer, so the command reaches a unit only through Amonet
-      (`--amonet <checkout>` names the checkout). The preloader comes from the
-      verified backup's boot0 and must match the reviewed 2019 digest, or from a file the
-      owner supplies; Kaeru and Koboreru are source-built inputs with pinned digests. The
+      (`--amonet <checkout>` names the checkout). The preloader comes only from the
+      verified backup's boot0 and must match the pinned 2019 digest; Kaeru and Koboreru
+      are source-built inputs with pinned digests. The
       command refuses without a verified backup
       and drill report, never writes BOOT1, and checks expdb before the tee1 and boot0 writes.
       Host tests pass. On 2026-11-26 `identify` and `backup` ran only as `--dry-run`
@@ -699,7 +699,7 @@ Desired final user flow (target design, not current behavior):
 No manual offsets, no eMMC short, and no reference ZIP step appear in this path. At the time
 this was written, the manual `gpt_backup` offset and the reference-ZIP chain binaries were
 still part of the install; the current install builds the chain on the owner's machine
-from the unit's own `lk_a` and `tee1` and takes it as `--lidar-chain`
+from the unit's own `lk_a` and `tee1` with the installer's `--build-lidar-chain` route
 ([install-new-lidar.md](install-new-lidar.md)).
 
 Gate: the documented one-command path works end to end on the device with

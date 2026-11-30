@@ -68,7 +68,9 @@ line in #403's `release/README.md` must come out; that approval was not given.
   `lk_a`/`tee1` digests so an unknown LK build is refused.
 - The 2019 preloader: open question. The options he listed are (1) run the chain on the
   unit's 2023 preloader, (2) fetch the 2019 preloader from an Amazon OTA at install time
-  against a pinned sha256, or (3) take it from a unit's own BOOT0 backup. Nothing is decided.
+  against a pinned sha256, or (3) take it from a unit's own BOOT0 backup. Port decision:
+  option (3) only; see [AGENTS.md](../../AGENTS.md) rule 4. Options (1) and (2) are not
+  implemented.
 - Install safety: keep the full backup (BOOT0, tee1, expdb, GPT) and the restore drill
   before the first write. The one-step install must not skip the backup.
 - Images: generated header, our own DTB only, no `--stock-boot` or

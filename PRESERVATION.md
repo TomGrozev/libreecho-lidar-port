@@ -31,8 +31,8 @@ I did the work in a private lab workspace; this archive keeps the plan and the e
 - No DRM-protected content and no paid services.
 - No vendor binaries, device-unique identifiers, serials or keys in commits, releases or
   public artifacts. Kaeru and Koboreru are built locally from the unit's own `lk_a` and
-  `tee1`, and the 2019 preloader comes from the unit's own BOOT0 or a file the owner
-  supplies. No release carries those images ([AGENTS.md](AGENTS.md), rule 4).
+  `tee1`, and the 2019 preloader comes only from the unit's own BOOT0, checked against
+  the pinned digest. No release carries those images ([AGENTS.md](AGENTS.md), rule 4).
 - No redistribution of components whose license does not allow it.
 
 Vendor images and kit archives under `private/reference/` are unmodified third-party inputs

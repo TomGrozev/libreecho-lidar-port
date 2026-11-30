@@ -38,8 +38,9 @@ RAM. The chain is built on your own machine: Kaeru and Koboreru come from source
 commits, patched against the unit's own `lk_a` and `tee1`, and the 2019 preloader comes only
 from the unit's own BOOT0, checked against a pinned sha256. A unit whose BOOT0 holds any
 other preloader, including the 2023 build, is unsupported. The installer's Lidar route is
-`--build-lidar-chain`: after its backup and restore drill it builds that chain from the
-backup and runs `modules/lidar_chain.py` over BROM, which writes `expdb` (Kaeru) and `tee1`
+`--build-lidar-chain`: after its backup, preloader and donor check, restore drill and
+stock-boot gate, it builds that chain from the backup and runs `modules/lidar_chain.py`
+over BROM, which writes `expdb` (Kaeru) and `tee1`
 (Koboreru), then the 2019 preloader to BOOT0 area 1 with sector 0 last. The prepared-
 directory route (`--lidar-chain`) has been removed. It never writes BOOT1. From fastboot,
 the LibreEcho installer (`--target lidar`) writes LibreEcho to the boot slots, and updates

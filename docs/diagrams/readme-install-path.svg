@@ -83,8 +83,8 @@
         <g font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="9" text-anchor="middle" fill="#434C5E">
           <text x="108" y="340">hold Action + power</text>
           <text x="108" y="358">for BROM mode</text>
-          <text x="232" y="340">backup, restore</text>
-          <text x="232" y="358">drill, chain install</text>
+          <text x="232" y="340">backup, check,</text>
+          <text x="232" y="358">restore drill, chain install</text>
           <text x="356" y="340">signed preloader,</text>
           <text x="356" y="358">Kaeru LK + Koboreru</text>
           <text x="480" y="340">bootloader mode</text>
