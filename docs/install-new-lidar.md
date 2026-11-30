@@ -20,8 +20,9 @@ published-release path applies once a release carries Lidar.
 > [!WARNING]
 > The boot-chain step writes the eMMC boot area. Read
 > [boot-chain-safety.md](boot-chain-safety.md) first. In short: BOOT1 (eMMC boot
-> area 2) is never written; `expdb` is written only by the chain directory's
-> `bootrom-step.sh`; keep any stock backup you take, because it is the only way back
+> area 2) is never written; `expdb` is written only by the installer's chain step,
+> which runs `modules/lidar_chain.py` from BROM; keep any stock backup you take, because
+> it is the only way back
 > to stock. Once the chain is written, `expdb` holds the Kaeru stage: never write or
 > erase it again, and never restore the stock `expdb` alone. The port's tools refuse
 > an `expdb` that starts with the Kaeru magic `88 16 88 58`. Stop at any refusal
@@ -36,27 +37,33 @@ LibreEcho fork, which holds the Lidar sections until it merges upstream.
   (`python3 -m pip install pyserial pyusb`; on Debian `python3-serial` and
   `python3-usb`). The installer refuses to start the Lidar chain step without
   `pyusb`.
+- For `--build-lidar-chain`, the host also needs the Arm GNU Toolchain 15.2.Rel1 with
+  both the `arm-none-linux-gnueabihf-` and `arm-none-eabi-` programs on `PATH`, plus
+  `git`, `make` and `python3` with venv and pip. The installer refuses before cloning
+  anything when one is missing.
 - A way to reach the USB pads on the base board: see the LibreEcho guide's
   [Equipment](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#equipment)
   section.
 - The boot-chain inputs, which you build or read on your own machine. Nothing here
   is downloaded as a binary release:
   - **Kaeru and Koboreru** are built from source at pinned commits from the unit's
-    own `lk_a` and `tee1`, which the lab backup reads over BROM.
-    [tools/lab-build.py](../tools/lab-build.py) `boot-chain` does this for you.
-  - **The 2019 preloader** (`preloader.img`, BOOT0 area 1).
-    [tools/lab-build.py](../tools/lab-build.py) `boot-chain` stages it into the chain
-    directory: from the backup's `boot0.bin` when that already holds the 2019 build,
-    otherwise from `--preloader FILE`, and it checks the digest against the pinned
-    sha256 `fb987ad9cd2af5e4d86e6476f1f154e555795d915d247a23110b80ed0363de45`.
-    The product installer's `validate_lidar_chain`
-    (`tools/libreecho-install.py:1150-1157`) requires `chain_dir/preloader.img` and
-    refuses any other digest; it never reads the backup for a preloader. If the unit
-    has the newer 2023 preloader, you must supply the 2019 image yourself; this port
-    does not host or link one. The 2023 build cannot take its place: it enforces RPMB
-    anti-rollback, and the chain replaces the stock preloader with the signed 2019 one.
-    Writing any other preloader generation can brick the chain against RPMB. Amazon's
-    current Lidar update packages carry only the 2023 preloader.
+    own `lk_a` and `tee1`, which the lab backup reads over BROM. The product
+    installer's `--build-lidar-chain` route does this after its own backup;
+    [tools/lab-build.py](../tools/lab-build.py) `boot-chain` builds the same images
+    separately for lab inspection and records.
+  - **The 2019 preloader** (`preloader.img`, BOOT0 area 1) comes only from the
+    unit's own BOOT0. With `--build-lidar-chain` the installer copies BOOT0 area 1
+    from the backup it just verified, refuses it unless it matches the pinned sha256
+    `fb987ad9cd2af5e4d86e6476f1f154e555795d915d247a23110b80ed0363de45`, and then
+    runs `modules/lidar_chain.py` to write it. A unit whose BOOT0 holds any other
+    preloader, including the 2023 build, is unsupported; this port does not host,
+    link or accept a preloader file from another source. The 2023 build cannot take
+    its place: it enforces RPMB anti-rollback, and the chain replaces the stock
+    preloader with the signed 2019 one. Writing any other preloader generation can
+    brick the chain against RPMB. Amazon's current Lidar update packages carry only
+    the 2023 preloader.
+  - No unit has yet been confirmed to pass both gates: the pinned 2019 preloader in
+    its own BOOT0 and `lk_a`/`tee1` matching a reviewed donor.
 
 `tools/lab-build.py boot-chain` and the product installer refuse a stock `lk_a` or `tee1`
 whose sha256 is not in the reviewed donor table `release/lidar-donors.json` (the product
@@ -83,20 +90,24 @@ has the same steps with more detail.
 
 ## What the installer does to the boot chain
 
-The installer checks the chain directory: Kaeru and Koboreru built locally from the
-unit's own `lk_a` and `tee1`, and the preloader against the pinned 2019 digest. On a
-stock unit it then repeats the lab gate order with its own tools: `identify` over BROM, a
-full boot-chain `backup`, the restore `drill`, and the `stock-boot` confirmation. Its
-backup goes to `--lidar-backup-dir`, or by default
-`~/.local/state/libreecho-installer/lidar-backup/<install-id>`, outside any git checkout;
-it refuses a directory inside one. That backup is separate from a lab session directory
-and the installer does not reuse it.
+The installer's Lidar route is `--build-lidar-chain`; the prepared-directory
+`--lidar-chain` route has been removed. On a stock unit the installer runs the lab gate
+order with its own tools: `identify` over BROM, a full boot-chain `backup`, the restore
+`drill`, and the `stock-boot` confirmation. Its backup goes to `--lidar-backup-dir`, or by
+default `~/.local/state/libreecho-installer/lidar-backup/<install-id>`, outside any git
+checkout; it refuses a directory inside one. When that directory already holds a verified
+backup manifest the installer verifies and reuses it, then still runs the drill and the
+stock-boot gate.
 
-After the gates it runs the chain writer from BROM, which writes Kaeru (the fastboot
-bootloader) into `expdb`, Koboreru (the TEE payload) into `tee1`, and the signed 2019
-preloader into BOOT0 area 1 with sector 0 last, verifying each readback. It must end with
-the line `AMONET LIDAR CHAIN WRITTEN`. The installer then waits for Kaeru fastboot to
-report product `LIDAR` and flashes LibreEcho into `boot_a`, `boot_b` and `userdata`.
+After the gates it builds the chain from that backup. It copies BOOT0 area 1 as
+`preloader.img` only when it matches the pinned 2019 digest, and builds Kaeru and
+Koboreru from the backup's own `lk_a` and `tee1` at pinned commits, refusing a donor
+outside the reviewed table. It then runs `modules/lidar_chain.py` from BROM, which writes
+Kaeru (the fastboot bootloader) into `expdb`, Koboreru (the TEE payload) into `tee1`, and
+the signed 2019 preloader into BOOT0 area 1 with sector 0 last, verifying each readback.
+It must end with the line `AMONET LIDAR CHAIN WRITTEN`. The installer then waits for Kaeru
+fastboot to report product `LIDAR` and flashes LibreEcho into `boot_a`, `boot_b` and
+`userdata`.
 
 A unit already on the Kaeru chain starts in fastboot (hold **Action** at power-on)
 and skips the chain step.
@@ -107,15 +118,13 @@ Follow the LibreEcho installation guide in order:
 
 1. [Download and verify the release](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#1-download-and-verify-the-release).
    The tag must be a product-wide `radar-puffin-*` tag, and the assets it carries are named `libreecho-lidar-*`.
-2. Build the chain directory from this unit's backup, including the preloader, as in
-   [What you need](#what-you-need).
-3. [Enter BROM](#enter-brom).
-4. [Run the installer](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#3-run-the-installer)
+2. [Enter BROM](#enter-brom).
+3. [Run the installer](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#3-run-the-installer)
    with the Lidar command:
 
    ```sh
    ./run-one-shot.sh "$TAG" --target lidar \
-     --lidar-chain private/unit1/chain \
+     --build-lidar-chain \
      --fastboot-serial auto --slots both --execute-hardware \
      --accept-unaccepted-target
    ```
@@ -123,10 +132,11 @@ Follow the LibreEcho installation guide in order:
    `--target lidar` is needed only because a stock Lidar has no fastboot identity
    yet. `--accept-unaccepted-target` is needed because the Lidar descriptor keeps
    `hardware_accepted: false`; the installer otherwise refuses the target before any
-   device operation. The installer repeats its own identify, backup, restore drill and
-   stock-boot gate before its first write, as described in
+   device operation. `--build-lidar-chain` makes the installer run its own identify,
+   backup, restore drill and stock-boot gate, then build the chain from that backup,
+   as described in
    [What the installer does to the boot chain](#what-the-installer-does-to-the-boot-chain).
-5. Continue with the guide's
+4. Continue with the guide's
    [first boot and setup](https://github.com/TomGrozev/LibreEcho/blob/feature/lidar-support/docs/install/README.md#5-first-boot-and-setup),
    then [Check the install](#check-the-install).
 
@@ -147,8 +157,10 @@ installer as above.
 
 ### 1. Prepare the workspace
 
-The lab OTA builds in a pinned container, so the host needs no cross compiler. It
-needs `podman`, `python3.11`, `rsync` and about 20 GB of free disk (see
+The lab OTA builds in a pinned container. The install handoff builds the boot chain on
+the host with `--build-lidar-chain`, so the Arm GNU Toolchain from
+[What you need](#what-you-need) must be on `PATH`. The workspace also needs `podman`,
+`python3.11`, `rsync` and about 20 GB of free disk (see
 [BUILDING.md, "Host prerequisites"](../BUILDING.md#host-prerequisites)).
 
 ```sh
@@ -191,16 +203,18 @@ has the detail.
 ```sh
 python3 tools/lab-install.py private/unit1 \
     --release-dir work/builds/v<X.Y.Z> --release-tag <tag> \
-    --lidar-chain private/unit1/chain --accept-unaccepted-target --dry-run
+    --accept-unaccepted-target --dry-run
 
 python3 tools/lab-install.py private/unit1 \
     --release-dir work/builds/v<X.Y.Z> --release-tag <tag> \
-    --lidar-chain private/unit1/chain --accept-unaccepted-target --yes
+    --accept-unaccepted-target --yes
 ```
 
-If the unit's BOOT0 does not hold the 2019 preloader, add `--preloader <file>` to both
-commands. The tools refuse before any hardware write when it is missing or has the wrong
-digest.
+The handoff builds the chain with `--build-lidar-chain` and passes
+`--lidar-backup-dir private/unit1/backup`, so the product installer verifies and reuses
+the session backup instead of taking a second one. There is no `--preloader` option: the
+preloader comes only from that backup's BOOT0, and a unit whose BOOT0 does not hold the
+pinned 2019 image is unsupported.
 
 To install a published release with the same gates, replace `--release-dir` and
 `--release-tag` with `--published <tag>`.
@@ -216,11 +230,12 @@ The run goes through these stages and stops at the first refusal:
 4. `stock-boot` asks you to remove power, power on without USB, confirm the unit
    boots its stock firmware, then return it to BROM. It asks you to type a
    confirmation token.
-5. `tools/lab-build.py boot-chain` builds Kaeru and Koboreru from the backup's `lk_a`
-   and `tee1` at pinned source commits and stages the chain directory, unless it is
-   already populated.
-6. The handoff runs the one-shot installer, which installs the chain from that
-   directory and flashes LibreEcho, as in
+5. The handoff runs the one-shot installer with `--build-lidar-chain` and
+   `--lidar-backup-dir private/unit1/backup`. The installer verifies and reuses the
+   session backup, copies its BOOT0 area 1 as the preloader only when it matches the
+   pinned 2019 digest, builds Kaeru and Koboreru from the backup's `lk_a` and `tee1` at
+   pinned source commits, runs `modules/lidar_chain.py` from BROM, and flashes
+   LibreEcho, as in
    [What the installer does](#what-the-installer-does-to-the-boot-chain).
 
 ### Reruns and recovery

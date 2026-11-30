@@ -35,12 +35,16 @@ A stock unit runs Amazon's signed boot chain: the BROM hands off to a preloader,
 LK bootloader. The port replaces LK with **Kaeru**, a custom bootloader that provides
 fastboot, and uses **Koboreru**, a payload the signed preloader loads to patch the chain in
 RAM. The chain is built on your own machine: Kaeru and Koboreru come from source at pinned
-commits, patched against the unit's own `lk_a` and `tee1`, and the 2019 preloader comes
-from the unit's own BOOT0 or a file you supply, checked against a pinned sha256. The
-installer takes that chain directory as `--lidar-chain`: its `bootrom-step.sh` writes
-`expdb` (Kaeru) and `tee1` (Koboreru), then the 2019 preloader to BOOT0 area 1 with
-sector 0 last. It never writes BOOT1. From fastboot, the LibreEcho installer
-(`--target lidar`) writes LibreEcho to the boot slots, and updates arrive as A/B OTA.
+commits, patched against the unit's own `lk_a` and `tee1`, and the 2019 preloader comes only
+from the unit's own BOOT0, checked against a pinned sha256. A unit whose BOOT0 holds any
+other preloader, including the 2023 build, is unsupported. The installer's Lidar route is
+`--build-lidar-chain`: after its backup and restore drill it builds that chain from the
+backup and runs `modules/lidar_chain.py` over BROM, which writes `expdb` (Kaeru) and `tee1`
+(Koboreru), then the 2019 preloader to BOOT0 area 1 with sector 0 last. The prepared-
+directory route (`--lidar-chain`) has been removed. It never writes BOOT1. From fastboot,
+the LibreEcho installer (`--target lidar`) writes LibreEcho to the boot slots, and updates
+arrive as A/B OTA. No unit has yet been confirmed to pass both gates: the pinned 2019
+preloader in its own BOOT0 and `lk_a`/`tee1` matching a reviewed donor.
 
 ![Install path from stock Fire OS to LibreEcho and A/B OTA updates](docs/diagrams/readme-install-path.svg)
 
