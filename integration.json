@@ -21,6 +21,7 @@
         {"branch": "fix/test-lab-paths", "scope": "general"},
         {"branch": "fix/airplay-sysroot", "scope": "general"},
         {"branch": "fix/opus-link-sysroot", "scope": "general"},
+        {"branch": "fix/data-cleanup-keep-logs", "scope": "general"},
         {"branch": "fix/kernel-6.18-label", "scope": "general"},
         {"branch": "feat/micro-wake-word", "scope": "general"},
         {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-fixes"},
@@ -88,6 +89,7 @@
       "topics": [
         {"branch": "feat/micro-wake-word", "scope": "general"},
         {"branch": "feat/build-container", "scope": "general"},
+        {"branch": "fix/release-notes-kernel-base", "scope": "general"},
         {"branch": "feature/lidar-support", "scope": "lidar", "base": "lidar-base"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
       ]
