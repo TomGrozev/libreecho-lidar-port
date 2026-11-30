@@ -70,6 +70,7 @@ class HandoffTests(unittest.TestCase):
         self.assertTrue(command[command.index("--release-dir") + 1].endswith("/builds/v1"))
         self.assertEqual(command[command.index("--lidar-chain") + 1],
                          str(Path("/private/session/chain").resolve()))
+        self.assertIn("--accept-unaccepted-target", command)
         self.assertNotIn("--amonet-zip", command)
 
     def test_published_handoff_uses_run_one_shot(self):
@@ -77,6 +78,7 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(command[0], str(LAB.RUN_ONE_SHOT))
         self.assertEqual(command[1], "lidar-build-abc1234")
         self.assertIn("--lidar-chain", command)
+        self.assertIn("--accept-unaccepted-target", command)
         self.assertNotIn("--amonet-zip", command)
 
 

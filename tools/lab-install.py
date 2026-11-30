@@ -163,6 +163,7 @@ def installer_command(args) -> list[str]:
     return [
         sys.executable, str(INSTALLER), "one-shot",
         "--execute-hardware", "--target", "lidar",
+        "--accept-unaccepted-target",
         "--release-dir", str(Path(args.release_dir).resolve()),
         "--release-tag", args.release_tag,
         "--lidar-chain", str(Path(args.lidar_chain).resolve()),
@@ -176,6 +177,7 @@ def published_command(args) -> list[str]:
     return [
         str(RUN_ONE_SHOT), args.published,
         "--target", "lidar",
+        "--accept-unaccepted-target",
         "--lidar-chain", str(Path(args.lidar_chain).resolve()),
         "--fastboot-serial", args.fastboot_serial,
         "--slots", args.slots,
