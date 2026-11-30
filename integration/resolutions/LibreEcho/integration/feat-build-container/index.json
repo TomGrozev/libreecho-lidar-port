@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho",
+  "target": "integration",
+  "part": "feat/build-container",
+  "paths": {
+    "build/build.sh": {
+      "stages": [
+        [
+          "100755",
+          "5b21295508ab21cc584c71ee263a779be06376e0",
+          "1"
+        ],
+        [
+          "100755",
+          "d4727265a893bf8970afff17efac6ee3b19b5cd3",
+          "2"
+        ],
+        [
+          "100755",
+          "1c6be09f6bc52d7468a42fcf90cb68f1015b137e",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    }
+  }
+}

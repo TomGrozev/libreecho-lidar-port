@@ -5,8 +5,11 @@
 
 The integration branch is never edited by hand: it is recreated from the
 manifest's base plus `git merge --no-ff` of every topic, in manifest order.
-Conflicts are resolved on the topic branch; `rerere` replays a resolution once
-it has been recorded here.
+Conflicts are resolved on the topic branch; when a merge must be resolved in
+the integration or generated-base worktree, `capture-resolution` records it in
+the committed store under `integration/resolutions/`, keyed by the merge's
+index stages. A rebuild replays the stored bytes and fails closed when the
+inputs changed.
 
 Commands:
   status [repo...]          show branch state, merge state, dirty worktrees and
@@ -16,6 +19,8 @@ Commands:
                             patch-ids, topics cut from another base and fork
                             branches the manifest does not list; exits 1 on any
   rebuild [repo...]         recreate the integration branch and lock file
+  capture-resolution        record a conflict resolution from a worktree with a
+                            merge in progress, then commit the merge
   check-lock                verify the lock matches the worktrees on disk
 
 Paths are resolved against the workspace root (the parent of tools/). Override
@@ -29,12 +34,17 @@ import hashlib
 import itertools
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 SCHEMA_VERSION = 1
 LOCK_REL = "work/integration/integration.lock.json"
+RESOLUTIONS_REL = "integration/resolutions"
+RESOLUTION_SCHEMA_VERSION = 1
+INTEGRATION_TARGET = "integration"
 
 
 def upstream_pr_ref(number):
@@ -510,19 +520,277 @@ def cmd_audit(ws, manifest, names):
 
 
 def unmerged_paths(ip):
-    proc = git(ip, "diff", "--name-only", "--diff-filter=U", check=False)
-    return [ln for ln in proc.stdout.splitlines() if ln] if proc.returncode == 0 else []
+    """The worktree paths with an unmerged index entry, sorted.
+
+    `git ls-files -u -z` keeps paths verbatim (no quoting) and lists each
+    stage, which the resolution store keys on.
+    """
+    proc = git(ip, "ls-files", "-u", "-z", check=False)
+    if proc.returncode != 0:
+        return []
+    names = set()
+    for record in proc.stdout.split("\0"):
+        if not record:
+            continue
+        _, sep, path = record.partition("\t")
+        if sep and path:
+            names.add(path)
+    return sorted(names)
 
 
 def merge_in_progress(ip):
     return rev(ip, "MERGE_HEAD") is not None
 
 
-def merge_into_integration(ip, ref, subject, label, hint_path):
+def index_stages(ip, path):
+    """The stage 1/2/3 entries for `path` as [[mode, blob, stage], ...]."""
+    proc = git(ip, "ls-files", "-u", "-z", "--", path, check=False)
+    if proc.returncode != 0:
+        return []
+    entries = {}
+    for record in proc.stdout.split("\0"):
+        if not record:
+            continue
+        meta, sep, name = record.partition("\t")
+        if not sep:
+            continue
+        try:
+            mode, blob, stage = meta.split()
+        except ValueError:
+            return []
+        entries.setdefault(name, []).append([mode, blob, stage])
+    for stages in entries.values():
+        stages.sort(key=lambda entry: int(entry[2]))
+    return entries.get(path, [])
+
+
+def resolution_slug(name):
+    """One path-safe segment for a repo, target, part or branch name."""
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", name.strip("/"))
+    slug = slug.strip("-._")
+    if not slug or slug in {".", ".."}:
+        raise Fail(f"cannot make a resolution path from {name!r}")
+    return slug
+
+
+def resolution_context(repo_name, target, part):
+    return {"repo": repo_name, "target": target, "part": part}
+
+
+def resolution_dir(ws, ctx):
+    """`integration/resolutions/<repo>/integration/<part>` or
+    `integration/resolutions/<repo>/base/<base>/<part>`."""
+    root = ws / RESOLUTIONS_REL / resolution_slug(ctx["repo"])
+    if ctx["target"] == INTEGRATION_TARGET:
+        return root / INTEGRATION_TARGET / resolution_slug(ctx["part"])
+    return root / "base" / resolution_slug(ctx["target"]) / resolution_slug(ctx["part"])
+
+
+def safe_store_path(path):
+    """Reject a store key that can escape the worktree or the store."""
+    pure = PurePosixPath(path)
+    if pure.is_absolute() or any(part in {"", ".", ".."} for part in pure.parts):
+        raise Fail(f"resolution store names an unsafe path: {path!r}")
+    return path
+
+
+def load_resolution(ws, ctx):
+    """The stored resolution document for `ctx`, or None when there is none."""
+    index_path = resolution_dir(ws, ctx) / "index.json"
+    if not index_path.is_file():
+        return None
+    doc = load_json(index_path)
+    if doc.get("schema_version") != RESOLUTION_SCHEMA_VERSION:
+        raise Fail(f"{index_path}: unsupported schema_version "
+                   f"{doc.get('schema_version')!r}")
+    paths = doc.get("paths")
+    if not isinstance(paths, dict):
+        raise Fail(f"{index_path}: 'paths' must be an object")
+    for path, entry in paths.items():
+        safe_store_path(path)
+        stages = entry.get("stages") if isinstance(entry, dict) else None
+        if not isinstance(stages, list):
+            raise Fail(f"{index_path}: {path}: 'stages' must be a list")
+    return doc
+
+
+def apply_resolution(ws, ip, ctx, conflicts, label):
+    """Replay the stored resolution for `ctx` into the conflicted worktree.
+
+    Returns True when the whole conflict matched and the files were staged.
+    Raises Fail when the store is missing, incomplete or stale: a mismatch is
+    never papered over, because a stale entry would silently rewrite a file.
+    """
+    doc = load_resolution(ws, ctx)
+    if doc is None:
+        return False
+    stored = doc["paths"]
+    missing = [path for path in conflicts if path not in stored]
+    extra = [path for path in stored if path not in conflicts]
+    if missing or extra:
+        detail = []
+        if missing:
+            detail.append("no entry for " + ", ".join(missing))
+        if extra:
+            detail.append("entry for " + ", ".join(extra) + " which no longer conflicts")
+        raise Fail(f"stored resolution for {label} is stale: " + "; ".join(detail))
+    for path in conflicts:
+        if index_stages(ip, path) != stored[path]["stages"]:
+            raise Fail(
+                f"stored resolution for {label} is stale: {path} has different "
+                "merge inputs than the recorded resolution"
+            )
+    files_root = resolution_dir(ws, ctx) / "files"
+    for path in conflicts:
+        entry = stored[path]
+        target = files_root / path
+        if entry.get("deleted"):
+            git(ip, "add", "-A", "--", path)
+            continue
+        if not target.is_file():
+            raise Fail(f"stored resolution for {label} is incomplete: "
+                       f"missing {target.relative_to(ws)}")
+        destination = Path(ip) / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(target.read_bytes())
+        mode = entry.get("mode", "100644")
+        os.chmod(destination, 0o755 if mode == "100755" else 0o644)
+        git(ip, "add", "--", path)
+    return True
+
+
+def has_conflict_markers(data):
+    """True when `data` still carries a three-way conflict marker."""
+    for line in data.splitlines():
+        if line.startswith(b"<<<<<<< ") or line == b"=======" or line.startswith(b">>>>>>> "):
+            return True
+    return False
+
+
+def write_resolution(ws, ctx, stages, contents, modes):
+    """Write the reviewed resolution for `ctx` into the store."""
+    directory = resolution_dir(ws, ctx)
+    files = directory / "files"
+    if files.exists():
+        shutil.rmtree(files)
+    doc = {
+        "schema_version": RESOLUTION_SCHEMA_VERSION,
+        "repo": ctx["repo"],
+        "target": ctx["target"],
+        "part": ctx["part"],
+        "paths": {},
+    }
+    for path in sorted(stages):
+        entry = {"stages": stages[path]}
+        if contents[path] is None:
+            entry["deleted"] = True
+        else:
+            entry["mode"] = modes[path]
+            target = files / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(contents[path])
+        doc["paths"][path] = entry
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "index.json").write_text(
+        json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    return directory
+
+
+def cmd_capture_resolution(ws, manifest, repo_name, worktree, target, part):
+    """Record a resolved merge from a worktree and commit it.
+
+    Only the paths that are still unmerged are recorded. The merge inputs are
+    taken from the index stages, so a later rebuild can tell whether the same
+    conflict is being replayed.
+    """
+    repo = next((r for r in manifest["repos"] if r["name"] == repo_name), None)
+    if repo is None:
+        raise Fail(f"unknown repo {repo_name!r}")
+    ip = Path(worktree).expanduser().resolve() if worktree else (ws / repo["integration_path"]).resolve()
+    if not is_git_repo(ip):
+        raise Fail(f"not a git worktree: {rel_to_ws(ws, ip)}")
+    if not merge_in_progress(ip):
+        raise Fail(f"no merge in progress in {rel_to_ws(ws, ip)} (MERGE_HEAD is missing)")
+    conflicts = unmerged_paths(ip)
+    if not conflicts:
+        raise Fail(f"the merge in {rel_to_ws(ws, ip)} has no unmerged paths; "
+                   "nothing to record")
+
+    proc = git(ip, "status", "--porcelain", "-z", "--untracked-files=no", check=False)
+    outside = []
+    for record in proc.stdout.split("\0"):
+        if len(record) < 4:
+            continue
+        code, path = record[:2], record[3:]
+        if path in conflicts:
+            continue
+        if code[1] != " ":
+            outside.append(path)
+    if outside:
+        raise Fail(
+            "worktree changes outside the unmerged set: " + ", ".join(outside[:10])
+            + (" ..." if len(outside) > 10 else "")
+        )
+
+    stages, contents = {}, {}
+    for path in conflicts:
+        entries = index_stages(ip, path)
+        if not entries:
+            raise Fail(f"{path} is not unmerged in {rel_to_ws(ws, ip)}")
+        destination = ip / path
+        if destination.is_symlink():
+            raise Fail(f"{path}: symlink resolutions are not supported")
+        if destination.exists():
+            data = destination.read_bytes()
+            if has_conflict_markers(data):
+                raise Fail(f"{path} still contains conflict markers")
+            contents[path] = data
+        else:
+            contents[path] = None
+        stages[path] = entries
+
+    for path in conflicts:
+        git(ip, "add", "-A", "--", path)
+    modes = {}
+    for path in conflicts:
+        listed = git_out(ip, "ls-files", "-s", "--", path)
+        if not listed:
+            modes[path] = None
+            continue
+        mode = listed.split()[0]
+        if mode not in {"100644", "100755"}:
+            raise Fail(f"{path}: unsupported resolved mode {mode}")
+        modes[path] = mode
+
+    ctx = resolution_context(repo_name, target, part)
+    directory = write_resolution(ws, ctx, stages, contents, modes)
+    commit = git(ip, "commit", "--no-edit", check=False)
+    if commit.returncode != 0:
+        raise Fail(
+            f"recorded {directory.relative_to(ws)} but git commit --no-edit "
+            f"failed: {commit.stderr.strip()}"
+        )
+    print(f"recorded {len(conflicts)} path(s) for {target}/{part} in "
+          f"{directory.relative_to(ws)}")
+    print(f"committed the merge in {rel_to_ws(ws, ip)}")
+
+
+def capture_hint(repo_name, ctx, worktree):
+    target = ctx["target"]
+    return (
+        "   resolve it, stage the paths, then record the resolution:\n"
+        f"         python3 tools/integrate.py capture-resolution --repo {repo_name} "
+        f"--worktree {worktree} --target {target} --part {ctx['part']}\n"
+        "         commit integration/resolutions/ afterwards so a fresh clone uses it."
+    )
+
+
+def merge_into_integration(ws, repo_name, ip, ref, subject, label, hint_path, ctx):
     """Merge `ref` into the integration worktree, or fail with the conflict.
 
-    A rerere-resolved conflict is committed here; any other failure leaves the
-    merge in progress for the operator to resolve once.
+    A conflict is replayed from the committed resolution store and committed.
+    A missing or stale store entry leaves the merge in progress and names the
+    capture command; nothing is ever committed from an unreviewed resolution.
     """
     proc = git(
         ip, "merge", "--no-ff", "--no-edit", "-m", subject, ref, check=False,
@@ -534,10 +802,10 @@ def merge_into_integration(ip, ref, subject, label, hint_path):
         commit = git(ip, "commit", "--no-edit", check=False)
         if commit.returncode != 0:
             raise Fail(
-                f"{label} looked rerere-resolved but commit failed: "
+                f"{label} left no unmerged paths but commit failed: "
                 f"{commit.stderr.strip()}"
             )
-        print(f"   merged {label} (conflict auto-resolved by rerere)")
+        print(f"   merged {label} (merge driver or hook staged the result)")
         return
     print(f"   CONFLICT merging {label} in {hint_path}", file=sys.stderr)
     if conflicts:
@@ -547,17 +815,37 @@ def merge_into_integration(ip, ref, subject, label, hint_path):
     else:
         print(f"   merge failed without unmerged paths: {proc.stderr.strip()}",
               file=sys.stderr)
-    print(
-        "   hint: fix the commit on the topic branch and rerun, or resolve here once\n"
-        f"         (edit, `git -C {hint_path} add <files>`, "
-        f"`git -C {hint_path} commit --no-edit`)\n"
-        "         so rerere records it, then rerun. The merge is left in progress.",
-        file=sys.stderr,
-    )
-    raise Fail(f"merge conflict while merging {label} (left in progress)")
+    if not conflicts or not merge_in_progress(ip):
+        raise Fail(f"merge conflict while merging {label} (left in progress)")
+
+    missing = False
+    try:
+        applied = apply_resolution(ws, ip, ctx, conflicts, label)
+    except Fail as exc:
+        print(f"   {exc}", file=sys.stderr)
+        print(capture_hint(repo_name, ctx, hint_path), file=sys.stderr)
+        raise Fail(f"{exc} (left in progress)") from exc
+    if not applied:
+        missing = True
+        print(
+            f"   no stored resolution for {label} under "
+            f"{resolution_dir(ws, ctx).relative_to(ws)}",
+            file=sys.stderr,
+        )
+        print(capture_hint(repo_name, ctx, hint_path), file=sys.stderr)
+    if missing:
+        raise Fail(f"merge conflict while merging {label} (left in progress)")
+
+    commit = git(ip, "commit", "--no-edit", check=False)
+    if commit.returncode != 0:
+        raise Fail(
+            f"{label} was resolved from the store but commit failed: "
+            f"{commit.stderr.strip()}"
+        )
+    print(f"   merged {label} (conflict resolved from the store)")
 
 
-def generate_bases(repo_dir, repo, do_fetch):
+def generate_bases(ws, repo_dir, repo, do_fetch):
     """Materialize fork-held base branches declared in the manifest.
 
     A base is a merge of fix branches and upstream PR heads that a Lidar topic
@@ -572,38 +860,43 @@ def generate_bases(repo_dir, repo, do_fetch):
             ref = upstream_pr_ref(number)
             if not rev(repo_dir, ref):
                 raise Fail(f"base {name}: upstream PR #{number} ref {ref} missing; fetch first")
-            parts.append((f"upstream PR #{number}", ref))
+            parts.append((f"upstream PR #{number}", f"upstream-pr/{number}", ref))
         for branch in spec.get("branches", []):
             if not branch_exists(repo_dir, branch):
                 raise Fail(f"base {name}: branch {branch} missing")
-            parts.append((branch, f"refs/heads/{branch}"))
+            parts.append((branch, branch, f"refs/heads/{branch}"))
         start = repo["base"]
         start_sha = rev(repo_dir, f"{start}^{{commit}}")
         if not start_sha:
             raise Fail(f"base {name}: start ref {start} does not resolve")
         old = rev(repo_dir, f"refs/heads/{name}")
-        if old and base_is_current(repo_dir, old, start_sha, [ref for _, ref in parts]):
+        if old and base_is_current(repo_dir, old, start_sha, [ref for _, _, ref in parts]):
             # Regenerating would mint new merge commits and strand the topics
             # (and any signed rewrite of the base) that stack on this one.
             result[name] = old
             print(f"   base {name} @ {old[:10]} is current")
             continue
-        # Build in a temporary worktree so merges and rerere behave exactly as
-        # they do for the integration branch.
         tmp = repo_dir.parent / (repo_dir.name + "-basegen")
         if tmp.exists():
+            if merge_in_progress(tmp):
+                raise Fail(
+                    f"base {name}: {rel_to_ws(ws, tmp)} holds an unresolved "
+                    "conflict; resolve it and capture the resolution, or remove "
+                    "that worktree, then rerun"
+                )
             git(repo_dir, "worktree", "remove", "--force", str(tmp), check=False)
         proc = git(repo_dir, "worktree", "add", "--detach", str(tmp), start_sha, check=False)
         if proc.returncode != 0:
             raise Fail(f"base {name}: cannot create temp worktree: {proc.stderr.strip()}")
+        keep = False
         try:
-            git(tmp, "config", "rerere.enabled", "true")
-            git(tmp, "config", "rerere.autoupdate", "true")
             # Stay detached: the branch ref is updated from the main repo, so it
             # must not be checked out in the temporary worktree.
-            for label, ref in parts:
+            for label, part, ref in parts:
+                ctx = resolution_context(repo["name"], name, part)
                 merge_into_integration(
-                    tmp, ref, f"Merge {label} into {name}", label, repo["path"],
+                    ws, repo["name"], tmp, ref, f"Merge {label} into {name}",
+                    label, str(tmp), ctx,
                 )
             head = rev(tmp, "HEAD")
             if old:
@@ -612,8 +905,20 @@ def generate_bases(repo_dir, repo, do_fetch):
                 git(repo_dir, "update-ref", f"refs/heads/{name}", head)
             result[name] = head
             print(f"   generated base {name} @ {head[:10]}")
+        except Fail:
+            # The merge is left in progress in the temp worktree. Removing it
+            # would throw away the only place the operator can resolve and
+            # capture the conflict.
+            keep = True
+            print(
+                f"   base {name}: left the temporary worktree at "
+                f"{rel_to_ws(ws, tmp)}",
+                file=sys.stderr,
+            )
+            raise
         finally:
-            git(repo_dir, "worktree", "remove", "--force", str(tmp), check=False)
+            if not keep:
+                git(repo_dir, "worktree", "remove", "--force", str(tmp), check=False)
     return result
 
 
@@ -635,8 +940,11 @@ def rebuild_repo(ws, repo, do_fetch):
     if not is_git_repo(repo_dir):
         raise Fail(f"not a git repository: {repo['path']}")
 
-    git(repo_dir, "config", "rerere.enabled", "true")
-    git(repo_dir, "config", "rerere.autoupdate", "true")
+    # A conflict must never be committed from rerere's local cache: the only
+    # resolutions a rebuild replays are the reviewed ones in
+    # integration/resolutions/.
+    git(repo_dir, "config", "rerere.enabled", "false")
+    git(repo_dir, "config", "rerere.autoupdate", "false")
     # A rewrite undoes through the reflog, so its entries must never expire.
     git(repo_dir, "config", "gc.reflogExpire", "never")
     git(repo_dir, "config", "gc.reflogExpireUnreachable", "never")
@@ -663,7 +971,7 @@ def rebuild_repo(ws, repo, do_fetch):
         if proc.returncode != 0:
             raise Fail(f"git fetch --tags {default}: {proc.stderr.strip() or 'failed'}")
 
-    generate_bases(repo_dir, repo, do_fetch)
+    generate_bases(ws, repo_dir, repo, do_fetch)
 
     base_sha = rev(repo_dir, f"{base}^{{commit}}")
     if not base_sha:
@@ -720,17 +1028,20 @@ def rebuild_repo(ws, repo, do_fetch):
 
     print(f"   integration @ {base_sha[:10]} ({base})")
     for number, sha in pr_heads:
+        part = f"upstream-pr/{number}"
         merge_into_integration(
-            ip, upstream_pr_ref(number),
+            ws, repo["name"], ip, upstream_pr_ref(number),
             f"Merge upstream PR #{number} into integration",
             f"upstream PR #{number}", repo["integration_path"],
+            resolution_context(repo["name"], INTEGRATION_TARGET, part),
         )
         print(f"   merged upstream PR #{number} @ {sha[:10]}")
     for topic in repo["topics"]:
         branch = topic["branch"]
         merge_into_integration(
-            ip, f"refs/heads/{branch}", f"Merge {branch} into integration",
-            branch, repo["integration_path"],
+            ws, repo["name"], ip, f"refs/heads/{branch}",
+            f"Merge {branch} into integration", branch, repo["integration_path"],
+            resolution_context(repo["name"], INTEGRATION_TARGET, branch),
         )
         print(f"   merged {branch}")
 
@@ -780,6 +1091,7 @@ def write_lock(ws, manifest, rebuilt, manifest_path):
         .isoformat()
         .replace("+00:00", "Z"),
         "manifest_sha256": sha256_file(manifest_path),
+        "resolutions_sha256": resolutions_digest(ws),
         "repos": ordered,
     }
     lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -817,6 +1129,29 @@ def build_in_progress(ws):
         os.close(fd)
 
 
+def resolutions_digest(ws):
+    """A digest over the store's relative paths and bytes, in sorted order."""
+    root = ws / RESOLUTIONS_REL
+    digest = hashlib.sha256()
+    if not root.is_dir():
+        return digest.hexdigest()
+    files = sorted(path for path in root.rglob("*") if path.is_file())
+    for path in files:
+        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def resolutions_dirty(ws):
+    """The resolution store has changes not committed in the port repo."""
+    if not is_git_repo(ws):
+        return False
+    proc = git(ws, "status", "--porcelain", "--", RESOLUTIONS_REL, check=False)
+    return proc.returncode == 0 and bool(proc.stdout.strip())
+
+
 def manifest_dirty(ws):
     """integration.json has changes not committed in the port repo."""
     if not is_git_repo(ws):
@@ -833,11 +1168,17 @@ def cmd_rebuild(ws, manifest, names, do_fetch, only_in_ota=False,
             f"a lab build is running (pid {pid}); rebuild would change its "
             "worktrees mid-build, so wait for it to finish or stop it"
         )
-    if not allow_dirty_manifest and manifest_dirty(ws):
-        raise Fail(
-            "integration.json has uncommitted changes; commit it first so the "
-            "lock pins a committed manifest, or pass --allow-dirty-manifest"
-        )
+    if not allow_dirty_manifest:
+        dirty = []
+        if manifest_dirty(ws):
+            dirty.append("integration.json")
+        if resolutions_dirty(ws):
+            dirty.append(RESOLUTIONS_REL)
+        if dirty:
+            raise Fail(
+                f"{' and '.join(dirty)} has uncommitted changes; commit it first "
+                "so the lock pins committed inputs, or pass --allow-dirty-manifest"
+            )
     repos = select_repos(manifest, names)
     if only_in_ota:
         for repo in repos:
@@ -886,6 +1227,14 @@ def cmd_check_lock(ws):
         ok = False
     else:
         print(f"PASS manifest_sha256 {want}")
+
+    want_store = resolutions_digest(ws)
+    if lock.get("resolutions_sha256") != want_store:
+        print("FAIL resolutions_sha256: lock "
+              f"{lock.get('resolutions_sha256')} != store {want_store}")
+        ok = False
+    else:
+        print(f"PASS resolutions_sha256 {want_store}")
 
     by_name = {repo["name"]: repo for repo in manifest["repos"]}
     for name, entry in lock.get("repos", {}).items():
@@ -987,6 +1336,24 @@ def main(argv=None):
         help="rebuild even when integration.json has uncommitted changes",
     )
 
+    p_capture = sub.add_parser(
+        "capture-resolution", parents=[common],
+        help="record a conflict resolution from a worktree with a merge in progress",
+    )
+    p_capture.add_argument("--repo", required=True, help="manifest repo name")
+    p_capture.add_argument(
+        "--worktree", default=None,
+        help="worktree holding the merge (default: the repo's integration worktree)",
+    )
+    p_capture.add_argument(
+        "--target", default=INTEGRATION_TARGET,
+        help="integration, or the generated base branch name the merge belongs to",
+    )
+    p_capture.add_argument(
+        "--part", required=True,
+        help="the merged topic branch or upstream-pr/<number>",
+    )
+
     sub.add_parser("check-lock", parents=[common], help="verify the lock against the worktrees")
 
     args = parser.parse_args(argv)
@@ -1000,6 +1367,9 @@ def main(argv=None):
         if args.cmd == "rebuild":
             return cmd_rebuild(ws, manifest, args.repos, not args.no_fetch, args.only_in_ota,
                                args.allow_during_build, args.allow_dirty_manifest)
+        if args.cmd == "capture-resolution":
+            return cmd_capture_resolution(ws, manifest, args.repo, args.worktree,
+                                          args.target, args.part)
         if args.cmd == "check-lock":
             return cmd_check_lock(ws)
     except Fail as exc:

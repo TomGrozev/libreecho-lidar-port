@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho",
+  "target": "integration",
+  "part": "feature/lidar-support",
+  "paths": {
+    "build/build.sh": {
+      "stages": [
+        [
+          "100755",
+          "04362a3e9f168dc887ee17b9d4c97bd4c0f3be9c",
+          "1"
+        ],
+        [
+          "100755",
+          "d4727265a893bf8970afff17efac6ee3b19b5cd3",
+          "2"
+        ],
+        [
+          "100755",
+          "cac0def2d9be3a5d945a49bce2dd040024763b59",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    }
+  }
+}

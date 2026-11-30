@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-UI",
+  "target": "integration",
+  "part": "feat/lidar-radio",
+  "paths": {
+    "Makefile": {
+      "stages": [
+        [
+          "100644",
+          "b2d26a97621ef3e44a1da36532a152393db0b65d",
+          "1"
+        ],
+        [
+          "100644",
+          "450d442ed9a7630ff2c9b8d13ebbce7b87bfba2c",
+          "2"
+        ],
+        [
+          "100644",
+          "ab79e605a3751d7f5124071eb7c58c0d22aaca85",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "src/api.c": {
+      "stages": [
+        [
+          "100644",
+          "e0697008e2f7432ef56bf64614c507b092c876d6",
+          "1"
+        ],
+        [
+          "100644",
+          "ea6b1afd40ebc2f8a1514d38c7e3b4d5c19ad7ac",
+          "2"
+        ],
+        [
+          "100644",
+          "9132732ab9ca182dedd953b410b49d3035e6393c",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tests/run_tests.sh": {
+      "stages": [
+        [
+          "100755",
+          "46ec02186440a7d5d32ff0d8d7908008435208cd",
+          "1"
+        ],
+        [
+          "100755",
+          "a2b22209eab0c5ae062007200d90b27515b05962",
+          "2"
+        ],
+        [
+          "100755",
+          "f24c5a7f5706b142331c3563306929b3421d46b1",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    }
+  }
+}

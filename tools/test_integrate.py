@@ -321,6 +321,159 @@ class UpstreamPrTest(unittest.TestCase):
         self.assertIn('topic feature/a moved', out.getvalue())
 
 
+class ResolutionStoreTest(unittest.TestCase):
+    """A conflict replays from integration/resolutions/, never from rerere."""
+
+    def setUp(self) -> None:
+        self.integrate = load_integrate()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ws = Path(self.tmp.name)
+        self.repo = self.ws / 'work/forks/alpha'
+        self.repo.mkdir(parents=True)
+        git(self.repo, 'init', '-q', '-b', 'main')
+        git(self.repo, 'config', 'user.name', 'Test')
+        git(self.repo, 'config', 'user.email', 'test@example.invalid')
+        git(self.repo, 'config', 'commit.gpgsign', 'false')
+        self.base = commit(self.repo, 'shared.txt', 'one\ntwo\nthree\n', 'base')
+
+    def entry(self, *branches: str, bases: dict | None = None) -> dict:
+        return {
+            'name': 'alpha',
+            'path': 'work/forks/alpha',
+            'integration_path': 'work/integration/alpha',
+            'base': 'main',
+            'upstream_prs': [],
+            'bases': bases or {},
+            'topics': [{'branch': branch} for branch in branches],
+        }
+
+    def manifest(self, entry: dict) -> dict:
+        doc = {'schema_version': 1, 'repos': [entry]}
+        (self.ws / 'integration.json').write_text(json.dumps(doc), encoding='utf-8')
+        return doc
+
+    def conflict_topics(self) -> None:
+        git(self.repo, 'switch', '-q', '-c', 'feature/a', 'main')
+        commit(self.repo, 'shared.txt', 'one\na\nthree\n', 'topic a')
+        git(self.repo, 'switch', '-q', '-c', 'feature/b', 'main')
+        commit(self.repo, 'shared.txt', 'one\nb\nthree\n', 'topic b')
+
+    def rebuild(self, entry: dict) -> dict:
+        return self.integrate.rebuild_repo(self.ws, entry, do_fetch=False)
+
+    def capture(self, entry: dict, worktree: Path, target: str, part: str) -> None:
+        self.integrate.cmd_capture_resolution(
+            self.ws, self.manifest(entry), entry['name'], str(worktree), target, part)
+
+    def test_a_conflict_without_a_store_entry_fails_and_leaves_the_merge(self) -> None:
+        self.conflict_topics()
+        entry = self.entry('feature/a', 'feature/b')
+        with self.assertRaisesRegex(self.integrate.Fail, 'left in progress'):
+            self.rebuild(entry)
+        ip = self.ws / 'work/integration/alpha'
+        self.assertTrue(self.integrate.merge_in_progress(ip))
+        self.assertIn('shared.txt', self.integrate.unmerged_paths(ip))
+
+    def test_capture_records_the_resolution_and_rebuild_replays_it(self) -> None:
+        self.conflict_topics()
+        entry = self.entry('feature/a', 'feature/b')
+        ip = self.ws / 'work/integration/alpha'
+        with self.assertRaises(self.integrate.Fail):
+            self.rebuild(entry)
+        (ip / 'shared.txt').write_text('one\nresolved\nthree\n', encoding='utf-8')
+        self.capture(entry, ip, 'integration', 'feature/b')
+
+        store = self.ws / self.integrate.RESOLUTIONS_REL
+        index = json.loads((store / 'alpha/integration/feature-b/index.json').read_text())
+        self.assertEqual(list(index['paths']), ['shared.txt'])
+        self.assertEqual(
+            (store / 'alpha/integration/feature-b/files/shared.txt').read_text(),
+            'one\nresolved\nthree\n',
+        )
+        captured_tree = git_out(ip, 'rev-parse', 'HEAD^{tree}')
+
+        built = self.rebuild(entry)
+        self.assertEqual((ip / 'shared.txt').read_text(), 'one\nresolved\nthree\n')
+        self.assertEqual(built['head'], git_out(ip, 'rev-parse', 'HEAD'))
+        # Commit timestamps make a fresh merge sha each run; the tree the store
+        # produces is the stable part and must match the captured resolution.
+        self.assertEqual(git_out(ip, 'rev-parse', 'HEAD^{tree}'), captured_tree)
+
+        manifest = self.manifest(entry)
+        self.integrate.write_lock(self.ws, manifest, {'alpha': built},
+                                  self.ws / 'integration.json')
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(self.integrate.cmd_check_lock(self.ws), 0)
+        second = self.rebuild(entry)
+        self.integrate.write_lock(self.ws, manifest, {'alpha': second},
+                                  self.ws / 'integration.json')
+        lock = json.loads((self.ws / self.integrate.LOCK_REL).read_text())
+        self.assertEqual(lock['repos']['alpha']['head'], git_out(ip, 'rev-parse', 'HEAD'))
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(self.integrate.cmd_check_lock(self.ws), 0)
+
+    def test_a_moved_topic_makes_the_stored_resolution_stale(self) -> None:
+        self.conflict_topics()
+        entry = self.entry('feature/a', 'feature/b')
+        ip = self.ws / 'work/integration/alpha'
+        with self.assertRaises(self.integrate.Fail):
+            self.rebuild(entry)
+        (ip / 'shared.txt').write_text('one\nresolved\nthree\n', encoding='utf-8')
+        self.capture(entry, ip, 'integration', 'feature/b')
+
+        git(self.repo, 'switch', '-q', 'feature/b')
+        commit(self.repo, 'shared.txt', 'one\nb-moved\nthree\n', 'move the topic')
+        with self.assertRaises(self.integrate.Fail) as caught:
+            self.rebuild(entry)
+        self.assertIn('stale', str(caught.exception))
+        self.assertIn('shared.txt', str(caught.exception))
+        self.assertTrue(self.integrate.merge_in_progress(ip))
+
+    def test_a_generated_base_replays_a_stored_resolution(self) -> None:
+        git(self.repo, 'switch', '-q', '-c', 'fix/a', 'main')
+        commit(self.repo, 'shared.txt', 'one\nfix-a\nthree\n', 'fix a')
+        git(self.repo, 'switch', '-q', '-c', 'fix/b', 'main')
+        commit(self.repo, 'shared.txt', 'one\nfix-b\nthree\n', 'fix b')
+        entry = self.entry(bases={'base/fixes': {'branches': ['fix/a', 'fix/b']}})
+        self.manifest(entry)
+        with self.assertRaisesRegex(self.integrate.Fail, 'left in progress'):
+            self.rebuild(entry)
+        tmp = self.repo.parent / 'alpha-basegen'
+        self.assertTrue(tmp.is_dir())
+        self.assertTrue(self.integrate.merge_in_progress(tmp))
+        (tmp / 'shared.txt').write_text('one\nbase-resolved\nthree\n', encoding='utf-8')
+        self.capture(entry, tmp, 'base/fixes', 'fix/b')
+
+        self.rebuild(entry)
+        self.assertFalse(tmp.exists())
+        self.assertEqual(git_out(self.repo, 'show', 'base/fixes:shared.txt'),
+                         'one\nbase-resolved\nthree')
+
+    def test_check_lock_detects_a_changed_store(self) -> None:
+        self.conflict_topics()
+        entry = self.entry('feature/a', 'feature/b')
+        ip = self.ws / 'work/integration/alpha'
+        with self.assertRaises(self.integrate.Fail):
+            self.rebuild(entry)
+        (ip / 'shared.txt').write_text('one\nresolved\nthree\n', encoding='utf-8')
+        self.capture(entry, ip, 'integration', 'feature/b')
+        manifest = self.manifest(entry)
+        built = self.rebuild(entry)
+        self.integrate.write_lock(self.ws, manifest, {'alpha': built},
+                                  self.ws / 'integration.json')
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(self.integrate.cmd_check_lock(self.ws), 0)
+
+        stored = (self.ws / self.integrate.RESOLUTIONS_REL
+                  / 'alpha/integration/feature-b/files/shared.txt')
+        stored.write_text('one\nchanged-by-hand\nthree\n', encoding='utf-8')
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(self.integrate.cmd_check_lock(self.ws), 1)
+        self.assertIn('resolutions_sha256', out.getvalue())
+
+
 class ManifestDirtyTest(unittest.TestCase):
     def setUp(self) -> None:
         self.integrate = load_integrate()

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Platform",
+  "target": "integration",
+  "part": "feature/lidar-support",
+  "paths": {
+    "tools/mt8163-arm32/build_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "c64488196b7a6c12aa46977b914842981db433e7",
+          "1"
+        ],
+        [
+          "100755",
+          "ed864f96a4179e0c725e53c84420efa45b802d1b",
+          "2"
+        ],
+        [
+          "100755",
+          "b29a56d39443212b205e49ed8550e059bd4d4cd4",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    },
+    "tools/mt8163-arm32/test_multi_target.py": {
+      "stages": [
+        [
+          "100644",
+          "d9bd7663c938f76191cee8f830810bfb77c11726",
+          "1"
+        ],
+        [
+          "100644",
+          "cfabc5f66aa5b1f215a7826b31fc25fab2fd0a54",
+          "2"
+        ],
+        [
+          "100644",
+          "4f8caff58f89deb97c3de6dd2945dd2c794e532f",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8163-arm32/test_recovery_image_tools.py": {
+      "stages": [
+        [
+          "100644",
+          "75774c4c89ee4d90f47b3dfb48da70dc4979db02",
+          "1"
+        ],
+        [
+          "100644",
+          "9b4d8afbfe5508fd893021ca4a8c300eaa4348eb",
+          "2"
+        ],
+        [
+          "100644",
+          "6cca30442a852101b3e45069bb68149707594bba",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8163-arm32/verify_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "0e4214fdcd6f1f1515e133e6f5eee90936425f62",
+          "1"
+        ],
+        [
+          "100755",
+          "4d97e6548af030e8b423e8360f917b55055e5875",
+          "2"
+        ],
+        [
+          "100755",
+          "8ae71a131ef8359299593b258bf84af1d8a5c28d",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    }
+  }
+}
