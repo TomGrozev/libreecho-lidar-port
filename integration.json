@@ -73,7 +73,8 @@
       "base": "upstream/feature/linux-6.18-0.15",
       "bases": {
         "base/lidar-fixes": {
-          "branches": ["fix/aic32x4-page-selector", "fix/musb-fixes", "feat/amz-privacy"]
+          "branches": ["fix/aic32x4-page-selector", "fix/aic32x4-clock-bulk",
+                       "fix/musb-fixes", "feat/amz-privacy"]
         }
       },
       "in_ota": true,
@@ -81,6 +82,7 @@
         {"branch": "fix/8250-mtk-serial", "scope": "general"},
         {"branch": "fix/iio-ambient-light", "scope": "general"},
         {"branch": "fix/aic32x4-page-selector", "scope": "general"},
+        {"branch": "fix/aic32x4-clock-bulk", "scope": "general"},
         {"branch": "fix/musb-fixes", "scope": "general"},
         {"branch": "feat/amz-privacy", "scope": "general"},
         {"branch": "fix/mt8163-consys-build-contract", "scope": "general"},

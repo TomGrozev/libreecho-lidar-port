@@ -4,26 +4,6 @@
   "target": "integration",
   "part": "feat/lidar-radio",
   "paths": {
-    "Makefile": {
-      "stages": [
-        [
-          "100644",
-          "eedf9e4b36d54de1be11a338969e190397f3fadd",
-          "1"
-        ],
-        [
-          "100644",
-          "2177741da4abc423dff9433abcaa32079fbd3254",
-          "2"
-        ],
-        [
-          "100644",
-          "f69d4183f620cff8d2c80701400e6c9b9b001bad",
-          "3"
-        ]
-      ],
-      "mode": "100644"
-    },
     "src/api.c": {
       "stages": [
         [
@@ -38,31 +18,11 @@
         ],
         [
           "100644",
-          "927b713367704bc39d560cf752fb9954768cc7b6",
+          "fc07b6876ce559d1f4e46679d295f295ee8120c5",
           "3"
         ]
       ],
       "mode": "100644"
-    },
-    "tests/run_tests.sh": {
-      "stages": [
-        [
-          "100755",
-          "f705ad02d70c0e55145a05f952b32e8fbe2f587d",
-          "1"
-        ],
-        [
-          "100755",
-          "591c12b01d075ed0bf62db9409ff7d68363d2663",
-          "2"
-        ],
-        [
-          "100755",
-          "8bda14df0d969f7138de6db58c433ae390297c03",
-          "3"
-        ]
-      ],
-      "mode": "100755"
     }
   }
 }
