@@ -1054,13 +1054,12 @@ class BootChainTest(unittest.TestCase):
 
     def test_missing_preloader_is_refused(self) -> None:
         with self.assertRaisesRegex(self.lab_build.Fail, 'no pinned 2019 preloader'):
-            self.lab_build.resolve_preloader(self.backup, None)
+            self.lab_build.resolve_preloader(self.backup)
 
-    def test_wrong_supplied_preloader_is_refused(self) -> None:
-        wrong = self.tmp / 'preloader.img'
-        wrong.write_bytes(b'a stock 2023 preloader')
-        with self.assertRaisesRegex(self.lab_build.Fail, 'not the pinned 2019 preloader'):
-            self.lab_build.resolve_preloader(self.backup, str(wrong))
+    def test_boot0_with_another_preloader_is_refused(self) -> None:
+        (self.backup / 'boot0.bin').write_bytes(b'a stock 2023 preloader')
+        with self.assertRaisesRegex(self.lab_build.Fail, 'not the signed 2019 image'):
+            self.lab_build.resolve_preloader(self.backup)
 
     def test_outputs_are_recorded_and_no_stale_flags_printed(self) -> None:
         write_json(self.root / 'work/integration/integration.lock.json',
@@ -1095,7 +1094,7 @@ class BootChainTest(unittest.TestCase):
                 mock.patch('sys.stdout', stdout):
             os.environ.pop('LIBREECHO_CONTAINER', None)
             rc = self.lab_build.cmd_boot_chain(SimpleNamespace(
-                backup_dir=str(self.backup), out=str(out), preloader=None,
+                backup_dir=str(self.backup), out=str(out),
                 no_container=True))
         self.assertEqual(rc, 0)
         self.assertNotIn('lidar_prepare', stdout.getvalue())

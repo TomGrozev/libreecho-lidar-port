@@ -81,17 +81,19 @@ From a fresh clone:
    existing build plus one patch; pass `--version X.Y.Z` for the first build. The step is
    host-only and never touches a device.
 
-7. **Build the chain directory (needs a device backup and the preloader).**
+7. **Build the chain images (optional).**
 
    ```sh
    python3 tools/lab-build.py boot-chain --backup-dir private/unit1/backup --out private/unit1/chain
    ```
 
    This builds Kaeru and Koboreru from the `lk_a.bin` and `tee1.bin` of the `backup` stage
-   and stages the chain directory the installer takes as `--lidar-chain`. The preloader
-   comes from the backup's BOOT0 when it matches the pinned 2019 digest; otherwise pass
-   `--preloader <file>`. See [What `lab-build.py boot-chain` runs](#what-lab-buildpy-boot-chain-runs)
-   and [docs/install-new-lidar.md](docs/install-new-lidar.md).
+   and stages the chain images with the Amonet writer tree in `OUT`. The product installer
+   builds the same chain itself with `--build-lidar-chain`, so this command is for lab
+   inspection and records. The preloader comes only from the backup's BOOT0 when it matches
+   the pinned 2019 digest; a unit whose BOOT0 holds any other preloader is unsupported. See
+   [What `lab-build.py boot-chain` runs](#what-lab-buildpy-boot-chain-runs) and
+   [docs/install-new-lidar.md](docs/install-new-lidar.md).
 
 8. **Deploy (optional; writes the device).**
 
@@ -216,15 +218,16 @@ deploy is a hardware write and reboot; the command refuses without `--yes`.
 ## What `lab-build.py boot-chain` runs
 
 `python3 tools/lab-build.py boot-chain --backup-dir DIR --out OUT` builds the chain
-directory the installer takes as `--lidar-chain`. The Amonet fork's `makedist.sh` packs
-only the source-built payloads and host modules, never the chain images, so the chain is
-built on your own machine:
+images from a stock backup directory. The product installer builds the same chain itself
+with `--build-lidar-chain`; this command stages it separately for lab inspection and
+records. The Amonet fork's `makedist.sh` packs only the source-built payloads and host
+modules, never the chain images, so the chain is built on your own machine:
 
 - Kaeru (`lidar-kaeru.bin`) from the stock LK in `DIR/lk_a.bin`.
 - Koboreru (`tee-payload.bin`) from the stock TEE in `DIR/tee1.bin`.
 - The 2019 preloader (`preloader.img`) from the backup's BOOT0 when its digest matches the
-  pinned 2019 build, or from `--preloader FILE` otherwise. The command refuses a preloader
-  whose digest does not match, and refuses when no preloader is available.
+  pinned 2019 build. The command refuses any other preloader, and refuses a unit whose
+  BOOT0 does not hold it; there is no supplied-file route.
 - The Amonet chain-writer tree (`bootrom-step.sh`, `modules/`,
   `brom-payload/build/mt8167/`) staged beside the images.
 

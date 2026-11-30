@@ -11,13 +11,15 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **amonet**: The MT8163-era boot-chain exploit toolkit LibreEcho used on earlier models.
   **Koboreru** is its MT8167 successor: a payload loaded through a signed preloader that
   patches the chain in RAM.
-- **chain directory**: The owner-built boot-chain input the installer takes as
-  `--lidar-chain DIR`. It holds Kaeru (`lidar-kaeru.bin`), Koboreru (`tee-payload.bin`),
-  the 2019 preloader (`preloader.img`) and the Amonet chain-writer tree. Kaeru and
-  Koboreru are built locally from the unit's own `lk_a` and `tee1`; the preloader comes
-  from the unit's own BOOT0 or a file the owner supplies, checked against a pinned sha256.
-  `bootrom-step.sh` writes Kaeru into `expdb`, Koboreru into `tee1` and the preloader into
-  BOOT0 area 1.
+- **chain directory**: The owner-built boot-chain input. It holds Kaeru
+  (`lidar-kaeru.bin`), Koboreru (`tee-payload.bin`), the 2019 preloader
+  (`preloader.img`) and the Amonet chain-writer tree. Kaeru and Koboreru are built locally
+  from the unit's own `lk_a` and `tee1`; the preloader comes only from the unit's own
+  BOOT0, checked against a pinned sha256, and a unit whose BOOT0 holds any other preloader
+  (including the 2023 build) is unsupported. The product installer builds this directory
+  itself with `--build-lidar-chain`; the prepared-directory `--lidar-chain` route has been
+  removed. `modules/lidar_chain.py` runs from BROM and writes Kaeru into `expdb`, Koboreru
+  into `tee1` and the preloader into BOOT0 area 1.
 - **BCB** (bootloader control block): A small record in the `misc` partition that holds slot
   priorities, tries and success flags. On Lidar it sits at `misc` offset 0x360, and the stock
   LK reads it to pick a slot.

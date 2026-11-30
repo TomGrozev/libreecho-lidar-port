@@ -39,7 +39,7 @@ usage:
   tools/lab-build.py fetch [RUN-ID|latest] [--workspace DIR]
   tools/lab-build.py deploy VERSION --host HOST --yes [--workspace DIR]
   tools/lab-build.py brom-payload [--no-container] [--workspace DIR]
-  tools/lab-build.py boot-chain --backup-dir DIR --out DIR [--preloader PATH]
+  tools/lab-build.py boot-chain --backup-dir DIR --out DIR
                                 [--no-container] [--workspace DIR]
 
 `--lock PATH` skips `tools/integrate.py` and reads a hand-written lock instead.
@@ -54,10 +54,10 @@ inspection and the five newest are kept.
 the pinned arm-none-eabi toolchain; `workspace.py init` runs it. `boot-chain`
 builds Kaeru and Koboreru from the stock LK and TEE in a `tools/lidar_lab.py
 backup` directory, in a scratch copy under work/boot-chain. It also stages the
-Amonet chain-writer tree and the pinned 2019 preloader beside them, so the
-output directory is exactly what `--lidar-chain` expects. The preloader comes
-from `--preloader`, or from the backup's own `boot0` when that matches the pin.
-The output carries `SHA256SUMS` and `provenance.json` and must sit under
+Amonet chain-writer tree and the pinned 2019 preloader beside them. The
+preloader comes only from the backup's own `boot0`, when that matches the pin;
+a unit whose BOOT0 holds any other preloader is unsupported. The output carries
+`SHA256SUMS` and `provenance.json` and must sit under
 `private/` or outside any git checkout. Both commands run in the build image
 with the pinned Arm GNU toolchains unless `--no-container` selects the host
 toolchains.
@@ -1319,24 +1319,11 @@ def verify_donors(backup_dir: Path, allowlist: dict[str, set[str]]) -> tuple[dic
     return donors, manifest
 
 
-def resolve_preloader(backup_dir: Path, supplied: str | None) -> tuple[Path, dict]:
-    """The pinned 2019 preloader from --preloader or the backup's own boot0.
+def resolve_preloader(backup_dir: Path) -> tuple[Path, dict]:
+    """The pinned 2019 preloader from the backup's own boot0.
 
-    Returns the path and a provenance record naming the source and digest. A
-    supplied file is checked even when the backup would also match, so a wrong
-    --preloader is never silently ignored.
+    Returns the path and a provenance record naming the source and digest.
     """
-    if supplied:
-        path = Path(supplied).expanduser().resolve()
-        if not path.is_file():
-            raise Fail(f'preloader not found: {path}')
-        digest = sha256_file(path)
-        if digest != PRELOADER_SHA256:
-            raise Fail(f'{path} is sha256 {digest}, not the pinned 2019 preloader '
-                       f'{PRELOADER_SHA256}; pass the unit\'s own 2019 preloader '
-                       'from its BOOT0, not a stock or newer image')
-        return path, {'source': 'operator-supplied', 'file': path.name,
-                      'sha256': digest}
     boot0 = backup_dir.expanduser().resolve() / f'{BOOT0_SOURCE}.bin'
     if boot0.is_file():
         digest = sha256_file(boot0)
@@ -1344,8 +1331,8 @@ def resolve_preloader(backup_dir: Path, supplied: str | None) -> tuple[Path, dic
             return boot0, {'source': 'unit-boot0', 'file': boot0.name,
                            'sha256': digest}
     raise Fail('no pinned 2019 preloader: the verified backup\'s boot0 is not the '
-               'signed 2019 image, so pass --preloader with the unit\'s own copy '
-               '(or the owner-supplied file) checked against the pinned digest')
+               'signed 2019 image; this port supports only a unit whose own BOOT0 '
+               'holds it')
 
 
 def ensure_brom_payload(amonet: Path, pinned: bool) -> None:
@@ -1367,7 +1354,7 @@ def ensure_brom_payload(amonet: Path, pinned: bool) -> None:
 
 
 def stage_chain_tree(out: Path, amonet: Path, preloader: Path, record: dict) -> None:
-    """Copy the chain writer and the pinned preloader so `--lidar-chain` can use `out`.
+    """Copy the chain writer and the pinned preloader into the chain output.
 
     Nothing is written under a git-tracked path: `out` is checked by
     `check_boot_chain_out` before this runs.
@@ -1505,7 +1492,7 @@ def cmd_boot_chain(args) -> int:
     try:
         lock = read_lock()
         donors, manifest = verify_donors(backup_dir, load_donor_allowlist(lock))
-        preloader, preloader_record = resolve_preloader(backup_dir, args.preloader)
+        preloader, preloader_record = resolve_preloader(backup_dir)
         sources = {name: integration_source(lock, name)
                    for name in (KAERU_REPO, KOBORERU_REPO, AMONET_REPO)}
         for source in sources.values():
@@ -2143,9 +2130,6 @@ def main(argv=None) -> int:
                        help='`tools/lidar_lab.py backup` directory holding lk_a.bin and tee1.bin')
     chain.add_argument('--out', required=True,
                        help='output directory, outside any git checkout or under its private/')
-    chain.add_argument('--preloader',
-                       help='the pinned 2019 preloader image (default: the backup\'s '
-                            'boot0 when its digest matches the pin)')
     chain.add_argument('--no-container', action='store_true',
                        help='build with the host toolchains and Python packages '
                             'instead of the build image')

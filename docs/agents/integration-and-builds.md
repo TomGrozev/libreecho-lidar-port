@@ -304,12 +304,14 @@ reviewed `release/lidar-donors.json` table, so a chain is never built from unrev
 firmware. It builds in a scratch copy under `work/`, never in
 `work/integration/`, because `integrate.py` runs `git clean -fd` on those worktrees. By
 default it runs in the build image with the pinned Arm GNU toolchains from `work/inputs/`
-and a venv of pinned Python packages under `work/`; `--no-container` uses host tools. OUT
-receives the chain directory the installer takes as `--lidar-chain`: the two images, the
-preloader (from the backup's BOOT0 when it matches the pinned 2019 digest, else from
-`--preloader`), the Amonet chain-writer tree, `SHA256SUMS` and `provenance.json` (source
-heads from the lock, donor and toolchain digests). OUT must sit outside any git checkout
-or under its `private/`, because the images embed Amazon LK and TEE bytes.
+and a venv of pinned Python packages under `work/`; `--no-container` uses host tools. The
+product installer builds the same chain itself with `--build-lidar-chain`, so OUT is for
+lab inspection and records; the prepared-directory `--lidar-chain` route has been removed.
+OUT receives the two images, the preloader (only from the backup's BOOT0 when it matches
+the pinned 2019 digest), the Amonet chain-writer tree, `SHA256SUMS` and `provenance.json`
+(source heads from the lock, donor and toolchain digests). A unit whose BOOT0 holds any
+other preloader is unsupported. OUT must sit outside any git checkout or under its
+`private/`, because the images embed Amazon LK and TEE bytes.
 
 ## Upstream pull requests
 
