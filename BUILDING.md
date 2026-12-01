@@ -59,10 +59,9 @@ From a fresh clone:
 
    The build runs in the pinned image and writes the deliverables under
    `work/builds/v<version>/`: the signed OTA bundle (`libreecho-*.ota.tar`), `SHA256SUMS`,
-   `provenance.json`, the product run and the logs. `release/` holds the complete
-   initial-install asset set the one-shot installer reads, so a first install needs no
-   public release. The release assembly is covered by host tests against stub product
-   modules; no real build has produced `release/` yet. The version defaults to the highest
+   `provenance.json`, the product run and the logs. Real lab builds produce the full
+   `release/` asset set the one-shot installer reads, so a first install needs no public
+   release; no supported public release has shipped yet. The version defaults to the highest
    existing build plus one patch; pass `--version X.Y.Z` for the first build. The step is
    host-only and never touches a device.
 

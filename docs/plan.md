@@ -73,7 +73,9 @@ License constraints (they limit production redistribution, not personal experime
 
 The Lidar chain replaces the stock 2023 preloader with the signed 2019 preloader from the
 reference kit (`reference/echo-plus-2-bootchain-v0.2.1/`). It does not port Koboreru to the
-stock 2023 BOOT0.
+stock 2023 BOOT0. Retired as a supply route: the reference kit no longer supplies the
+preloader. The preloader now comes only from the unit's own BOOT0, checked against the
+pinned 2019 sha256 ([AGENTS.md](../AGENTS.md) rule 4).
 
 Evidence for the decision:
 
@@ -591,14 +593,16 @@ with OTA v0.2.24 confirmed on slot a and my wake and Home Assistant timer retest
       write unless it starts with the MTK magic `88 16 88 58` (rule: Platform
       `AGENTS.md`, "Boot-chain safety" rule 2). Platform `82958b7320` and `LibreEcho`
       `9631fee` + `ca80410`; tests
-      pass. The expdb guard is now hardware-read: on 2026-11-26 the live unit's `expdb[0:16]`
-      read as `88 16 88 58 …` and `check_expdb_prefix` returned `kaeru-v2`
+      pass. The guard has been evaluated on the host against bytes read from the device:
+      on 2026-11-26 the live unit's `expdb[0:16]` read over ADB as `88 16 88 58 …` and
+      `check_expdb_prefix` returned `kaeru-v2`
       (`lab-notes/phase-07/hw-2026-11-26/08-expdb-magic.log`,
       `09-expdb-guard-verdict.log`). The refusals now live in `tools/lidar_lab.py` and the
       chain directory's chain writer: `tools/lidar_lab.py` refuses a chain write when expdb
-      holds Kaeru, and the chain writer refuses before its first write. Open: the
-      guard's refuse path has not fired on hardware; the accept path read `kaeru-v2` on
-      2026-11-26 (`lab-notes/phase-07/expdb-guard.md`).
+      holds Kaeru, and the chain writer refuses before its first write. Open: neither the
+      guard's refuse path nor its accept path has fired on a device; the 2026-11-26
+      `kaeru-v2` verdict was a host evaluation of device-read bytes
+      (`lab-notes/phase-07/expdb-guard.md`).
 - [ ] Replace the experimental mtkclient and reference steps with reviewed production
       scripts that use licensed components and source-built chain stages. Code done;
       hardware run unchecked. Platform `83e9caae7` added the preparation command and
@@ -661,8 +665,11 @@ Open items (2026-11-28):
 - Announce bug (pink LED, then no audio): fixed. The 0.14.6 branch replaced
   `dechunk()` with the `unframe()` state machine, and the remaining defect (chunk
   extensions were rejected) is fixed in UI `0cc5507` with regression tests
-  (`tests/test_esphomed_http.c`). The fix ships in v0.2.68; on 2026-11-28 an announcement
-  played on the device (owner report; `lab-notes/phase-07/announce-bug/notes.md`).
+  (`tests/test_esphomed_http.c`). The fix ships in v0.2.68. It is host-tested; no
+  announcement has been sent on the device on that
+  image, so the on-device check is still pending
+  (`lab-notes/phase-07/announce-bug/notes.md`, "On-device check (UNVERIFIED)"; the
+  phase-07 README records the same).
 - Hosted CI (decided 2026-11-28): the upstream workflows stay untouched and CI runs on the
   upstream PRs. On the forks, the Linux `checks.yml` lane passes for the Lidar branch,
   `parity.yml` fails by design (it compares byte-identically with `aslater3`), the LibreEcho

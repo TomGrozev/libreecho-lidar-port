@@ -51,8 +51,14 @@ meant to touch radar_puffin or biscuit is a shared fix in its own PR. See
   every target changes (for example a version bump), and `Targets: none`, or omit the line,
   when no target image may change. Names are checked against `release/targets/*.json`.
 - Also add `Release impact:` and `Release note:` lines, as in #405 and #406.
-- Every PR targets the `release/0.15.0` base branch, and each upstream PR keeps Tom as
-  author or co-author ([#394 body](https://github.com/aslater3/LibreEcho/issues/394)).
+- Every PR targets the base branch named for its repository in
+  [integration.json](../../integration.json): `upstream/release/0.15.0` for LibreEcho,
+  LibreEcho-Platform and LibreEcho-UI; `upstream/feature/linux-6.18-0.15` for
+  LibreEcho-Linux; `upstream/main` for LibreEcho-Installer-Web, kaeru and
+  amonet-koboreru; `upstream/mt8163-echo-show` for amonet. The kaeru, amonet and
+  amonet-koboreru forks carry no upstream pull requests; none are planned. Each upstream
+  PR keeps Tom as author or co-author
+  ([#394 body](https://github.com/aslater3/LibreEcho/issues/394)).
 
 ## Amazon bytes and the boot chain
 

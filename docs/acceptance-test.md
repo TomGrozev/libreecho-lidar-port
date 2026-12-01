@@ -6,13 +6,19 @@ in [install-new-lidar.md](install-new-lidar.md) and names the evidence to send
 back. The port has run on one development unit; this is the first end-to-end
 run on another unit.
 
+> **Hold.** The upstream owner has told the second-unit tester to keep both units stock
+> and write nothing to either unit until the install steps are settled. **Do not run
+> either install path** (published release or lab build) until the owner lifts this
+> hold. Reading the guide and preparing your environment is fine; no write and no install.
+
 Read the install guide first. It carries the warnings, the safety rules and
-the exact commands. Stop at any refusal (exit code 2) and report it. Do not
+the exact commands. Stop at any refusal or any nonzero exit and report it. Do not
 work around a refusal.
 
 ## Which path
 
-Both paths end at [Check the install](install-new-lidar.md#check-the-install)
+When the owner lifts the hold, both paths end at
+[Check the install](install-new-lidar.md#check-the-install)
 and return the same evidence. Pick one:
 
 - **Published release**: the guide's
@@ -28,8 +34,8 @@ and return the same evidence. Pick one:
   development unit is intended to use; `--build-lidar-chain` has not run on a device yet,
   and the lab path produces the full report set.
 
-If you have neither a lab build nor a release tag, build the lab OTA as in the
-lab-build path.
+If the hold has lifted and you have neither a lab build nor a release tag, build the
+lab OTA as in the lab-build path.
 
 ## Evidence kinds
 

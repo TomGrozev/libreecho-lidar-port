@@ -20,8 +20,9 @@ Quick links: [Status](docs/status.md) | [Install on a new unit](docs/install-new
 The port runs on the development unit. A custom boot chain installs after a stock backup
 and restore drill. A source-built 6.18 kernel boots from a slot with Wi-Fi, Bluetooth, audio,
 all 7 microphones, buttons and the LED ring, the privacy latch, the web UI and control API,
-and A/B OTA with automatic fallback. Home Assistant voice with microWakeWord ran on the
-device and works (owner report, 2026-11-29); microWakeWord ships as its own topic. Lidar is
+and A/B OTA with automatic fallback. Home Assistant voice commands were confirmed on the device at v0.2.23 (corrected phase
+record); microWakeWord ran on the device per a separate owner report (2026-11-29) and
+ships as its own topic. The two were not tested together. Lidar is
 experimental: the target descriptor keeps `hardware_accepted: false`, so the web installer
 hides the board. Phase 7 and Phase 8 of the plan are open. A fresh unit has not run the
 install guide end to end, and the source-built chain stages have not run on hardware. The branch work is coordinated with upstream in

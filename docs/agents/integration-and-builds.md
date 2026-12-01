@@ -77,7 +77,7 @@ and PR.
 | `fix/<area>-<short>` | One fix per branch. It needs its own manifest entry and its own PR, so it can merge before or without the rest. |
 | `feat/<name>` | A general feature that is not Lidar-specific. It needs its own manifest entry and its own PR. |
 | `feature/lidar-support` | Lidar work, experimental. In Platform and Linux it stacks on the generated `base/lidar-fixes`; in UI on the generated `base/lidar-support`; in LibreEcho on the generated `lidar-base`; in Installer-Web on `fix/install-hide-unaccepted-boards`. Its manifest `topics` entry sets `base` to that branch. |
-| `feat/lidar-radio` | Thread/Zigbee radio work, stacked on `feature/lidar-support` and merged after it. In Platform it sits on the generated `base/lidar-radio`, a merge of `feature/lidar-support` and `feat/radio-hooks`; in UI and LibreEcho it stacks directly on `feature/lidar-support`. It is its own later PR, not part of the first stack. |
+| `feat/lidar-radio` | Thread/Zigbee radio work, stacked on `feature/lidar-support` and merged after it. In Platform it sits on the generated `base/lidar-radio`, a merge of `feature/lidar-support` and `feat/radio-hooks`; in UI, LibreEcho and Linux it stacks directly on `feature/lidar-support`. It is its own later PR, not part of the first stack. |
 
 ### Generated base branches
 
@@ -102,9 +102,10 @@ branch name, with the parts to merge onto the repo's `base`:
 
 - `upstream_prs`: upstream PR heads merged first (fetched like the repo's other PRs).
 - `branches`: local fix branches merged next, in order.
-- Platform's `base/lidar-fixes` merges PR #329, then `fix/test-lab-paths`,
-  `fix/cross-link-sysroot`, `feat/target-descriptor-fields`,
+- Platform's `base/lidar-fixes` merges PRs #329 to #332, then `fix/test-lab-paths`,
+  `fix/cross-link-sysroot`, `fix/ui-bundle-target`, `feat/target-descriptor-fields`,
   `feat/vendor-import-import-profile`, `feat/image-control-plane`,
+  `fix/wifi-activate-before-profile-gate`, `feat/radio-health-gate`,
   `feat/audio-engine-build-flags`, `feat/wpa-supplicant-build-config` and
   `feat/audio-profile-harness`. Its `base/lidar-radio` merges
   `feature/lidar-support` and `feat/radio-hooks` and is the base for
@@ -115,12 +116,12 @@ branch name, with the parts to merge onto the repo's `base`:
   Its `base/wake-word` (PRs #577, #580) carries `feat/wake-word-selection`.
 - Linux's `base/lidar-fixes` merges `fix/aic32x4`, `fix/musb-fixes` and
   `fix/amz-privacy-style`.
-- LibreEcho's `lidar-base` merges PRs #396, #399 and #333, then the seven release,
+- LibreEcho's `lidar-base` merges PRs #396, #399 and #333, then the eight release,
   build and installer branches: `fix/build-target-contracts-6.18-dtb`,
   `feat/multi-target-release-tooling`, `feat/release-target-gate`,
   `feat/release-donor-asset-gate`, `feat/build-private-source-offers`,
-  `fix/build-service-profile-after-cli` and
-  `fix/install-verify-geometry-before-format`. Its `base/target-contracts` merges
+  `fix/build-service-profile-after-cli`, `fix/install-verify-geometry-before-format` and
+  `fix/ui-cache-key-target`. Its `base/target-contracts` merges
   PRs #396 and #399 and is the base for `fix/build-target-contracts-6.18-dtb`;
   `base/build-container` merges PRs #395 and #397 and is the base for
   `feat/build-container`.
