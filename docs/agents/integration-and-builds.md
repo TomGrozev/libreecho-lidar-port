@@ -255,8 +255,15 @@ build fails instead of corrupting the first. The steps are:
    `lab:<version>`. The signed tar is `libreecho-<tag>.ota.tar`, and the target's
    published asset names carry the `libreecho-lidar-` prefix.
 5. Run the verification checks against the tar, the run directory and the built
-   artifacts, write `provenance.json` and `SHA256SUMS`, and promote the attempt to
-   `work/builds/v<version>/`.
+   artifacts, assemble `release/` with the product's `build/ci/prepare-dev-release.py`
+   (the initial-install bundle, feature assets, completeness record and
+   `*-SHA256SUMS`), and check that directory with the product installer's own
+   `_prepare()`. The lab key and the `preserve` feature policy are accepted; the
+   hosted-release admission checks are not.
+6. Write `provenance.json` and `SHA256SUMS`, and promote the attempt to
+   `work/builds/v<version>/`. `provenance.json` records the release assets under
+   `release_assets`, `lab-install.py --release-dir work/builds/v<version>/release`
+   and the install document use that directory.
 
 The build runs in the image named by `build_image` in `tools/lab-build.json`: with a
 digest, `name@digest`; with a null digest, the local tag `libreecho-build:local`.

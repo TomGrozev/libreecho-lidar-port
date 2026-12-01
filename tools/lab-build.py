@@ -1075,6 +1075,22 @@ def run_build(args) -> int:
         if bundle is None:
             raise Fail(f'product run {rel_to_ws(run)} has no signed OTA bundle')
         plan = read_json(attempt / 'run/feature-plan.json')
+        log.phase('installable release')
+        release = release_module()
+        target = config.get('values', {}).get('target', 'lidar')
+        try:
+            release_assets = release.assemble(
+                product_dir, attempt / 'run', attempt / 'release',
+                target=target,
+                sources={role: sources[role].head
+                         for role in ('libreecho', 'platform', 'linux', 'ui')},
+                expected_key_sha256=sha256_file(local['ota_public_key']),
+                ota_gate_python=ota_gate_python)
+        except release.Fail as exc:
+            raise Fail(str(exc)) from exc
+        log.line('PASS', f"install release {release_assets['dir']} "
+                         f"{release_assets['prefix']} "
+                         f"({release_assets['asset_count']} assets)")
         manifest_path = attempt / 'run/manifest.json'
         provenance = {
             'schema_version': 1,
@@ -1118,6 +1134,8 @@ def run_build(args) -> int:
                 'bundle': bundle.relative_to(attempt).as_posix(),
                 'bundle_sha256': sha256_file(bundle),
             },
+            'release_assets': {**release_assets,
+                               'dir': release_assets['dir']},
             'log_files': [path.relative_to(attempt).as_posix()
                           for path in sorted(attempt.rglob('*.log'))],
         }
@@ -1145,6 +1163,13 @@ def workspace_module():
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import workspace
     return workspace
+
+
+def release_module():
+    """tools/lab_release.py, which reuses the product's release asset producer."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import lab_release
+    return lab_release
 
 
 def stage_arm_toolchains(triplets) -> None:

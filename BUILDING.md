@@ -59,7 +59,9 @@ From a fresh clone:
 
    The build runs in the pinned image and writes the deliverables under
    `work/builds/v<version>/`: the signed OTA bundle (`libreecho-*.ota.tar`), `SHA256SUMS`,
-   `provenance.json`, the product run and the logs. The version defaults to the highest
+   `provenance.json`, the product run and the logs. `release/` holds the complete
+   initial-install asset set the one-shot installer reads, so a first install needs no
+   public release. The version defaults to the highest
    existing build plus one patch; pass `--version X.Y.Z` for the first build. The step is
    host-only and never touches a device.
 
@@ -160,7 +162,9 @@ exact bytes. The OTA the build produces is public.
 per-repo integration branches with `tools/integrate.py` and verifies the lock, then drives
 the product's own build (`build/build.sh --target lidar --profile ota --no-publish`) from
 the LibreEcho integration worktree inside the pinned image. It writes the signed OTA and its
-provenance under `work/builds/v<version>/`.
+provenance under `work/builds/v<version>/`, then assembles `release/` with the product's
+release producer (the same initial-install bundle and checksum inventory a hosted dev
+release ships) and checks it with the product installer's own release-directory validation.
 
 Each build is an attempt directory named by its version and a source id. A successful
 attempt with the same source id is reused on the next run; pass `--rebuild` to build again.

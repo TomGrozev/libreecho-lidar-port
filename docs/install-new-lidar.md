@@ -183,8 +183,9 @@ python3 tools/workspace.py keygen
 python3 tools/lab-build.py build --version <X.Y.Z>
 ```
 
-The signed build lands in `work/builds/v<X.Y.Z>/`. Its `provenance.json` field
-`release` is the release tag you pass in the next step. [BUILDING.md](../BUILDING.md)
+The signed build lands in `work/builds/v<X.Y.Z>/`; `release/` inside it is the
+complete installable asset set. The `provenance.json` field `release` is the release tag
+you pass in the next step. [BUILDING.md](../BUILDING.md)
 has the detail.
 
 ### 3. Run the gates and install
@@ -193,11 +194,11 @@ has the detail.
 
 ```sh
 python3 tools/lab-install.py private/unit1 \
-    --release-dir work/builds/v<X.Y.Z> --release-tag <tag> \
+    --release-dir work/builds/v<X.Y.Z>/release --release-tag <tag> \
     --accept-unaccepted-target --dry-run
 
 python3 tools/lab-install.py private/unit1 \
-    --release-dir work/builds/v<X.Y.Z> --release-tag <tag> \
+    --release-dir work/builds/v<X.Y.Z>/release --release-tag <tag> \
     --accept-unaccepted-target --yes
 ```
 

@@ -534,6 +534,13 @@ class BuildCommandTest(unittest.TestCase):
 
         self.log = FakeLog()
         self.log.runs_env = None
+        self.release = SimpleNamespace(
+            Fail=self.lab_build.Fail,
+            assemble=mock.Mock(return_value={
+                'tag': 'radar-puffin-build-aaaaaaa-0123456789abcdef-0123456789abcdef',
+                'prefix': 'libreecho-lidar-build-aaaaaaa-0123456789abcdef-0123456789abcdef',
+                'asset_count': 3, 'dir': 'release'}))
+        self.lab_build.release_module = mock.Mock(return_value=self.release)
 
         def build_log(path: Path) -> FakeLog:
             self.log.handle = open(path, 'a', encoding='utf-8')
@@ -591,11 +598,28 @@ class BuildCommandTest(unittest.TestCase):
                          sha256(self.signing))
         self.assertEqual(provenance['lock']['heads']['LibreEcho'], 'a' * 40)
         self.assertEqual(provenance['ota']['transaction_id'], 'txn-test')
+        call = self.release.assemble.call_args
+        self.assertEqual(call.args[1].name, 'run')
+        self.assertEqual(call.args[2].name, 'release')
+        self.assertEqual(call.args[1].parent, call.args[2].parent)
+        self.assertEqual(call.kwargs['target'], 'lidar')
+        self.assertEqual(call.kwargs['expected_key_sha256'], sha256(self.public))
+        self.assertEqual(set(call.kwargs['sources']),
+                         {'libreecho', 'platform', 'linux', 'ui'})
+        self.assertEqual(provenance['release_assets']['tag'],
+                         self.release.assemble.return_value['tag'])
+        self.assertEqual(provenance['release_assets']['dir'], 'release')
         self.assertNotIn('seed-secret',
                          (build_dir / 'provenance.json').read_text(encoding='utf-8'))
         marker = self.root / 'work/builds/.last-build'
         self.assertEqual(marker.read_text(encoding='utf-8').strip(),
                          'work/builds/v0.2.99')
+
+    def test_release_assembly_failure_fails_the_build(self) -> None:
+        self.release.assemble.side_effect = self.lab_build.Fail('no release assets')
+        with self.assertRaisesRegex(self.lab_build.Fail, 'no release assets'):
+            self.run_build()
+        self.assertFalse((self.root / 'work/builds/v0.2.99').exists())
 
     def test_same_sources_are_reused_unless_rebuild_is_asked(self) -> None:
         self.assertEqual(self.run_build(), 0)
