@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Platform",
+  "target": "integration",
+  "part": "fix/boot-hostname-fallback",
+  "paths": {
+    "tools/mt8163-arm32/build_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "c64488196b7a6c12aa46977b914842981db433e7",
+          "1"
+        ],
+        [
+          "100755",
+          "16abb0e69cb676a10988429a9790ebbb00480217",
+          "2"
+        ],
+        [
+          "100755",
+          "8a3ca95608965cc111e7ec364f519dc3b083ee43",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    },
+    "tools/mt8163-arm32/verify_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "0e4214fdcd6f1f1515e133e6f5eee90936425f62",
+          "1"
+        ],
+        [
+          "100755",
+          "10b7fb8908fb824ea82114b6379ee007e5e2789e",
+          "2"
+        ],
+        [
+          "100755",
+          "ddef6dcfb48ca4ba07352df0047fd6c586f3ef65",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    }
+  }
+}
