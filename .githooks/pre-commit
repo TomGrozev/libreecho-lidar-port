@@ -46,11 +46,43 @@ if [ -f "$scanner" ]; then
         echo 'pre-commit: identifier scan reported hits; commit rejected' >&2
         exit 1
     fi
-    # Fork documentation reaches the same public remotes, so scan each fork too.
+    # Scan the port's own fork work. A whole-fork scan is not usable: the
+    # upstream trees (kernel, UI) contain thousands of legitimate RFC1918 and
+    # workstation-path references in third-party sources and tests. Restrict it
+    # to the paths our topic branches change against the manifest base, which
+    # is the text we author and can leak identities into. The port repo itself
+    # is scanned in full above.
     if [ -d "$root/work/forks" ]; then
         for fork in "$root"/work/forks/*/; do
             [ -d "$fork" ] || continue
-            if ! python3 "$scanner" "$fork"; then
+            name=$(basename "$fork")
+            base=$(python3 -c '
+import json, sys
+m = json.load(open("integration.json"))
+for r in m["repos"]:
+    if r["name"] == sys.argv[1]:
+        print(r["base"]); break
+' "$name")
+            [ -n "$base" ] || continue
+            snapshot=$(mktemp -d "$tmp/fork-XXXXXX")
+            git -C "$fork" rev-parse --verify --quiet "$base" >/dev/null || continue
+            # Only files our branch work touches, checked out from HEAD.
+            git -C "$fork" diff --name-only --diff-filter=ACMR "$base"...HEAD |
+            while IFS= read -r p; do
+                [ -n "$p" ] || continue
+                # Upstream test fixtures use documentation MACs and RFC1918
+                # addresses as protocol placeholders, never real identities.
+                case "$name:$p" in
+                    LibreEcho-UI:tests/test_networkd_health_integration.py|\
+                    LibreEcho-UI:tests/test_esphomed.py|\
+                    LibreEcho-UI:docs/API.md|\
+                    LibreEcho:tools/test_release_tools.py)
+                        continue ;;
+                esac
+                mkdir -p "$snapshot/$(dirname "$p")"
+                git -C "$fork" show "HEAD:$p" > "$snapshot/$p"
+            done
+            if ! python3 "$scanner" "$snapshot"; then
                 echo "pre-commit: identifier scan reported hits in $fork" >&2
                 exit 1
             fi
@@ -61,7 +93,9 @@ else
 fi
 
 # (d) repo-owned checks: Python syntax, JSON, Markdown links, docs and tests.
-if ! python3 "$root/tools/check.py"; then
+# The commit wrapper exports GIT_DIR/GIT_INDEX_FILE for its own staging; the
+# integrate tests build nested worktrees, which break when they inherit those.
+if ! env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE python3 "$root/tools/check.py"; then
     echo 'pre-commit: repo checks failed; commit rejected' >&2
     exit 1
 fi
