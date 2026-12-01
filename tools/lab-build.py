@@ -1082,8 +1082,10 @@ def run_build(args) -> int:
             release_assets = release.assemble(
                 product_dir, attempt / 'run', attempt / 'release',
                 target=target,
-                sources={role: sources[role].head
-                         for role in ('libreecho', 'platform', 'linux', 'ui')},
+                sources={'product': sources['libreecho'].head,
+                         'platform': sources['platform'].head,
+                         'linux': sources['linux'].head,
+                         'ui': sources['ui'].head},
                 expected_key_sha256=sha256_file(local['ota_public_key']),
                 ota_gate_python=ota_gate_python)
         except release.Fail as exc:

@@ -18,6 +18,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import test_lab_release as release_fixtures
+
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 HEADS = {
@@ -500,6 +502,24 @@ class BuildCommandTest(unittest.TestCase):
         self.product = self.root / 'work/integration/LibreEcho'
         (self.product / 'build').mkdir(parents=True)
         (self.product / 'build/build.sh').write_text('#!/bin/sh\n', encoding='utf-8')
+        # The release test's stub product modules let cmd_build run the real
+        # lab_release.assemble, so the source-key contract is exercised.
+        ci = self.product / 'build/ci'
+        ci.mkdir(parents=True)
+        (self.product / 'tools').mkdir()
+        (self.product / 'release').mkdir()
+        (ci / 'prepare-dev-release.py').write_text(
+            release_fixtures.PREPARE.replace(
+                release_fixtures.KEY,
+                hashlib.sha256(release_fixtures.KEY.encode('ascii')).hexdigest()),
+            encoding='utf-8')
+        (ci / 'target_registry.py').write_text(
+            release_fixtures.REGISTRY, encoding='utf-8')
+        (self.product / 'tools/libreecho-install.py').write_text(
+            release_fixtures.INSTALLER, encoding='utf-8')
+        (self.product / 'release/amonet-pins.json').write_text(
+            json.dumps({'targets': {'radar_puffin': {'archive': 'pinned.zip'}}}),
+            encoding='utf-8')
         write_json(self.root / 'tools/lab-build.json', {
             'schema_version': 1,
             'builds_dir': 'work/builds',
@@ -511,7 +531,8 @@ class BuildCommandTest(unittest.TestCase):
         self.signing = private / 'seed.hex'
         self.public = private / 'public.hex'
         self.signing.write_bytes(b'seed-secret')
-        self.public.write_bytes(b'public')
+        self.public.write_bytes(release_fixtures.KEY.encode('ascii'))
+        self.key_sha256 = hashlib.sha256(self.public.read_bytes()).hexdigest()
         write_json(private / 'local.json', {
             'ota_signing_key': 'private/seed.hex',
             'ota_public_key': 'private/public.hex',
@@ -528,18 +549,47 @@ class BuildCommandTest(unittest.TestCase):
         self.run_dir.mkdir(parents=True)
         (self.run_dir / 'boot.img').write_bytes(b'boot')
         (self.run_dir / 'libreecho-run-1.ota.tar').write_bytes(b'ota')
-        write_json(self.run_dir / 'manifest.json', {'target': 'lidar'})
-        write_json(self.run_dir / 'feature-plan.json',
-                   {'transaction_id': 'txn-test', 'release': 'radar-puffin-build-test'})
+        (self.run_dir / 'CURRENT.candidate').write_text(
+            'board=lidar\nstatus=PREPARED_NOT_FLASHED\nota_format=v3\n'
+            'ota_signing_mode=local\nota_release=0.2.99\nupdate_channel=dev\n'
+            f'ota_expected_public_key_sha256={self.key_sha256}\n',
+            encoding='utf-8')
+        (self.run_dir / 'provenance.txt').write_text(
+            'kernel_git_head=' + 'e' * 12 + '\n', encoding='utf-8')
+        (self.run_dir / 'verify.log').write_text(
+            'lidar_recovery_image_contract=PASS\nstatus=PREPARED_NOT_FLASHED\n',
+            encoding='utf-8')
+        (self.run_dir / 'ota-public-key.hex').write_text(
+            release_fixtures.KEY + '\n', encoding='ascii')
+        (self.run_dir / 'feature-plan.json').write_text(json.dumps({
+            'schema': 'libreecho-product-target-plan-v3', 'board': 'lidar',
+            'transaction_id': 'txn-test',
+            'release': release_fixtures.TAG, 'version': '0.2.99'}),
+            encoding='utf-8')
+        assets = []
+        for feature in release_fixtures.FEATURES:
+            payload = (f'libreecho-lidar-base-{feature}-' + feature[0] * 63
+                       + '.payload.squashfs')
+            manifest = (f'libreecho-lidar-base-{feature}-' + feature[1] * 63
+                        + '.manifest.json')
+            assets += [{'name': payload, 'sha256': feature[0] * 64, 'size': 1},
+                       {'name': manifest, 'sha256': feature[1] * 64, 'size': 1}]
+            (self.run_dir / 'ota-assets').mkdir(exist_ok=True)
+            (self.run_dir / 'ota-assets' / payload).write_bytes(b'asset')
+            (self.run_dir / 'ota-assets' / manifest).write_bytes(b'asset')
+            (self.run_dir / 'features').mkdir(exist_ok=True)
+            (self.run_dir / 'features' / f'{feature}.squashfs').write_bytes(b'asset')
+            (self.run_dir / 'features' / f'{feature}.manifest.json').write_bytes(b'asset')
+        (self.run_dir / 'feature-assets.json').write_text(
+            json.dumps({'assets': assets}), encoding='utf-8')
+        (self.run_dir / 'libreecho-lidar-release-completeness.json').write_text(
+            json.dumps({'target': 'lidar'}), encoding='utf-8')
+        (self.run_dir / 'manifest.json').write_text(
+            json.dumps({'target': 'lidar'}), encoding='utf-8')
 
         self.log = FakeLog()
         self.log.runs_env = None
-        self.release = SimpleNamespace(
-            Fail=self.lab_build.Fail,
-            assemble=mock.Mock(return_value={
-                'tag': 'radar-puffin-build-aaaaaaa-0123456789abcdef-0123456789abcdef',
-                'prefix': 'libreecho-lidar-build-aaaaaaa-0123456789abcdef-0123456789abcdef',
-                'asset_count': 3, 'dir': 'release'}))
+        self.release = release_fixtures.load_lab_release()
         self.lab_build.release_module = mock.Mock(return_value=self.release)
 
         def build_log(path: Path) -> FakeLog:
@@ -598,17 +648,13 @@ class BuildCommandTest(unittest.TestCase):
                          sha256(self.signing))
         self.assertEqual(provenance['lock']['heads']['LibreEcho'], 'a' * 40)
         self.assertEqual(provenance['ota']['transaction_id'], 'txn-test')
-        call = self.release.assemble.call_args
-        self.assertEqual(call.args[1].name, 'run')
-        self.assertEqual(call.args[2].name, 'release')
-        self.assertEqual(call.args[1].parent, call.args[2].parent)
-        self.assertEqual(call.kwargs['target'], 'lidar')
-        self.assertEqual(call.kwargs['expected_key_sha256'], sha256(self.public))
-        self.assertEqual(set(call.kwargs['sources']),
-                         {'libreecho', 'platform', 'linux', 'ui'})
-        self.assertEqual(provenance['release_assets']['tag'],
-                         self.release.assemble.return_value['tag'])
+        calls = json.loads((build_dir / 'run/calls.json').read_text(encoding='utf-8'))
+        self.assertEqual(calls['prepare']['target'], 'lidar')
+        self.assertEqual(set(calls['prepare']['sources']),
+                         {'product', 'platform', 'linux', 'ui'})
+        self.assertEqual(provenance['release_assets']['tag'], release_fixtures.TAG)
         self.assertEqual(provenance['release_assets']['dir'], 'release')
+        self.assertTrue((build_dir / 'release/installer-prepared.txt').is_file())
         self.assertNotIn('seed-secret',
                          (build_dir / 'provenance.json').read_text(encoding='utf-8'))
         marker = self.root / 'work/builds/.last-build'
@@ -616,8 +662,8 @@ class BuildCommandTest(unittest.TestCase):
                          'work/builds/v0.2.99')
 
     def test_release_assembly_failure_fails_the_build(self) -> None:
-        self.release.assemble.side_effect = self.lab_build.Fail('no release assets')
-        with self.assertRaisesRegex(self.lab_build.Fail, 'no release assets'):
+        (self.product / 'build/ci/prepare-dev-release.py').unlink()
+        with self.assertRaisesRegex(self.lab_build.Fail, 'product release producer'):
             self.run_build()
         self.assertFalse((self.root / 'work/builds/v0.2.99').exists())
 
