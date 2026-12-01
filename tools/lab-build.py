@@ -1952,7 +1952,7 @@ def cmd_deploy(args) -> int:
         '  - pushes the signed OTA bundle and its content-addressed feature assets\n'
         '    into /data/libreecho/update/asset-cache/ and assembles the generation\n'
         '    on the device (offline: every asset is already cached),\n'
-        '  - runs `libreecho-update install` (writes the INACTIVE boot slot),\n'
+        '  - runs `/usr/local/sbin/libreecho-update install` (writes the INACTIVE boot slot),\n'
         '  - reboots the device and waits for the new slot to confirm.\n'
         f'provenance: {rel_to_ws(build_dir / "provenance.json")}\n'
         'Re-run with --yes to proceed.\n'
@@ -1994,8 +1994,8 @@ def cmd_deploy(args) -> int:
                 archive.extractfile('manifest.sig').read())
         log.line('INFO', f'start slot {start}; target slot {target}; tx {txn}')
         adb.shell('uname -a; tr " " "\\n" < /proc/cmdline; '
-                  'cat /proc/sys/kernel/random/boot_id; libreecho-bootctl status; '
-                  'libreecho-update status; '
+                  'cat /proc/sys/kernel/random/boot_id; /usr/local/sbin/libreecho-bootctl status; '
+                  '/usr/local/sbin/libreecho-update status; '
                   'echo current=$(cat /data/libreecho/update/current 2>/dev/null)',
                   step_log='state-before.log')
         adb.shell('mkdir -p /data/libreecho/update/asset-cache '
@@ -2011,13 +2011,13 @@ def cmd_deploy(args) -> int:
                 continue
             adb.push(run / 'ota-assets' / item['name'], remote)
         assemble = adb.shell(
-            'libreecho-update-fetch assemble-generation '
+            '/usr/local/sbin/libreecho-update-fetch assemble-generation '
             '/data/libreecho/incoming/local-manifest/manifest '
             '/data/libreecho/incoming/local-manifest/manifest.sig; '
             'echo assemble_rc=$?', timeout=1800, step_log='assemble.log')
         log.write(assemble)
         if 'assemble_rc=0' not in assemble:
-            raise Fail('libreecho-update-fetch assemble-generation failed; '
+            raise Fail('/usr/local/sbin/libreecho-update-fetch assemble-generation failed; '
                        'see deploy/assemble.log')
         # Assembly reclaims every regular file in incoming/ (libreecho-generation
         # reclaim-incoming), so the bundle can only be pushed once it has finished.
@@ -2026,12 +2026,12 @@ def cmd_deploy(args) -> int:
                             tarball.stat().st_size):
             adb.push(tarball, '/data/libreecho/incoming/local-install.ota.tar')
         install = adb.shell(
-            'libreecho-update install /data/libreecho/incoming/local-install.ota.tar; '
+            '/usr/local/sbin/libreecho-update install /data/libreecho/incoming/local-install.ota.tar; '
             'echo install_rc=$?\n'
-            'sync; libreecho-bootctl status', timeout=1800, step_log='install.log')
+            'sync; /usr/local/sbin/libreecho-bootctl status', timeout=1800, step_log='install.log')
         log.write(install)
         if 'install_rc=0' not in install:
-            raise Fail('libreecho-update install failed; see deploy/install.log')
+            raise Fail('/usr/local/sbin/libreecho-update install failed; see deploy/install.log')
         adb.shell('reboot', timeout=20)
         log.line('INFO', 'reboot requested')
         if not reconnect(adb, 1200):
@@ -2049,7 +2049,7 @@ def cmd_deploy(args) -> int:
         deadline = time.time() + 1200
         confirmed = False
         while time.time() < deadline:
-            state = adb.shell('tr " " "\\n" < /proc/cmdline; libreecho-update status; '
+            state = adb.shell('tr " " "\\n" < /proc/cmdline; /usr/local/sbin/libreecho-update status; '
                               'echo current=$(cat /data/libreecho/update/current 2>/dev/null)',
                               20)
             with open(out / 'polls.log', 'a', encoding='utf-8') as handle:
