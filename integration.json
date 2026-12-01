@@ -184,7 +184,7 @@
       "base": "upstream/mt8163-echo-show",
       "in_ota": false,
       "topics": [
-        {"branch": "mt8167-lidar", "scope": "lidar"}
+        {"branch": "feature/lidar-support", "scope": "lidar"}
       ]
     },
     {
