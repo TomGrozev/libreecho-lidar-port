@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Platform",
+  "target": "integration",
+  "part": "feat/radio-health-gate",
+  "paths": {
+    "tools/mt8163-arm32/build_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "d4820c50e9e498197401041dd79e578b81903b49",
+          "1"
+        ],
+        [
+          "100755",
+          "b0d91a38285a62f84db17ad9253a0a190165bab7",
+          "2"
+        ],
+        [
+          "100755",
+          "99e2b24c8b6ebd2b7a52750789c34d46318eb3d7",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    },
+    "tools/mt8163-arm32/verify_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "4aaaf13691e460cf4d4e606e2bcbd70e0874e8a8",
+          "1"
+        ],
+        [
+          "100755",
+          "93fc022b8c4c48733e93023c1a3bcf9a9afe3d54",
+          "2"
+        ],
+        [
+          "100755",
+          "d7d66ba22d52cafd9dc483ee049288579f5b415e",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    }
+  }
+}
