@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-UI",
+  "target": "integration",
+  "part": "feature/lidar-support",
+  "paths": {
+    "docs/ARCHITECTURE.md": {
+      "stages": [
+        [
+          "100644",
+          "b4797d812ae45529a94a1c1e265824f973c7e9d8",
+          "1"
+        ],
+        [
+          "100644",
+          "8a182d276653807b4bce13d369948647a75da893",
+          "2"
+        ],
+        [
+          "100644",
+          "e2f743d47a7d9dac207ad983fa71ab9856f4fea8",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tests/run_tests.sh": {
+      "stages": [
+        [
+          "100755",
+          "ff2d6334556be02feb4da25c87459a0076ab9800",
+          "1"
+        ],
+        [
+          "100755",
+          "22b6439e8091dd7c10188544e54615134fe4a698",
+          "2"
+        ],
+        [
+          "100755",
+          "b824ff551b2b003adcfafd598fc64e132c38369d",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Platform",
+  "target": "integration",
+  "part": "feature/lidar-support",
+  "paths": {
+    "tools/mt8163-arm32/airplay/test_audio_engine_contract.py": {
+      "stages": [
+        [
+          "100644",
+          "a682cdd82ad4294b115b974881123699cff32fcb",
+          "1"
+        ],
+        [
+          "100644",
+          "3ff714c553b7a911251971dd599e841b16178e27",
+          "2"
+        ],
+        [
+          "100644",
+          "03ed400555adc45c1b70288422362dac3ae10a89",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8163-arm32/build_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "c64488196b7a6c12aa46977b914842981db433e7",
+          "1"
+        ],
+        [
+          "100755",
+          "6c8f2c9533e5185668b03e24b5d3cdc103bf2259",
+          "2"
+        ],
+        [
+          "100755",
+          "4a0a3424861a930d02afc0724cb4072596967020",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8163-arm32/initramfs/HOOKS.md": {
+      "stages": [
+        [
+          "100644",
+          "cdf743daf190d39ef29b02c19ee3e619323c56b5",
+          "2"
+        ],
+        [
+          "100644",
+          "c381db9a5515a1ca78d22add4ff6ca92da52c8a6",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8163-arm32/test_recovery_image_tools.py": {
+      "stages": [
+        [
+          "100644",
+          "75774c4c89ee4d90f47b3dfb48da70dc4979db02",
+          "1"
+        ],
+        [
+          "100644",
+          "531e7501fbc1aab59453b2deb53f3393822f270a",
+          "2"
+        ],
+        [
+          "100644",
+          "25394db73faddbcbbce059dd9365958dbbf1b24e",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8163-arm32/verify_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "0e4214fdcd6f1f1515e133e6f5eee90936425f62",
+          "1"
+        ],
+        [
+          "100755",
+          "7f59d31866e4601530b9d13cf04d4ff8afbc6d57",
+          "2"
+        ],
+        [
+          "100755",
+          "3a65a87f8e94b00636be91995e0c4686ad05e378",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    }
+  }
+}
