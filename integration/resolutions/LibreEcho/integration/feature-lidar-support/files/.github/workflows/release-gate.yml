@@ -184,7 +184,7 @@ jobs:
       - name: Validate every target descriptor
         run: |
           set -euo pipefail
-          for target in radar_puffin biscuit; do
+          for target in radar_puffin biscuit lidar; do
             python3 build/ci/validate-targets.py --targets "$target"
           done
       - name: Run the target and multi-target contract suites
