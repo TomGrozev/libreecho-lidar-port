@@ -50,11 +50,13 @@ reference project.
 
 3. **Routing is right.** `Output Route Speaker`, `LO DAC Playback on`,
    `LOL/LOR Output Mixer *_DAC on`, `HP DAC off` (sendspin dump), matching the machine
-   driver's speaker path (`mt8516-amazon-lidar.c:224-236`) and stock
-   `mixer_paths.xml` "normal-playback speaker" (`:173-178`).
+   driver's speaker path (`mt8516-amazon-lidar.c:224-236`) and the stock
+   `mixer_paths.xml` "normal-playback speaker" path (not published; sha256 in the
+   stock-input table below).
 
 4. **Crossover coefficients match stock exactly** for the 90 bytes we program
-   (`mt8516-amazon-lidar.c:104-115` vs `stock/mixer_paths.xml:57-147`). The 3.5 dB/3.4 dB
+   (`mt8516-amazon-lidar.c:104-115` vs the stock `mixer_paths.xml` biquad section,
+   not published). The 3.5 dB/3.4 dB
    crossover loss is stock too, not a regression.
    Difference: stock also writes biquad ids 90-116 (an extra pass-through plus
    `07 00 c6` at 114-116). Our `DAC Biquad Coefficients` control is 90 bytes, so those are
@@ -63,7 +65,8 @@ reference project.
 ## Caveat on "stock" values
 
 Stock FireOS's `normal-playback speaker` path never sets `PCM Playback Volume` or
-`LO Driver Gain Volume`; its HAL (`stock/hal/libalexaaudiohal.so`) only names `biquad
+`LO Driver Gain Volume`; the stock HAL library (not published; sha256 in the
+stock-input table below) only names `biquad
 coefficients`, `LO DAC Playback Switch` and `Ext_Speaker_Amp_Switch`, and applies stream
 volume in software (`alexa::out::set_volume`). The 0 dB LO / 0 dB PCM stock figure therefore
 comes from the reference project's UCM
@@ -99,9 +102,27 @@ Repo: `LibreEcho-Platform`, branch `feature/lidar-support-0.14.6` (no source edi
   `debugfs -R "dump /system/vendor/etc/mixer_paths.xml private/lab/phase-07/volume-quiet/stock/mixer_paths.xml" private/dumps/20261121-lidar-phase6/system_a.img`
   (same for `audio_policy_volumes.xml`, `audio_device.xml`,
   `/system/vendor/lib/hw/audio.primary.alexa.so`, `/system/vendor/lib/libalexaaudiohal.so`).
+  The extracted files are Amazon material and are not published; the hashes
+  below pin them.
 - Live values: `sendspin-mixer-live.txt`, `step16-audio/no-sound-diag2.log`,
   `step20-engine/silent-cues.log`.
 - Not run: any mixer write, test tone, file push, service restart or OTA. No live A/B.
+
+## Stock inputs (not published)
+
+The extracted stock audio configuration and HAL libraries stay in `private/`
+and are not redistributed. The findings above are independently written
+derived facts; the sha256 pins let a reader check a private copy.
+
+| file | sha256 |
+|---|---|
+| `mixer_paths.xml` | `a986572fe7122168975187a816983cd14b470881ffad7553d575d6bb9bca9e65` |
+| `audio_device.xml` | `6c84b2964894bbc5f1c1667c86b80cc8a212efd53e25553b20305d67a1b2a3c2` |
+| `audio_policy.conf` | `b9086588ae171ae2655aafccca5448d837930d00d6886a818882a0c4092ac3d6` |
+| `audio_policy_volumes.xml` | `2dac8b16c0841fdaafe1e6d0986a5035c4fe2c66e6178eabe24f2711900b0630` |
+| `default_volume_tables.xml` | `8d9025527a672bca499f6276c44ceba4b977470de09c6b1eb60fa03509658c21` |
+| `hal/libalexaaudiohal.so` | `0cd433d16ed8ddc138e205cca84786dc7b5e2cc7830d1b992a3ee2566225314f` |
+| `hal/audio.primary.alexa.so` | `a1096a59c43699347b7c2690b2a9905bf9abf5649af545a4e55a973469ad9312` |
 
 ## Open items
 

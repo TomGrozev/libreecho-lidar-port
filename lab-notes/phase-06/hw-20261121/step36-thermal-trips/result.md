@@ -31,25 +31,28 @@ Commit: `8cb65710c72f6438cd237f9fa0fbaf4c5b49cb04`
 
 All values are copied from the production stock DTB for `amzn,lidar-pvt`
 (extracted `dumps/stock/boot_a.bin` appended FDT index 4, sha256
-`b5302d9e...`, decompiled to `stock-pvt.dts` in this directory):
+`b5302d9e...`). The decompiled DTS and the extracted stock configuration
+files are Amazon material and are not published; the "Stock inputs (not
+published)" table below pins them by sha256. Line numbers still refer to that
+unpublished decompile.
 
-- `stock-pvt.dts:2630-2686`: `skin_virtual` and `case_virtual` zones:
+- Decompile lines 2630-2686: `skin_virtual` and `case_virtual` zones:
   `trip-point@0..3` passive at 0xd6d8/0xdea8/0xe290/0xe678 =
   **55/57/58/59 C**, hysteresis 0x1f4 = **500 ms**, `trip-point@4` critical at
   0xea60 = **60 C**. Same thresholds in both zones.
-- `stock-pvt.dts:2681-2703`, cooling maps: the 55 C trip permits cpufreq
+- Decompile lines 2681-2703, cooling maps: the 55 C trip permits cpufreq
   cooling state 0..0 (no frequency reduction), then 0..1, 1..2, 2..3 for
   57/58/59 C. The 55 C step is therefore implemented as `type = "hot"`
   (notification only, `thermal_core.c:463-482`), and the three real throttle
   steps are passive with the same state ranges.
-- `stock-pvt.dts:2835-2853`: stock exposes the raw thermistors as trip-less
+- Decompile lines 2835-2853: stock exposes the raw thermistors as trip-less
   zones (`tmp108_i2c0_48_s`, `tmp108_i2c2_4a_s`, `tmp112_i2c2_48_s`).
-- `stock-nn_tempdevices-default.txt` / `-high-cpu.txt` /
-  `-speaker.txt` (extracted from `dumps/20261121-lidar-phase6/system_a.img`,
+- The stock `nn_tempdevices` files (extracted from
+  `dumps/20261121-lidar-phase6/system_a.img`,
   `/system/etc/ambienttempd/*/nn_tempdevices.txt`): the tmp112 is one of the
   two sensors feeding stock's high-CPU detector and the first sensor in the
   ambient model, i.e. the board-relevant sensor for these limits.
-- `stock-ambient_temp_config.json`: high-CPU detector treats 55.0 C as the
+- The stock `ambient_temp_config.json`: high-CPU detector treats 55.0 C as the
   active-SoC threshold, corroborating 55 C as the first notification step.
 
 The two tmp108s are left unattached to a zone: stock gives them no trip
@@ -58,6 +61,23 @@ with invented limits is not evidence-based.
 
 Not used: the earlier stock `tweeter_virtual` critical of 0xfa0 (4.0 C), which
 is an under-temperature tweeter guard, not a board limit.
+
+## Stock inputs (not published)
+
+The extracted files stay in the private lab workspace. They are Amazon code
+and configuration and are not redistributed. The sha256 pins let a reader
+check a private copy; the findings above are independently written derived
+facts, not copied text.
+
+| file | sha256 |
+|---|---|
+| `stock-pvt.dts` | `5cc1798803f34057eb5d6a358f7c70a5bd807a540c9ce524b8471978e2623b13` |
+| `stock-throttle.sh` | `2a6cbaf4a685bae399f50fbc7124a22688d5b322d2094c35803e02c722dfd7d3` |
+| `stock-ambient_temp_config.json` | `034b3462ccf12640b39ddbdca9edc4bb810540b13dc38cdec77ffb9d8c21f65d` |
+| `stock-nn_tempdevices-default.txt` | `7e5ebde5d306694faf531aa83b865c8a2f4b70b448ce79a075f0f341ae5b1ce8` |
+
+The `-high-cpu` and `-speaker` model files were read for the finding but
+their extracted copies were pruned from the lab; no hash is claimed for them.
 
 ## Change
 

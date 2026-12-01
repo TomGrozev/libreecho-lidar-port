@@ -31,8 +31,8 @@ and leaves the lamp dark).
 ## Option not taken
 
 Stock firmware has a line that lets software turn hardware privacy on. The stock
-`gpio-privacy` node has `enable-gpio = <&pio 107 GPIO_ACTIVE_LOW>`
-(`phase-06/hw-20261121/step36-thermal-trips/stock-pvt.dts`), and the lidar-mainline
+`gpio-privacy` node has `enable-gpio = <&pio 107 GPIO_ACTIVE_LOW>` (from the
+unpublished stock PVT decompile; the file is not distributed here), and the lidar-mainline
 reference README describes GPIO107 the same way. The Lidar DTS holds GPIO107 high, which
 releases it. A Home Assistant mute could pull the line low to engage the latch. The lamp
 would then light, and one press would unmute the device.

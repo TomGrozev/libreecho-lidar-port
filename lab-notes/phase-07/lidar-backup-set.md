@@ -2,6 +2,10 @@
 
 Date: 2026-11-24. Host-only. No device read, write or reboot was performed for
 this note; the sizes and offsets come from the existing lab evidence below.
+The design record is historical: the private preparation command that was
+planned here (`lidar_prepare.py` and `tools/mt8167-arm64/prepare/`) has been
+removed. The current public lab route is `tools/lab-install.py`, which runs the
+gates in `tools/lidar_lab.py` and then hands off to the one-shot installer.
 
 ## The set
 
@@ -44,23 +48,31 @@ There is no device I/O in the module or its tests.
 Tests: `python3 -m unittest discover -s tools/mt8167-arm64/install -p
 'test_lidar_backup_set.py'` (15 tests).
 
-## What the preparation command must still do
+## What current tooling does
 
-The preparation command does not exist yet; this ticket deliberately stops at
-the reusable data and verifier. It still must:
+The private preparation command this note originally specified does not exist
+any more. The public tools implement the same gates:
 
-1. Enter BROM (`0e8d:0003`, hwcode `0x8167`) and read exactly these areas over
-   mtkclient, producing one file per entry plus a manifest in this schema.
-2. Write the backup outside the live dump directory, run
-   `require_complete_backup`, and record the manifest sha256 before any chain
-   write. The Phase 2 rule applies: use an immutable backup copy as a restore
-   source, never the live partition file.
-3. Perform the pre-install same-byte restore drill and stock-boot check, then
-   install the owner-access chain.
-4. Check `expdb[0:16]` for the MTK magic `88 16 88 58` before any flash write
-   (Platform `AGENTS.md`), and never write or erase `expdb` after Kaeru is
-   installed.
-5. Keep `boot1` (boot area 2) `never_write`; only the explicit `full_boot0`
-   fallback may write it, with a separate approval.
-6. Be reviewed for licensed components and source-built Kaeru/Koboreru before
-   it is called production. No hardware run is claimed here.
+- `tools/lidar_lab.py backup` enters BROM (`0e8d:0003`, hwcode `0x8167`), reads
+  exactly these areas twice, writes one file per entry plus a manifest in this
+  schema, and requires the second read to hash identically.
+- `tools/lidar_lab.py check` verifies the pinned BOOT0 preloader and the
+  reviewed `lk_a`/`tee1` donors before the drill writes. `tools/lab-install.py`
+  runs identify, backup, check, drill and stock-boot, then hands off to the
+  one-shot installer.
+- The Phase 2 rule applies: use an immutable backup copy as a restore source,
+  never the live partition file.
+- The drill rewrites the boot-chain areas with their own bytes, BOOT0 sector 0
+  last. `boot1` (boot area 2) is read for verification only: it is in
+  `NEVER_WRITE`, absent from `DRILL_ORDER`, and the tool refuses to write it.
+  `full_boot0` is not an allowed fallback in this flow.
+- `expdb[0:16]` must carry the MTK magic `88 16 88 58` before any flash write,
+  and `expdb` is never written or erased after Kaeru is installed.
+- The chain stages must still be reviewed for licensed components and
+  source-built Kaeru/Koboreru before the route is called production. No
+  hardware run is claimed here.
+
+Historical note: the Phase 2 restore tooling still documents its own
+`full_boot0` policy for restoring a saved 4 MiB boot-area pair. That policy is
+not part of the install flow and does not permit writing BOOT1 during a lab
+install or drill.

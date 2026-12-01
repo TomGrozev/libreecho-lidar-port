@@ -1,13 +1,20 @@
 # Lidar preparation command
 
+> **Status: superseded.** The private `lidar_prepare.py` command and
+> `tools/mt8167-arm64/prepare/` were removed in Platform `317d9c0d4`. The current
+> lab route is `tools/lab-install.py`, which runs the gates in
+> `tools/lidar_lab.py` (identify, backup, check, drill, stock-boot) and hands off
+> to the one-shot installer. The body below records the earlier host-only
+> implementation and is kept as history.
+
 Host-only implementation of the reviewed preparation flow for a stock Echo Plus
-2nd Gen (Lidar, MT8167).  It replaces the experimental mtkclient and manual
+2nd Gen (Lidar, MT8167).  It replaced the experimental mtkclient and manual
 reference steps (`PLAN.md:796-805`) with one staged command.  Everything here
 was tested against fakes and a dry-run adapter; no device was touched.
 
-## Entry points
+## Historical entry points
 
-`private/forks/LibreEcho-Platform/tools/mt8167-arm64/prepare/`
+`private/forks/LibreEcho-Platform/tools/mt8167-arm64/prepare/` (removed)
 
 | Path | Purpose |
 | --- | --- |
