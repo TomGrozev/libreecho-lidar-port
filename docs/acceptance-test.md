@@ -24,8 +24,9 @@ and return the same evidence. Pick one:
   [Install a lab build](install-new-lidar.md#install-a-lab-build) path. You
   build the OTA from a fresh clone and the lab gates (backup, `check`, restore drill,
   stock boot) run before the installer. `check` refuses a unit unless its BOOT0 holds the
-  pinned 2019 preloader and its `lk_a`/`tee1` are reviewed donors. This is the path the maintainer used
-  on the development unit, and it produces the full report set.
+  pinned 2019 preloader and its `lk_a`/`tee1` are reviewed donors. This is the path the
+  development unit is intended to use; `--build-lidar-chain` has not run on a device yet,
+  and the lab path produces the full report set.
 
 If you have neither a lab build nor a release tag, build the lab OTA as in the
 lab-build path.

@@ -838,3 +838,22 @@ One question stays open. The rest are answered, and the evidence is named.
   SSH-enabled build has run on hardware.
 - Copying reference driver code: allowed by my decision of 2026-11-21 (Phase 6, "My
   decisions"). Each copied file keeps its licence header and a provenance note.
+
+## Corrections
+
+This plan is a frozen record. Corrections are dated and name the passage they correct
+instead of rewriting it.
+
+- 2026-12-01, correcting the 2026-11-21 Phase 6 EFR32 entry above: Thread network
+  formation was attempted but not reached. The OpenThread RCP answered Spinel, then
+  `dataset init new` / `commit active` / `ifconfig up` / `thread start` all answered
+  `Done`, but three `state` polls returned `detached` before the unit rebooted
+  (`lab-notes/phase-06/hw-20261121/step25-efr32/result.md`, section 6). The Zigbee NCP
+  coordinator result stands.
+- 2026-12-01, correcting the Phase 6 feature-sweep evidence path above: the A2DP note is
+  `step26-bt/a2dp-phone.md`, not `owner-a2dp.md`.
+- 2026-12-01, correcting the 2026-11-28 Status above: upstream pull requests are now open.
+  LibreEcho #401-404, LibreEcho-Platform #337 and #340-343, LibreEcho-UI #589-594,
+  LibreEcho-Linux #21, #22, #24 and #25, and LibreEcho-Installer-Web #30 are open, with
+  the Lidar ones as drafts. Hardware acceptance on a second unit remains open.
+

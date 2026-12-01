@@ -377,8 +377,10 @@ hardware.
 ### Publishing
 
 Publishing the forks is done by the maintainer's private tooling, which is not part of this
-repository. Nothing is pushed by the public tools: `integrate.py` and `lab-build.py` only
-read the local forks and write under `work/`.
+repository. `integrate.py` only reads the local forks and writes under `work/`.
+`lab-build.py build` and `deploy` do not push; `lab-build.py push` is the maintainer's CI
+entry point and runs `git push` on every manifest topic and on the port's `main` (with
+`--force-with-lease` when `--force` is given), then dispatches the workflow.
 
 ### Add a fix
 
@@ -387,8 +389,9 @@ read the local forks and write under `work/`.
 2. Commit the fix there.
 3. Add the branch to the repository's `topics` in `integration.json` with
    `"scope": "general"`, in merge order.
-4. If Platform or Linux Lidar needs the fix, merge it into the fork's local
-   `base/lidar-fixes` ref and rebase `feature/lidar-support` onto that ref.
+4. If Platform or Linux Lidar needs the fix, add the fix branch to that repository's
+   `bases.base/lidar-fixes.branches` in `integration.json`, then run `rebuild`; the
+   generated base merges it and `feature/lidar-support` stays stacked on the base.
 5. Run `integrate.py status`, then `rebuild`, then `check-lock`.
 
 ### Add a Lidar change
@@ -396,8 +399,9 @@ read the local forks and write under `work/`.
 1. Commit on `feature/lidar-support` in the fork.
 2. Run `integrate.py rebuild <repo>` and `check-lock`. The branch is already in the
    manifest, so the merge order does not change.
-3. When the change needs a general fix, add the fix on its own `fix/*` branch and put
-   it on `base/lidar-fixes` first.
+3. When the change needs a general fix, add the fix on its own `fix/*` branch, put it in
+   that repository's `bases.base/lidar-fixes.branches` in `integration.json`, and rerun
+   `rebuild`; never merge into the generated base by hand.
 
 ### Add a new feat/* topic
 

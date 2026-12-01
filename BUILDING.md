@@ -61,7 +61,8 @@ From a fresh clone:
    `work/builds/v<version>/`: the signed OTA bundle (`libreecho-*.ota.tar`), `SHA256SUMS`,
    `provenance.json`, the product run and the logs. `release/` holds the complete
    initial-install asset set the one-shot installer reads, so a first install needs no
-   public release. The version defaults to the highest
+   public release. The release assembly is covered by host tests against stub product
+   modules; no real build has produced `release/` yet. The version defaults to the highest
    existing build plus one patch; pass `--version X.Y.Z` for the first build. The step is
    host-only and never touches a device.
 
@@ -195,8 +196,8 @@ deploy is a hardware write and reboot; the command refuses without `--yes`.
 `python3 tools/lab-build.py boot-chain --backup-dir DIR --out OUT` builds the chain
 images from a stock backup directory. The product installer builds the same chain itself
 with `--build-lidar-chain`; this command stages it separately for lab inspection and
-records. The Amonet fork's `makedist.sh` packs only the source-built payloads and host
-modules, never the chain images, so the chain is built on your own machine:
+records. The Amonet fork's `makedist.sh` has no Lidar or mt8167 case; it is not the Lidar
+packaging path. The chain is built on your own machine:
 
 - Kaeru (`lidar-kaeru.bin`) from the stock LK in `DIR/lk_a.bin`.
 - Koboreru (`tee-payload.bin`) from the stock TEE in `DIR/tee1.bin`.
