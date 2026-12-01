@@ -91,7 +91,8 @@
       "base": "upstream/feature/linux-6.18-0.15",
       "bases": {
         "base/lidar-fixes": {
-          "branches": ["fix/aic32x4", "fix/musb-fixes", "fix/amz-privacy-style"]
+          "branches": ["fix/aic32x4", "fix/musb-fixes", "fix/amz-privacy-style",
+                       "feat/amz-privacy-state-line"]
         }
       },
       "in_ota": true,
@@ -101,6 +102,8 @@
         {"branch": "fix/aic32x4", "scope": "general"},
         {"branch": "fix/musb-fixes", "scope": "general"},
         {"branch": "fix/amz-privacy-style", "scope": "general"},
+        {"branch": "feat/amz-privacy-state-line", "scope": "general",
+         "base": "fix/amz-privacy-style"},
         {"branch": "fix/mt8163-consys-build-contract", "scope": "general"},
         {"branch": "fix/mt8163-arch-timer-always-on", "scope": "general"},
         {"branch": "fix/mt8163-amznspi-worker", "scope": "general"},
