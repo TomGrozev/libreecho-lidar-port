@@ -23,7 +23,13 @@ contains Amazon firmware read from the unit, so it must sit outside this
 checkout or under `private/`.
 
     python3 tools/lab-install.py private/lidar-session \\
-        --release-dir work/builds/v0.2.69 --release-tag lidar-build-abc1234 --yes
+        --release-dir work/builds/v0.2.69/release \\
+        --release-tag radar-puffin-build-abc1234-0123456789abcdef-0123456789abcdef --yes
+
+The session directory keeps the reports. The stock backup is taken outside the
+checkout instead, under `~/.local/state/libreecho-lab/<session>/backup` by
+default (`LIBREECHO_LAB_BACKUP_ROOT` overrides it), because the product
+installer refuses a backup inside a git checkout.
 
 The drill rewrites the boot-chain areas with their own bytes, and the handoff
 flashes LibreEcho, so both need `--yes` after your approval.  The stock-boot
@@ -34,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -80,9 +87,34 @@ def require_private_output(path: Path, root: Path = ROOT) -> Path:
     return resolved
 
 
-def prepare_commands(session: Path, *, dry_run: bool = False) -> list[list[str]]:
+def backup_root() -> Path:
+    """Host-side parent for the stock backup, outside the checkout by default."""
+    override = os.environ.get("LIBREECHO_LAB_BACKUP_ROOT")
+    if override:
+        return Path(override).expanduser()
+    state = os.environ.get("XDG_STATE_HOME")
+    base = Path(state).expanduser() if state else Path.home() / ".local/state"
+    return base / "libreecho-lab"
+
+
+def lab_backup_dir(session: Path) -> Path:
+    """Where the gates take the stock backup, and the installer reuses it.
+
+    The session under private/ keeps the reports, but the product installer refuses a
+    backup directory inside a git checkout because it holds Amazon boot-chain bytes.
+    """
+    path = (backup_root() / session.name / "backup").resolve()
+    try:
+        path.relative_to(ROOT.resolve())
+    except ValueError:
+        return path
+    raise Fail(f"{path} is inside {ROOT}; set LIBREECHO_LAB_BACKUP_ROOT to a "
+               "directory outside the checkout")
+
+
+def prepare_commands(session: Path, backup: Path, *,
+                     dry_run: bool = False) -> list[list[str]]:
     """The lab gates in order; each item is one argv for lidar_lab.py."""
-    backup = session / "backup"
     common = [
         sys.executable, str(LAB_TOOL),
         "--amonet", str(AMONET), "--log", str(session / "prepare.jsonl")]
@@ -99,7 +131,7 @@ def prepare_commands(session: Path, *, dry_run: bool = False) -> list[list[str]]
     ]
 
 
-def installer_command(args, session: Path) -> list[str]:
+def installer_command(args, backup: Path) -> list[str]:
     """The local one-shot install of a lab build, after the gates."""
     return [
         sys.executable, str(INSTALLER), "one-shot",
@@ -108,20 +140,20 @@ def installer_command(args, session: Path) -> list[str]:
         "--release-dir", str(Path(args.release_dir).resolve()),
         "--release-tag", args.release_tag,
         "--build-lidar-chain",
-        "--lidar-backup-dir", str((session / "backup").resolve()),
+        "--lidar-backup-dir", str(backup.resolve()),
         "--fastboot-serial", args.fastboot_serial,
         "--slots", args.slots,
     ]
 
 
-def published_command(args, session: Path) -> list[str]:
+def published_command(args, backup: Path) -> list[str]:
     """The published-release entry point, for a released Lidar tag."""
     return [
         str(RUN_ONE_SHOT), args.published,
         "--target", "lidar",
         "--accept-unaccepted-target",
         "--build-lidar-chain",
-        "--lidar-backup-dir", str((session / "backup").resolve()),
+        "--lidar-backup-dir", str(backup.resolve()),
         "--fastboot-serial", args.fastboot_serial,
         "--slots", args.slots,
     ]
@@ -164,13 +196,14 @@ def main(argv=None) -> int:
         if not args.dry_run and not args.yes:
             raise Fail("the drill writes and the flash need --yes after your approval")
         session.mkdir(parents=True, exist_ok=True)
+        backup = lab_backup_dir(session)
 
-        commands = prepare_commands(session, dry_run=args.dry_run)
+        commands = prepare_commands(session, backup, dry_run=args.dry_run)
         if args.dry_run:
             for command in commands:
                 print("+ " + " ".join(command), flush=True)
-            handoff = published_command(args, session) if args.published \
-                else installer_command(args, session)
+            handoff = published_command(args, backup) if args.published \
+                else installer_command(args, backup)
             print("+ " + " ".join(handoff), flush=True)
             return 0
 
@@ -184,8 +217,8 @@ def main(argv=None) -> int:
                       file=sys.stderr)
                 return status
 
-        handoff = published_command(args, session) if args.published \
-            else installer_command(args, session)
+        handoff = published_command(args, backup) if args.published \
+            else installer_command(args, backup)
         print("Lab gates passed; handing off to the one-shot installer.", flush=True)
         return run(handoff)
     except Fail as exc:

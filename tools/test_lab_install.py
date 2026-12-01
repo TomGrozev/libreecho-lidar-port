@@ -27,7 +27,8 @@ def args(**overrides):
 class PrepareCommandTests(unittest.TestCase):
     def test_gates_run_identify_backup_check_drill_stock_boot(self):
         session = Path("/private/session")
-        commands = LAB.prepare_commands(session)
+        backup = Path("/state/unit1/backup")
+        commands = LAB.prepare_commands(session, backup)
         stages = [command[6] if command[6] != "--dry-run" else command[7]
                   for command in commands]
         self.assertEqual(stages, ["identify", "backup", "check", "drill", "stock-boot"])
@@ -46,15 +47,16 @@ class PrepareCommandTests(unittest.TestCase):
         self.assertNotIn("--drill-report", commands[3])
 
     def test_dry_run_adds_the_prepare_dry_run_flag(self):
-        commands = LAB.prepare_commands(Path("/private/session"), dry_run=True)
+        commands = LAB.prepare_commands(Path("/private/session"),
+                                        Path("/state/session/backup"), dry_run=True)
         for command in commands:
             self.assertIn("--dry-run", command)
 
 
 class HandoffTests(unittest.TestCase):
     def test_local_handoff_installs_the_lab_build(self):
-        session = Path("/private/session")
-        command = LAB.installer_command(args(), session)
+        backup = Path("/state/session/backup")
+        command = LAB.installer_command(args(), backup)
         self.assertIn("one-shot", command)
         self.assertIn("--execute-hardware", command)
         self.assertIn("--target", command)
@@ -63,25 +65,44 @@ class HandoffTests(unittest.TestCase):
         self.assertTrue(command[command.index("--release-dir") + 1].endswith("/builds/v1"))
         self.assertIn("--build-lidar-chain", command)
         self.assertEqual(command[command.index("--lidar-backup-dir") + 1],
-                         str((session / "backup").resolve()))
+                         str(backup.resolve()))
         self.assertIn("--accept-unaccepted-target", command)
         self.assertNotIn("--amonet-zip", command)
         self.assertNotIn("--lidar-chain", command)
 
     def test_published_handoff_uses_run_one_shot(self):
-        session = Path("/private/session")
-        command = LAB.published_command(args(published="lidar-build-abc1234"), session)
+        backup = Path("/state/session/backup")
+        command = LAB.published_command(args(published="lidar-build-abc1234"), backup)
         self.assertEqual(command[0], str(LAB.RUN_ONE_SHOT))
         self.assertEqual(command[1], "lidar-build-abc1234")
         self.assertIn("--build-lidar-chain", command)
         self.assertEqual(command[command.index("--lidar-backup-dir") + 1],
-                         str((session / "backup").resolve()))
+                         str(backup.resolve()))
         self.assertIn("--accept-unaccepted-target", command)
         self.assertNotIn("--amonet-zip", command)
         self.assertNotIn("--lidar-chain", command)
 
 
 class SessionLocationTests(unittest.TestCase):
+    def test_backup_defaults_outside_the_checkout(self):
+        with mock.patch.dict(LAB.os.environ, {}, clear=True), \
+                mock.patch.object(LAB.Path, "home", return_value=Path("/home/tester")):
+            self.assertEqual(LAB.lab_backup_dir(Path("/private/unit1")),
+                             Path("/home/tester/.local/state/libreecho-lab/unit1/backup"))
+
+    def test_backup_root_override_is_used(self):
+        with mock.patch.dict(LAB.os.environ,
+                             {"LIBREECHO_LAB_BACKUP_ROOT": "/srv/backups"}, clear=True):
+            self.assertEqual(LAB.lab_backup_dir(Path("/private/unit1")),
+                             Path("/srv/backups/unit1/backup"))
+
+    def test_backup_inside_the_checkout_is_refused(self):
+        with mock.patch.dict(LAB.os.environ,
+                             {"LIBREECHO_LAB_BACKUP_ROOT": str(ROOT / "work")},
+                             clear=True):
+            with self.assertRaisesRegex(LAB.Fail, "outside the checkout"):
+                LAB.lab_backup_dir(Path("/private/unit1"))
+
     def test_outside_the_checkout_is_refused(self):
         with tempfile.TemporaryDirectory() as temporary:
             with self.assertRaisesRegex(LAB.Fail, "private/"):

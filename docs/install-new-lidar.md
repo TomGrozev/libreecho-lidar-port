@@ -170,11 +170,16 @@ python3 tools/workspace.py init
 ```
 
 Run every command below from the repository root. Keep one session directory per
-unit under `private/` (gitignored), for example `private/unit1`.
+unit under `private/` (gitignored), for example `private/unit1`; it holds the
+reports and log.
 [tools/lab-install.py](../tools/lab-install.py) accepts a session directory only
 under `private/`; it refuses any other path, because the session holds Amazon
-firmware read from the unit and never publishes. The files read from the unit
-are Amazon firmware: never commit or share the `.bin` and `.img` files.
+firmware read from the unit and never publishes. The stock backup is taken
+outside the checkout instead, under
+`~/.local/state/libreecho-lab/<session>/backup` (`LIBREECHO_LAB_BACKUP_ROOT`
+overrides it), because the product installer refuses a backup directory inside a
+git checkout. The files read from the unit are Amazon firmware: never commit or
+share the `.bin` and `.img` files.
 
 ### 2. Build the lab OTA
 
@@ -194,19 +199,18 @@ has the detail.
 
 ```sh
 python3 tools/lab-install.py private/unit1 \
-    --release-dir work/builds/v<X.Y.Z>/release --release-tag <tag> \
-    --accept-unaccepted-target --dry-run
+    --release-dir work/builds/v<X.Y.Z>/release --release-tag <tag> --dry-run
 
 python3 tools/lab-install.py private/unit1 \
-    --release-dir work/builds/v<X.Y.Z>/release --release-tag <tag> \
-    --accept-unaccepted-target --yes
+    --release-dir work/builds/v<X.Y.Z>/release --release-tag <tag> --yes
 ```
 
 The handoff builds the chain with `--build-lidar-chain` and passes
-`--lidar-backup-dir private/unit1/backup`, so the product installer verifies and reuses
-the session backup instead of taking a second one. There is no `--preloader` option: the
-preloader comes only from that backup's BOOT0, and a unit whose BOOT0 does not hold the
-pinned 2019 image is unsupported.
+`--lidar-backup-dir ~/.local/state/libreecho-lab/unit1/backup` (or the
+`LIBREECHO_LAB_BACKUP_ROOT` location), so the product installer verifies and
+reuses the lab backup instead of taking a second one. There is no `--preloader`
+option: the preloader comes only from that backup's BOOT0, and a unit whose
+BOOT0 does not hold the pinned 2019 image is unsupported.
 
 To install a published release with the same gates, replace `--release-dir` and
 `--release-tag` with `--published <tag>`.
@@ -216,7 +220,8 @@ The run goes through these stages and stops at the first refusal:
 1. `identify` checks the chip (`0x8167`), the eMMC and boot-area geometry, and the
    GPT layout.
 2. `backup` saves `boot0`, `boot1`, both GPT tables, `lk_a`, `tee1` and `expdb` to
-   the session directory with a manifest, reading each twice.
+   the external backup directory with a manifest, reading each twice. The reports
+   stay in the session directory.
 3. `check` refuses a unit whose own BOOT0 is not the pinned 2019 preloader or whose
    `lk_a`/`tee1` is not a reviewed donor, before the drill writes.
 4. `drill` writes those same bytes back to `gpt`, `gpt_backup`, `expdb`, `tee1` and
@@ -225,8 +230,8 @@ The run goes through these stages and stops at the first refusal:
    boots its stock firmware, then return it to BROM. It asks you to type a
    confirmation token.
 6. The handoff runs the one-shot installer with `--build-lidar-chain` and
-   `--lidar-backup-dir private/unit1/backup`. The installer verifies and reuses the
-   session backup, copies its BOOT0 area 1 as the preloader only when it matches the
+   `--lidar-backup-dir <external backup>`. The installer verifies and reuses the
+   backup, copies its BOOT0 area 1 as the preloader only when it matches the
    pinned 2019 digest, builds Kaeru and Koboreru from the backup's `lk_a` and `tee1` at
    pinned source commits, runs `modules/lidar_chain.py` from BROM, and flashes
    LibreEcho, as in
