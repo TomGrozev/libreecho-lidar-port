@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho",
+  "target": "integration",
+  "part": "feat/lidar-radio",
+  "paths": {
+    "build/build.sh": {
+      "stages": [
+        [
+          "100755",
+          "fcce89f1460a36e3b4ba6c3aca15a6f7d26912fe",
+          "1"
+        ],
+        [
+          "100755",
+          "35bc033ebc8230ef3478516aabaffe6794d49215",
+          "2"
+        ],
+        [
+          "100755",
+          "0923f8362e2f6892a200a70ccdb328d1e398d154",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    },
+    "tools/test_release_tools.py": {
+      "stages": [
+        [
+          "100644",
+          "a44c40576fcfad81bff15900df0bf1110cef3784",
+          "1"
+        ],
+        [
+          "100644",
+          "ef90c6fe181d8c02a2976245c0c4bf7291e26834",
+          "2"
+        ],
+        [
+          "100644",
+          "1089c8488705a0895990801bc7a697d0575cffe9",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    }
+  }
+}
