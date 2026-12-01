@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Platform",
+  "target": "integration",
+  "part": "feat/lidar-radio",
+  "paths": {
+    "tools/mt8163-arm32/airplay/test_audio_engine_contract.py": {
+      "stages": [
+        [
+          "100644",
+          "a682cdd82ad4294b115b974881123699cff32fcb",
+          "1"
+        ],
+        [
+          "100644",
+          "a682cdd82ad4294b115b974881123699cff32fcb",
+          "2"
+        ],
+        [
+          "100644",
+          "03ed400555adc45c1b70288422362dac3ae10a89",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8163-arm32/build_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "2cb936199408f848fb4a2ddc59881a9fb3eb034f",
+          "1"
+        ],
+        [
+          "100644",
+          "6c8f2c9533e5185668b03e24b5d3cdc103bf2259",
+          "2"
+        ],
+        [
+          "100755",
+          "cb62f9c5cd200f9d7cd59c33602b0e75200ba0f7",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8163-arm32/verify_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "c4090ebb6dda1106cfb2f1a9f0842f8fe708884b",
+          "1"
+        ],
+        [
+          "100644",
+          "7f59d31866e4601530b9d13cf04d4ff8afbc6d57",
+          "2"
+        ],
+        [
+          "100755",
+          "308c4a771b6e1c6909f19998b967c4fbd432d0e9",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8167-arm64/README.md": {
+      "stages": [
+        [
+          "100644",
+          "f6bf9f1346bcbc58e5f984d7202b64101c550236",
+          "2"
+        ],
+        [
+          "100644",
+          "fd178057eea7eb9f0834dc77a97a12dd195e101c",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8167-arm64/build_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "87990cf6265e367143aa1e10bde7d7aa6abee892",
+          "2"
+        ],
+        [
+          "100755",
+          "9836647c6a0e368914fa5b092eca6cf97a22acfd",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8167-arm64/test_lidar_hooks.py": {
+      "stages": [
+        [
+          "100755",
+          "45c057cea06460cbd2a1ab6f1a8be4a7a855dca4",
+          "2"
+        ],
+        [
+          "100755",
+          "68f396920c97d815c03cf4040b6b6d7bbeb24dc9",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8167-arm64/test_lidar_shared_contracts.py": {
+      "stages": [
+        [
+          "100755",
+          "2cf967d7680d39dff264bae72aa527890ab3f5b6",
+          "2"
+        ],
+        [
+          "100755",
+          "07bb36c0d9524dd46f757a6c8862c7b55f173e1e",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8167-arm64/test_recovery_image_tools.py": {
+      "stages": [
+        [
+          "100755",
+          "e33333cb8ba72c210f9c312161655ca84968e54c",
+          "2"
+        ],
+        [
+          "100755",
+          "21c04d6b7117b93e24a90d3787eaf6a75e41c712",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/mt8167-arm64/verify_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "b7406e8d087e57c40aa284ffcf687f73d43e0cfe",
+          "2"
+        ],
+        [
+          "100755",
+          "6a217827de27ac70784c67278dc5c47eb33dcc48",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    }
+  }
+}
