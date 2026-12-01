@@ -46,6 +46,10 @@ these are locations in that private workspace, not directories in this repositor
 - Raw strings and hexdumps extracted from stock boot images (`boot0_strings.txt`,
   `lk_strings.txt`, `lk_probe.txt`, `lk_window.txt`). They carry image key material and
   device-unique values.
+- Extracted stock code and configuration files: the decompiled PVT device tree, the stock
+  throttle script, the ambient-temperature model files, and the stock volume-quiet audio
+  XML/conf files and HAL libraries. The notes keep independently written derived facts and
+  sha256 pins; the files themselves stay in the private lab workspace.
 - Any text file larger than 1.5 MB. In practice this drops bulk build logs and keeps the
   phase notes and the command output that documents results.
 - The pstore dump `experiments/phase-05/hw-20261118/step4-noboot/ramoops.txt` (a

@@ -48,13 +48,13 @@ LibreEcho-Platform is GPL-2.0. Two consequences for this repository:
   `lab-notes/phase-04/pre-clean-control/full-worktree.patch`, and the
   `lab-notes/phase-06/hw-20261121/step26-bt/btd-*.patch` Bluetooth patches.
 
-## Stock firmware material
+## Stock firmware references
 
-The decompiled stock device tree
-`lab-notes/phase-06/hw-20261121/step36-thermal-trips/stock-pvt.dts` and the
-short quotes of stock firmware strings and logs throughout the notes are
-Amazon and MediaTek material. They are quoted here for interoperability
-research. This repository does not license them.
+The notes quote short stock firmware strings and logs for interoperability
+research. They do not reproduce stock source, device trees or configuration
+files: the extracted Amazon files stay in the private lab workspace, and the
+notes that cite them pin them by sha256. This repository does not license
+Amazon or MediaTek material.
 
 ## Warranty
 
