@@ -4,11 +4,131 @@
   "target": "integration",
   "part": "feature/lidar-support",
   "paths": {
+    ".github/workflows/release-gate.yml": {
+      "stages": [
+        [
+          "100644",
+          "0e74b49d28a47d154baa9c14d7f0cd623789e9e4",
+          "1"
+        ],
+        [
+          "100644",
+          "9f8bd901956d823e8400986e94252ded60c84b1f",
+          "2"
+        ],
+        [
+          "100644",
+          "d7cb225d8db4d708d2831ef82d6d7f2877c128e5",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "build/build.sh": {
+      "stages": [
+        [
+          "100755",
+          "11f4231fa3110a28bf0e6fbbb1d32cfefe62a41b",
+          "1"
+        ],
+        [
+          "100755",
+          "35bc033ebc8230ef3478516aabaffe6794d49215",
+          "2"
+        ],
+        [
+          "100755",
+          "fcce89f1460a36e3b4ba6c3aca15a6f7d26912fe",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    },
+    "build/ci/validate-targets.py": {
+      "stages": [
+        [
+          "100644",
+          "fd5070fed62bb9c823cdc53a2fa717db88cac161",
+          "1"
+        ],
+        [
+          "100644",
+          "4b1a4c82fcde1d33da3a8a17b2c5e9133b9fc1aa",
+          "2"
+        ],
+        [
+          "100644",
+          "edbd1357e97de55e316f907b2bfb4508b187a74f",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "build/tests/test_multi_target.py": {
+      "stages": [
+        [
+          "100644",
+          "7063aead859c5f0c2c0a9d2ec829ff562028da6b",
+          "1"
+        ],
+        [
+          "100644",
+          "7e55c27dd8188dd206cf3ce2784d9bcf0d987ddd",
+          "2"
+        ],
+        [
+          "100644",
+          "5d39cf75efd180efb71df5309636d51358816c5b",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "release/target.schema.json": {
+      "stages": [
+        [
+          "100644",
+          "507c9685656d6c0570acc5e69ea62d08417b48ce",
+          "1"
+        ],
+        [
+          "100644",
+          "4bc9d9b0784f37523992f21529fe7d6b450a7f8f",
+          "2"
+        ],
+        [
+          "100644",
+          "305a733af09ad1bb0fa80133bcafb4e2fc23b870",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/libreecho-install.py": {
+      "stages": [
+        [
+          "100644",
+          "5b988c6c2631f8981e21065975b5e0517e60cdf0",
+          "1"
+        ],
+        [
+          "100644",
+          "cb262a781cf2dba37d0ae0f72002cefcff2a3412",
+          "2"
+        ],
+        [
+          "100644",
+          "cb46cce0bd04a6c2b18f319be46c4f8ac2466eee",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
     "tools/libreecho-install.py.sha256": {
       "stages": [
         [
           "100644",
-          "0b5df61665482f0797bd3d6b40410fce7e5680ce",
+          "10bb35c9be3bb00771a531d462aaeef38fb78b9e",
           "1"
         ],
         [
@@ -18,7 +138,27 @@
         ],
         [
           "100644",
-          "0b2cc3140eb99e41f6b0b8a6821860ddcdfb4b98",
+          "311946c0b5e2e8eaa7cdaaf98f965d76b4a405cb",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/test_release_tools.py": {
+      "stages": [
+        [
+          "100644",
+          "00b7bb0f4b211a0267c6d12d185567c22fe611fd",
+          "1"
+        ],
+        [
+          "100644",
+          "ef90c6fe181d8c02a2976245c0c4bf7291e26834",
+          "2"
+        ],
+        [
+          "100644",
+          "a44c40576fcfad81bff15900df0bf1110cef3784",
           "3"
         ]
       ],
