@@ -2057,7 +2057,7 @@ def cmd_deploy(args) -> int:
             slot = ''
             for line in state.splitlines():
                 if line.startswith('androidboot.slot_suffix=_'):
-                    slot = line.split('=', 1)[1]
+                    slot = line.split('=', 1)[1].lstrip('_').strip()
             fields = dict(line.split('=', 1) for line in state.splitlines() if '=' in line)
             if slot == target and fields.get('state') == 'installed' \
                     and fields.get('generation') == txn \
