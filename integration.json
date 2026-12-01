@@ -121,7 +121,8 @@
           "branches": ["fix/build-target-contracts-6.18-dtb", "feat/multi-target-release-tooling",
                        "feat/release-target-gate", "feat/release-donor-asset-gate",
                        "feat/build-private-source-offers",
-                       "fix/build-service-profile-after-cli", "fix/install-verify-geometry-before-format"]
+                       "fix/build-service-profile-after-cli", "fix/install-verify-geometry-before-format",
+                       "fix/ui-cache-key-target"]
         }
       },
       "in_ota": true,
@@ -136,6 +137,7 @@
         {"branch": "feat/build-private-source-offers", "scope": "general"},
         {"branch": "fix/build-service-profile-after-cli", "scope": "general"},
         {"branch": "fix/install-verify-geometry-before-format", "scope": "general"},
+        {"branch": "fix/ui-cache-key-target", "scope": "general"},
         {"branch": "fix/inputs-source-fallbacks", "scope": "general"},
         {"branch": "feature/lidar-support", "scope": "lidar", "base": "lidar-base"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
