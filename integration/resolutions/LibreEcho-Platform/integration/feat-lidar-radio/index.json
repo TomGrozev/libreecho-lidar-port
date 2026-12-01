@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Platform",
+  "target": "integration",
+  "part": "feat/lidar-radio",
+  "paths": {
+    "tools/mt8163-arm32/build_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "5effd77929a8ba8b9e49ab6d3c70a8ccbbb722cb",
+          "1"
+        ],
+        [
+          "100755",
+          "452103b0eaf9e038f05087452ac8a7be99d188dd",
+          "2"
+        ],
+        [
+          "100755",
+          "ac7c047239d8bffb6ad498d576367620a8e83e99",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    },
+    "tools/mt8163-arm32/verify_recovery_image.py": {
+      "stages": [
+        [
+          "100755",
+          "28d99b854a9e481f96f2dbc656a56c20d367b1d9",
+          "1"
+        ],
+        [
+          "100755",
+          "7f2ef1ff3da331382e84a7d1af8fae3fa966c866",
+          "2"
+        ],
+        [
+          "100755",
+          "2a68ab14dd7f34c4bac4e3f84975bfe84bc8dc4b",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    }
+  }
+}
