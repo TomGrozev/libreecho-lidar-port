@@ -28,6 +28,8 @@
         {"branch": "fix/cross-link-sysroot", "scope": "general"},
         {"branch": "fix/data-cleanup-keep-logs", "scope": "general"},
         {"branch": "fix/kernel-6.18-label", "scope": "general"},
+        {"branch": "fix/airplay-session-marker", "scope": "general"},
+        {"branch": "fix/boot-hostname-fallback", "scope": "general"},
         {"branch": "feat/micro-wake-word", "scope": "general"},
         {"branch": "feat/target-descriptor-fields", "scope": "general"},
         {"branch": "feat/vendor-import-import-profile", "scope": "general"},
@@ -66,6 +68,7 @@
         {"branch": "feat/audio-profile", "scope": "general"},
         {"branch": "fix/audiod-pga-mute-gain", "scope": "general"},
         {"branch": "fix/esphomed-mac-fallback", "scope": "general"},
+        {"branch": "fix/mdns-hostname-refresh", "scope": "general"},
         {"branch": "feat/target-hooks", "scope": "general"},
         {"branch": "feat/about-device-table", "scope": "general"},
         {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-support"},
@@ -133,6 +136,7 @@
         {"branch": "feat/build-private-source-offers", "scope": "general"},
         {"branch": "fix/build-service-profile-after-cli", "scope": "general"},
         {"branch": "fix/install-verify-geometry-before-format", "scope": "general"},
+        {"branch": "fix/inputs-source-fallbacks", "scope": "general"},
         {"branch": "feature/lidar-support", "scope": "lidar", "base": "lidar-base"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
       ]
