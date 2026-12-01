@@ -250,6 +250,36 @@ class HookInstallTest(unittest.TestCase):
                 workspace.install_hooks(Path(tmp))
 
 
+class NeuralDepsTest(unittest.TestCase):
+    def test_the_staged_armhf_libraries_lead_the_neural_loader_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            script = (ws / workspace.PRODUCT_BUILD_REL /
+                      "ci/build-public-neural-deps.sh")
+            script.parent.mkdir(parents=True)
+            script.write_text("#!/bin/sh\n", encoding="utf-8")
+            neural = ws / workspace.NEURAL_REL
+
+            def fake_run(command, env=None):
+                for relative in workspace.NEURAL_REQUIRED:
+                    path = neural / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("x", encoding="utf-8")
+                (neural / workspace.NEURAL_MANIFEST).write_text(
+                    "x\n", encoding="utf-8")
+
+            with mock.patch.dict("os.environ", {"LD_LIBRARY_PATH": "/keep/me"}):
+                with mock.patch.object(workspace, "run",
+                                       side_effect=fake_run) as run:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        workspace.stage_neural_deps(ws)
+            env = run.call_args.kwargs["env"]
+            self.assertEqual(env["LD_LIBRARY_PATH"], os.pathsep.join([
+                str(ws / workspace.ARMHF_ROOT_REL / "usr/lib/x86_64-linux-gnu"),
+                "/keep/me",
+            ]))
+
+
 class DoctorTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()

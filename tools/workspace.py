@@ -668,10 +668,19 @@ def stage_neural_deps(ws):
     tmp = ws / INPUTS_REL / "tmp/neural"
     tmp.mkdir(parents=True, exist_ok=True)
     cross = ws / ARMHF_ROOT_REL / "usr/bin/arm-linux-gnueabihf-"
+    # The staged armhf binutils (as, ld) link the -armhf libbfd/libopcodes
+    # beside the prefix, and CMake's compiler probe runs them before any
+    # product environment exists. A host without system cross binutils only
+    # resolves them through this loader path.
+    loader_parts = [str(ws / ARMHF_ROOT_REL / "usr/lib/x86_64-linux-gnu")]
+    inherited_loader = os.environ.get("LD_LIBRARY_PATH")
+    if inherited_loader:
+        loader_parts.append(inherited_loader)
     env = dict(
         os.environ,
         RUNNER_TEMP=str(tmp),
         LIBREECHO_NEURAL_CROSS=str(cross),
+        LD_LIBRARY_PATH=os.pathsep.join(loader_parts),
         JOBS=os.environ.get("JOBS") or str(os.cpu_count() or 2),
     )
     print("inputs: building the public neural dependency closure (several minutes)")
