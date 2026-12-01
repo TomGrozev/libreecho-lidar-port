@@ -564,6 +564,23 @@ def index_stages(ip, path):
     return entries.get(path, [])
 
 
+def has_virtual_base(ip, stages):
+    """True when stage 1 is a virtual base from a merge with several bases.
+
+    Git builds it by merging the bases, and its conflict labels name those
+    commits. In the integration branch they are merges `rebuild` recreates
+    with fresh ids every run, so the blob never repeats and cannot key a
+    stored resolution; stages 2 and 3 still pin the inputs.
+    """
+    blob = next((entry[1] for entry in stages if entry[2] == "1"), None)
+    if blob is None:
+        return False
+    proc = subprocess.run(
+        ["git", "-C", str(ip), "cat-file", "blob", blob], capture_output=True, check=False,
+    )
+    return b"<<<<<<<<< Temporary merge branch 1" in proc.stdout
+
+
 def resolution_slug(name):
     """One path-safe segment for a repo, target, part or branch name."""
     slug = re.sub(r"[^A-Za-z0-9._-]+", "-", name.strip("/"))
@@ -635,7 +652,12 @@ def apply_resolution(ws, ip, ctx, conflicts, label):
             detail.append("entry for " + ", ".join(extra) + " which no longer conflicts")
         raise Fail(f"stored resolution for {label} is stale: " + "; ".join(detail))
     for path in conflicts:
-        if index_stages(ip, path) != stored[path]["stages"]:
+        live = index_stages(ip, path)
+        recorded = stored[path]["stages"]
+        if has_virtual_base(ip, live):
+            live = [entry for entry in live if entry[2] != "1"]
+            recorded = [entry for entry in recorded if entry[2] != "1"]
+        if live != recorded:
             raise Fail(
                 f"stored resolution for {label} is stale: {path} has different "
                 "merge inputs than the recorded resolution"

@@ -447,6 +447,36 @@ class ResolutionStoreTest(unittest.TestCase):
         self.assertIn('shared.txt', str(caught.exception))
         self.assertTrue(self.integrate.merge_in_progress(ip))
 
+    def test_a_virtual_merge_base_does_not_make_the_resolution_stale(self) -> None:
+        # A criss-cross history gives the topic merge two merge bases, so git
+        # merges them into a virtual stage 1 whose labels name commits that a
+        # real rebuild recreates. Only stages 2 and 3 may key the resolution.
+        self.conflict_topics()
+        for ours, theirs, body in (('topic/x', 'feature/b', 'x\n'),
+                                   ('topic/y', 'feature/a', 'y\n')):
+            start = 'feature/a' if ours == 'topic/x' else 'feature/b'
+            git(self.repo, 'switch', '-q', '-C', ours, start)
+            subprocess.run(['git', '-C', str(self.repo), 'merge', '-q', '--no-ff', theirs],
+                           capture_output=True, check=False)
+            (self.repo / 'shared.txt').write_text(body, encoding='utf-8')
+            git(self.repo, 'commit', '-q', '-am', f'resolve {ours}')
+        entry = self.entry('topic/x', 'topic/y')
+        ip = self.ws / 'work/integration/alpha'
+        with self.assertRaises(self.integrate.Fail):
+            self.rebuild(entry)
+        stages = self.integrate.index_stages(ip, 'shared.txt')
+        self.assertTrue(self.integrate.has_virtual_base(ip, stages))
+        (ip / 'shared.txt').write_text('resolved\n', encoding='utf-8')
+        self.capture(entry, ip, 'integration', 'topic/y')
+
+        index_path = (self.ws / self.integrate.RESOLUTIONS_REL
+                      / 'alpha/integration/topic-y/index.json')
+        index = json.loads(index_path.read_text())
+        index['paths']['shared.txt']['stages'][0][1] = '0' * 40
+        index_path.write_text(json.dumps(index), encoding='utf-8')
+        self.rebuild(entry)
+        self.assertEqual((ip / 'shared.txt').read_text(), 'resolved\n')
+
     def test_a_generated_base_replays_a_stored_resolution(self) -> None:
         git(self.repo, 'switch', '-q', '-c', 'fix/a', 'main')
         commit(self.repo, 'shared.txt', 'one\nfix-a\nthree\n', 'fix a')
