@@ -58,7 +58,7 @@ WIRELESS_TOOLS_VERSION = "30~pre9"
 WIRELESS_TOOLS_SOURCE_SHA256 = "abd9c5c98abf1fdd11892ac2f8a56737544fe101e1be27c6241a564948f34c63"
 WIRELESS_TOOLS_SOURCE_URL = "https://archive.ubuntu.com/ubuntu/pool/main/w/wireless-tools/wireless-tools_30~pre9.orig.tar.gz"
 
-INIT_SHA256 = "af5d803c29cacc35ebb87080c6a706a66e1596516929e382ccb0bb82deb95d27"
+INIT_SHA256 = "8cd4286376ea07b59fcbbe4fcccd61fdd80c67fa8a2702ea1896412cdae9f3f2"
 BOOT_ENVELOPE_SHA256 = "e83e11b9ef8338cf3262144870790d2b005df16baf4d119849658943e64bbf7a"
 OVERLAY_FILES = {
     "default.prop": 0o644,
@@ -871,11 +871,17 @@ def validate_ui(entries: dict[str, Entry], manifest: dict[str, object],
 
     if expected_commit is None or expected_diff_sha256 is None:
         fail("UI source identities are incomplete")
+    # validate_target_identity has already tied the manifest board to the CLI
+    # target; the recorded UI target must agree with it.
+    target = manifest.get("board")
+    if not isinstance(target, str) or not target:
+        fail("UI target identity is missing")
     expected_policy = {
         "enabled": True,
         "activation": "automatic-after-loopback",
         "autostart": True,
         "hardware_ownership": "existing-control-plane",
+        "target": target,
         "commit": expected_commit,
         "diff_sha256": expected_diff_sha256,
         "manifest_sha256": expected_manifest_sha256,

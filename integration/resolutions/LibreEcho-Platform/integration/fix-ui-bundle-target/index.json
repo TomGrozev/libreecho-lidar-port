@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Platform",
+  "target": "integration",
+  "part": "fix/ui-bundle-target",
+  "paths": {
+    "tools/mt8163-arm32/test_multi_target.py": {
+      "stages": [
+        [
+          "100644",
+          "d9bd7663c938f76191cee8f830810bfb77c11726",
+          "1"
+        ],
+        [
+          "100644",
+          "cfabc5f66aa5b1f215a7826b31fc25fab2fd0a54",
+          "2"
+        ],
+        [
+          "100644",
+          "c59d2a62d141da4659847696cb818849b8d924bf",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    }
+  }
+}
