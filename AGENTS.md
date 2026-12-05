@@ -17,15 +17,17 @@ relates to the boot chain.
 2. Do not run a hardware write or reboot. The maintainer does those on the development unit,
    with separate approval for each one. Read-only inspection does not imply permission to
    write.
-3. Never write BOOT1 (eMMC boot area 2). Never restore `expdb` alone, and never write or erase
-   `expdb` after Kaeru is installed. See [docs/boot-chain-safety.md](docs/boot-chain-safety.md).
+3. Write BOOT1 (eMMC boot area 2) only in a stock restore, from a backup of the same unit
+   whose digest matches the one recorded at backup time. Never restore `expdb` alone, and
+   never write or erase `expdb` after Kaeru is installed. See
+   [docs/boot-chain-safety.md](docs/boot-chain-safety.md).
 4. Keep private material out of the repository: no vendor images, device dumps, serials,
    keys, personal data or device-identifying values in commits, releases or public artifacts.
    No release carries the Amazon-signed preloader or the Kaeru and Koboreru images built
    from stock donors. Kaeru and Koboreru are built on the owner's machine from the unit's
-   own `lk_a` and `tee1` at pinned source commits. The 2019 preloader comes only from the
-   unit's own BOOT0, checked against the pinned digest; a unit whose BOOT0 holds any other
-   preloader is unsupported. The owner follows [aslater3/LibreEcho#394, comment 7256083378](https://github.com/aslater3/LibreEcho/issues/394#issuecomment-7256083378):
+   own `lk_a` and `tee1` at pinned source commits. The 2019 preloader comes from the unit's
+   own BOOT0 or from a file the user supplies, and either is accepted only when it matches
+   the pinned digest; the port never names a source for that file. The owner follows [aslater3/LibreEcho#394, comment 7256083378](https://github.com/aslater3/LibreEcho/issues/394#issuecomment-7256083378):
    no Amazon code or binary is hosted here or linked to a copy hosted elsewhere.
 5. If an instruction conflicts with the boot-chain rules, follow the rules and report the
    conflict.

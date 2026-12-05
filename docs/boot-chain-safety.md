@@ -12,13 +12,19 @@ flow and preserve expdb.
 
 The chain write has a fixed order, and each part of it is load-bearing:
 
-- The installer accepts only a unit whose own BOOT0 area 1 already holds the pinned 2019
-  preloader build. A unit with the 2023 build is refused: no Koboreru patch offsets exist
-  for that build's layout, and writing a different preloader generation can brick the
-  chain against RPMB anti-rollback. The development unit shipped with the 2023 build and
-  was converted earlier from a reference kit, a route the tools no longer offer.
-- BOOT1 (eMMC boot area 2) is never written. The unit's area 2 carries device-unique
-  data, and the 2019 image's area 2 is all zeros.
+- The installer writes BOOT0 area 1 only from a 2019 preloader that matches the pinned
+  digest: the unit's own BOOT0, or a file the user supplies with `--lidar-preloader`. The
+  digest check keeps any other file off the unit, and the port never names a source for
+  that file. The chain needs the 2019 build because no Koboreru patch offsets exist for the
+  2023 build's layout. Converting a unit that holds the 2023 build changes the preloader
+  generation, which can brick the chain against RPMB anti-rollback, so the installer must
+  warn before that write and take the full backup first. The development unit shipped with
+  the 2023 build and was converted through a reference kit; it is the only evidence that
+  the conversion works.
+- BOOT1 (eMMC boot area 2) carries device-unique data, and the 2019 image's area 2 is all
+  zeros. The backup must save it, and no install step writes it. Only a stock restore may
+  write BOOT1, from a backup of the same unit whose digest matches the one recorded at
+  backup time, and the restore must read it back.
 - The Amonet chain writer clears the BOOT0 header first, so an interrupted install can
   re-enter BROM. It then writes expdb (Kaeru), then tee1 (Koboreru), then BOOT0 area 1,
   with sector 0 last. It reads back each write to verify it.
