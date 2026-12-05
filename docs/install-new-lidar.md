@@ -19,8 +19,10 @@ published-release path applies once a release carries Lidar.
 
 > [!WARNING]
 > The boot-chain step writes the eMMC boot area. Read
-> [boot-chain-safety.md](boot-chain-safety.md) first. In short: BOOT1 (eMMC boot
-> area 2) is never written; `expdb` is written only by the installer's chain step,
+> [boot-chain-safety.md](boot-chain-safety.md) first. In short: the install never writes
+> BOOT1 (eMMC boot area 2), and the backup saves it; only `lidar-restore` writes it back,
+> for the same unit whose recorded digest matches, then reads it back. `expdb` is written
+> only by the installer's chain step,
 > which runs `modules/lidar_chain.py` from BROM; keep any stock backup you take, because
 > it is the only way back
 > to stock. Once the chain is written, `expdb` holds the Kaeru stage: never write or
@@ -51,18 +53,17 @@ LibreEcho fork, which holds the Lidar sections until it merges upstream.
     installer's `--build-lidar-chain` route does this after its own backup;
     [tools/lab-build.py](../tools/lab-build.py) `boot-chain` builds the same images
     separately for lab inspection and records.
-  - **The 2019 preloader** (`preloader.img`, BOOT0 area 1) comes only from the
-    unit's own BOOT0. With `--build-lidar-chain` the installer copies BOOT0 area 1
-    from the backup it just verified, refuses it unless it matches the pinned sha256
-    `fb987ad9cd2af5e4d86e6476f1f154e555795d915d247a23110b80ed0363de45`, and then
-    runs `modules/lidar_chain.py` to write it. A unit whose own BOOT0 holds any
-    other preloader, including the 2023 build, is unsupported: this port does not
-    host, link or accept a preloader from another source. The 2023 build enforces
-    RPMB anti-rollback, this port has no reviewed way to replace it, and writing
-    any other preloader generation can brick the chain. Whether Amazon's current
-    Lidar update packages carry only the 2023 preloader is an open question.
+  - **The 2019 preloader** (`preloader.img`, BOOT0 area 1) comes from the unit's own
+    BOOT0, or from a file the owner supplies with `--lidar-preloader`. Both routes refuse
+    anything that does not match the pinned sha256
+    `fb987ad9cd2af5e4d86e6476f1f154e555795d915d247a23110b80ed0363de45`; the installer
+    then runs `modules/lidar_chain.py` to write it. Converting a unit that holds the 2023
+    build changes a preloader that enforces RPMB anti-rollback, so the installer warns
+    and requires the full boot-area backup first. Writing any other preloader generation
+    can brick the chain.
   - No unit has yet been confirmed to pass both gates: the pinned 2019 preloader in
-    its own BOOT0 and `lk_a`/`tee1` matching a reviewed donor.
+    its own BOOT0 and `lk_a`/`tee1` matching a reviewed donor, or an owner-supplied
+    preloader that matches the pin.
 
 `tools/lab-build.py boot-chain` and the product installer refuse a stock `lk_a` or `tee1`
 whose sha256 is not in the reviewed donor table `release/lidar-donors.json` (the product
@@ -92,8 +93,9 @@ has the same steps with more detail.
 The installer's Lidar route is `--build-lidar-chain`; the prepared-directory
 `--lidar-chain` route has been removed. On a stock unit the installer runs the lab gate
 order with its own tools: `identify` over BROM, a full boot-chain `backup`, a `check` that
-the backup's BOOT0 holds the pinned 2019 preloader and its `lk_a`/`tee1` are reviewed
-donors, the restore `drill`, and the `stock-boot` confirmation. Its backup goes to
+the backup's BOOT0 holds the pinned 2019 preloader or that a supplied `--lidar-preloader`
+matches it, and its `lk_a`/`tee1` are reviewed donors, the restore `drill`, and the
+`stock-boot` confirmation. Its backup goes to
 `--lidar-backup-dir`, or by default
 `~/.local/state/libreecho-installer/lidar-backup/<install-id>`, outside any git checkout;
 it refuses a directory inside one. When that directory already holds a verified backup
@@ -101,7 +103,8 @@ manifest the installer verifies and reuses it, then still runs the check, the dr
 the stock-boot gate.
 
 After the gates it builds the chain from that backup. It copies BOOT0 area 1 as
-`preloader.img` only when it matches the pinned 2019 digest, and builds Kaeru and
+`preloader.img`, or takes the file given with `--lidar-preloader`, only when it matches
+the pinned 2019 digest, and builds Kaeru and
 Koboreru from the backup's own `lk_a` and `tee1` at pinned commits, refusing a donor
 outside the reviewed table. It then runs `modules/lidar_chain.py` from BROM, which writes
 Kaeru (the fastboot bootloader) into `expdb`, Koboreru (the TEE payload) into `tee1`, and

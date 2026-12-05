@@ -14,17 +14,18 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **chain directory**: The owner-built boot-chain input. It holds Kaeru
   (`lidar-kaeru.bin`), Koboreru (`tee-payload.bin`), the 2019 preloader
   (`preloader.img`) and the Amonet chain-writer tree. Kaeru and Koboreru are built locally
-  from the unit's own `lk_a` and `tee1`; the preloader comes only from the unit's own
-  BOOT0, checked against a pinned sha256, and a unit whose BOOT0 holds any other preloader
-  (including the 2023 build) is unsupported. The product installer builds this directory
+  from the unit's own `lk_a` and `tee1`; the preloader comes from the unit's own BOOT0 or
+  from a file the owner supplies with `--lidar-preloader`, and either is accepted only when
+  it matches a pinned sha256. The product installer builds this directory
   itself with `--build-lidar-chain`; the prepared-directory `--lidar-chain` route has been
   removed. `modules/lidar_chain.py` runs from BROM and writes Kaeru into `expdb`, Koboreru
   into `tee1` and the preloader into BOOT0 area 1.
 - **BCB** (bootloader control block): A small record in the `misc` partition that holds slot
   priorities, tries and success flags. On Lidar it sits at `misc` offset 0x360, and the stock
   LK reads it to pick a slot.
-- **BOOT0 / BOOT1**: The two eMMC boot partitions. The port installed a signed 2019
-  preloader in area 1 of BOOT0 and never writes BOOT1.
+- **BOOT0 / BOOT1**: The two eMMC boot partitions. The port installs a signed 2019
+  preloader in area 1 of BOOT0 and writes BOOT1 (area 2) only in a stock restore, from a
+  backup of the same unit whose recorded digest matches, then reads it back.
 - **boot_a / boot_b**: The two 16 MiB boot image slots in the GPT. Each holds a kernel, DTBs
   and the initramfs for one slot of the A/B scheme.
 - **BROM** (boot ROM): The first-stage bootloader in the SoC mask ROM. It enumerates over USB
@@ -77,8 +78,10 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
   (`ro.board.platform=mt8167`), closely related to the MT8516/MT8163 family used by earlier
   Echo models.
 - **preloader**: The first flash-based boot stage after BROM. The 2023 stock preloader
-  verifies PL, TEE and LK signatures and enforces RPMB anti-rollback. The port keeps the
-  unit's own 2019 preloader image (area 1 of BOOT0); a 2023 unit is unsupported.
+  verifies PL, TEE and LK signatures and enforces RPMB anti-rollback. The port installs
+  the 2019 preloader image in area 1 of BOOT0, taken from the unit's own backup or a file
+  the owner supplies with `--lidar-preloader`; either is accepted only when its digest
+  matches the pinned 2019 build. The 2023 image cannot stand in for it.
 - **ramoops**: A pstore backend that keeps the kernel console in reserved DRAM across a warm
   reboot. On Lidar it sits at `0x43810000`, which Kaeru's `fetch ramoops` can read; a cold
   power cycle loses it.

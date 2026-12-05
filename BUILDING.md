@@ -74,8 +74,9 @@ From a fresh clone:
    This builds Kaeru and Koboreru from the `lk_a.bin` and `tee1.bin` of the `backup` stage
    and stages the chain images with the Amonet writer tree in `OUT`. The product installer
    builds the same chain itself with `--build-lidar-chain`, so this command is for lab
-   inspection and records. The preloader comes only from the backup's BOOT0 when it matches
-   the pinned 2019 digest; a unit whose BOOT0 holds any other preloader is unsupported. See
+   inspection and records. The preloader is the backup's BOOT0 when it matches the pinned
+   2019 digest, or a file supplied with `--lidar-preloader` that matches it; a unit whose
+   BOOT0 holds another generation needs that owner-supplied file. See
    [What `lab-build.py boot-chain` runs](#what-lab-buildpy-boot-chain-runs) and
    [docs/install-new-lidar.md](docs/install-new-lidar.md).
 
@@ -201,10 +202,14 @@ packaging path. The chain is built on your own machine:
 - Kaeru (`lidar-kaeru.bin`) from the stock LK in `DIR/lk_a.bin`.
 - Koboreru (`tee-payload.bin`) from the stock TEE in `DIR/tee1.bin`.
 - The 2019 preloader (`preloader.img`) from the backup's BOOT0 when its digest matches the
-  pinned 2019 build. The command refuses any other preloader, and refuses a unit whose
-  BOOT0 does not hold it; there is no supplied-file route.
+  pinned 2019 build, or from the file the owner supplies with `--lidar-preloader`, accepted
+  only when its digest matches. Any other preloader is refused.
 - The Amonet chain-writer tree (`bootrom-step.sh`, `modules/`,
   `brom-payload/build/mt8167/`) staged beside the images.
+
+The backup saves BOOT1 (eMMC boot area 2), and neither the chain build nor the install
+writes it. Only `lidar-restore` writes it back, from a backup of the same unit whose
+recorded digest matches, then reads it back.
 
 The command refuses when either donor file is missing. When the backup manifest is present,
 it also refuses a donor file whose digest does not match the manifest. It also refuses a
