@@ -50,6 +50,7 @@ python3 "$SCRIPT_DIR/test_wide_output.py"
 "$SCRIPT_DIR/test_music_avl.sh"
 python3 "$SCRIPT_DIR/test_music_avl_engine.py"
 python3 "$SCRIPT_DIR/test_reply_volume_engine.py"
+python3 "$SCRIPT_DIR/test_duck_level_engine.py"
 python3 "$SCRIPT_DIR/test_owner_settings_engine.py"
 python3 "$SCRIPT_DIR/test_owner_eq_flat_equivalence.py"
 
@@ -227,28 +228,28 @@ make_ffmpeg_pkgconfig() {
 Name: libavutil
 Description: LibreEcho minimal libavutil
 Version: 58
-Libs: -L/usr/lib/arm-linux-gnueabihf -lavutil -lm -lz
+Libs: -L/usr/lib/arm-linux-gnueabihf -l:libavutil.a -lm -lz
 Cflags: -I/usr/include
 EOF
     cat > "$pc/libavcodec.pc" <<EOF
 Name: libavcodec
 Description: LibreEcho minimal libavcodec
 Version: 60
-Libs: -L/usr/lib/arm-linux-gnueabihf -lavcodec
+Libs: -L/usr/lib/arm-linux-gnueabihf -l:libavcodec.a
 Cflags: -I/usr/include
 EOF
     cat > "$pc/libavformat.pc" <<EOF
 Name: libavformat
 Description: LibreEcho minimal libavformat
 Version: 60
-Libs: -L/usr/lib/arm-linux-gnueabihf -lavformat
+Libs: -L/usr/lib/arm-linux-gnueabihf -l:libavformat.a
 Cflags: -I/usr/include
 EOF
     cat > "$pc/libswresample.pc" <<EOF
 Name: libswresample
 Description: LibreEcho minimal libswresample
 Version: 4
-Libs: -L/usr/lib/arm-linux-gnueabihf -lswresample
+Libs: -L/usr/lib/arm-linux-gnueabihf -l:libswresample.a
 Cflags: -I/usr/include
 EOF
     export PKG_CONFIG_PATH="$pc:$SYSROOT/usr/lib/arm-linux-gnueabihf/pkgconfig:$SYSROOT/usr/share/pkgconfig"

@@ -4,21 +4,61 @@
   "target": "integration",
   "part": "feature/lidar-support",
   "paths": {
-    "tools/libreecho-install.py.sha256": {
+    "tools/libreecho-install.py": {
       "stages": [
         [
           "100644",
-          "1cf51c6f0d1deeda1c4526914aabe117f475470b",
+          "0134ab6700ae33ff585bce8c7e6e5931539493be",
           "1"
         ],
         [
           "100644",
-          "098ceb047ecd7c554009c50267548e6e4e7c6d09",
+          "734b90ad97608d4e8c80ee1a3151e870a8e25966",
           "2"
         ],
         [
           "100644",
-          "87fd8d06e29f0470c6f76b0f86bd9c2c39f576e8",
+          "6b41d4505de00d35c3b7e0c62e09e91fdb15caff",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/libreecho-install.py.sha256": {
+      "stages": [
+        [
+          "100644",
+          "056174ee1c72f3eb796b7415804c98d800a730e5",
+          "1"
+        ],
+        [
+          "100644",
+          "e119575aa05fd90359e835b5acb1c445d2413cc4",
+          "2"
+        ],
+        [
+          "100644",
+          "7490f4cce190bbaa965a29e7c0df168144d5fbf5",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    },
+    "tools/test_release_tools.py": {
+      "stages": [
+        [
+          "100644",
+          "5add07aea2cc6e89b07edb99b05b100291f6270a",
+          "1"
+        ],
+        [
+          "100644",
+          "f02af1eb212668184d005f5f6715c01dbfb324c2",
+          "2"
+        ],
+        [
+          "100644",
+          "d99377dd4d0d9b0205b537bc30e42ee2dd68a82f",
           "3"
         ]
       ],

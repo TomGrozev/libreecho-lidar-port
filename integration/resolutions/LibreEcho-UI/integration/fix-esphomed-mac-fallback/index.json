@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-UI",
+  "target": "integration",
+  "part": "fix/esphomed-mac-fallback",
+  "paths": {
+    "src/adapter/esphomed.c": {
+      "stages": [
+        [
+          "100644",
+          "19422d6aea77a4fa96b64718bbe193f606693912",
+          "1"
+        ],
+        [
+          "100644",
+          "d4c37f502454c55fc8420dd8b81cb85d9ad59950",
+          "2"
+        ],
+        [
+          "100644",
+          "523901840ca46f4106c337c73b9fe0c333c927b4",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    }
+  }
+}

@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 TESTS = (
     "libreecho/test_targets.py",
     "libreecho/test_next_lts_canary.py",
+    "libreecho/test_radar_aic32x4_reset_polarity.py",
+    "libreecho/test_mt8163_clk_gate_tables.py",
+    "libreecho/test_boot_watchdog_deadline.py",
     "drivers/usb/musb/test_mt8163_console_diag_contract.py",
     "drivers/usb/musb/test_mt8163_role_switch_contract.py",
     "drivers/misc/test_amz_privacy_atomic_context.py",
@@ -42,6 +45,7 @@ TESTS = (
     "drivers/misc/mediatek/mt8163-connectivity/test_wlan_rx_reorder_timeout_contract.py",
     "tools/libreecho_iio_kconfig_contract_test.py",
     "tools/libreecho_aic32x4_regcache_contract_test.py",
+    "tools/libreecho_aic32x4_biquad_cache_contract_test.py",
     "tools/mt8163_consys_build_contract_test.py",
     "tools/libreecho_mt7668_import_contract_test.py",
     "tools/libreecho_mt7668_probe_contract_test.py",

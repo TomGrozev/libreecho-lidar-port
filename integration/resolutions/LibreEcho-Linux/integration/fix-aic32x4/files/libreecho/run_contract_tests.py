@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 TESTS = (
     "libreecho/test_targets.py",
     "libreecho/test_next_lts_canary.py",
+    "libreecho/test_radar_aic32x4_reset_polarity.py",
+    "libreecho/test_mt8163_clk_gate_tables.py",
+    "libreecho/test_boot_watchdog_deadline.py",
     "drivers/usb/musb/test_mt8163_console_diag_contract.py",
     "drivers/usb/musb/test_mt8163_role_switch_contract.py",
     "drivers/misc/test_amz_privacy_atomic_context.py",
@@ -29,16 +32,20 @@ TESTS = (
     "sound/soc/mediatek/mt8163/test_radar_puffin_volume_preservation.py",
     "sound/soc/mediatek/mt8163/test_radar_puffin_speaker_profile.py",
     "sound/soc/mediatek/mt8163/test_mt8163_wide_playback_contract.py",
+    "sound/soc/mediatek/mt8163-amzn-spi/test_amzn_spi_capture_pacing_contract.py",
+    "sound/soc/mediatek/mt8163-amzn-spi/test_amzn_spi_worker_policy_contract.py",
     "tools/mt8163_pstore_contract_test.py",
     "tools/mt8163_pstore_ramoops_contract_test.py",
     "tools/mt8163_mute_lamp_contract_test.py",
     "tools/mt8163_bluetooth_contract_test.py",
+    "tools/mt8163_arch_timer_oneshot_contract_test.py",
     "drivers/misc/mediatek/mt8163-connectivity/test_idme_factory_mac_contract.py",
     "drivers/misc/mediatek/mt8163-connectivity/test_wext_cfg80211_fallback.py",
     "drivers/misc/mediatek/mt8163-connectivity/test_wifi_state_reporting_contract.py",
     "drivers/misc/mediatek/mt8163-connectivity/test_wlan_rx_reorder_timeout_contract.py",
     "tools/libreecho_iio_kconfig_contract_test.py",
     "tools/libreecho_aic32x4_regcache_contract_test.py",
+    "tools/libreecho_aic32x4_biquad_cache_contract_test.py",
 )
 
 
