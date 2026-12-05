@@ -8,72 +8,37 @@
       "stages": [
         [
           "100755",
-          "c64488196b7a6c12aa46977b914842981db433e7",
+          "efab696eabf6b62c09473891d9fcc78f40f3a8dd",
           "1"
         ],
         [
           "100755",
-          "4a0a3424861a930d02afc0724cb4072596967020",
+          "423c83ca9c9a751f6b28a3d2823574aae9e56558",
           "2"
         ],
         [
           "100755",
-          "4f23d75646c88b6d1ebeb0d20f37eebc01d29ec6",
+          "8b93a8d4b9c26931679f79e6ef95fc1d0c521250",
           "3"
         ]
       ],
       "mode": "100755"
     },
-    "tools/mt8163-arm32/initramfs/HOOKS.md": {
-      "stages": [
-        [
-          "100644",
-          "c381db9a5515a1ca78d22add4ff6ca92da52c8a6",
-          "2"
-        ],
-        [
-          "100644",
-          "cdf743daf190d39ef29b02c19ee3e619323c56b5",
-          "3"
-        ]
-      ],
-      "mode": "100644"
-    },
-    "tools/mt8163-arm32/test_recovery_image_tools.py": {
-      "stages": [
-        [
-          "100644",
-          "75774c4c89ee4d90f47b3dfb48da70dc4979db02",
-          "1"
-        ],
-        [
-          "100644",
-          "25394db73faddbcbbce059dd9365958dbbf1b24e",
-          "2"
-        ],
-        [
-          "100644",
-          "fd958e45d8fb04570cafecb67d9e963c7232781d",
-          "3"
-        ]
-      ],
-      "mode": "100644"
-    },
     "tools/mt8163-arm32/verify_recovery_image.py": {
       "stages": [
         [
           "100755",
-          "0e4214fdcd6f1f1515e133e6f5eee90936425f62",
+          "88ba8d9328c52a26cf34e4830b4d8e640f3f69c5",
           "1"
         ],
         [
           "100755",
-          "3a65a87f8e94b00636be91995e0c4686ad05e378",
+          "2b73890c9c5c8e4674c8d62733206bd62eff1a1c",
           "2"
         ],
         [
           "100755",
-          "64f021b2a0399e9a5a88bd7b3958b361a851a82d",
+          "e5ff4cb16ec95612c0b07d65fa1f0375f29c9298",
           "3"
         ]
       ],

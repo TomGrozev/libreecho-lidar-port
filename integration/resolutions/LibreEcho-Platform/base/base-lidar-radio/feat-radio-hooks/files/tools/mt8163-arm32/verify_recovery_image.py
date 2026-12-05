@@ -47,7 +47,7 @@ ZIMAGE_MAGIC = 0x016F2818
 ZIMAGE_SHA256 = "4e144959eb0ffaee91b37d05a0f871863a74f4abb1bad0474c2fec358d5176a6"
 SYSTEM_MAP_SHA256 = "527292112edd28e8facf2998eefe2224b08a05b193efc73634cd998e9113ba95"
 CONNECTIVITY_BUNDLE_ID = "mt8163-v181-stock-v1"
-CONNECTIVITY_IMPORTER_SHA256 = "a4c30c740899c889886cfc9aba9d1e8a81164d422d042e5ec85f88aef3ff6b5c"
+CONNECTIVITY_IMPORTER_SHA256 = "2bf985a61f1a3b1a8cd3e28a4738743894dd6b85b9305e2adb9a3e17d1f07305"
 CONNECTIVITY_STOCK_SYSTEM_SHA256 = "56540b3a9ac4437901a5510d9fb5e09b1a8d0cc229548f0b08bb5c22d78684fe"
 CONNECTIVITY_EVIDENCE_MANIFEST_SHA256 = "d1eedd04efe0dbc78853f2b0f9357c092b4ca66242648908c0369956538441eb"
 WPA_SUPPLICANT_VERSION = "2.10"
@@ -62,7 +62,7 @@ WIRELESS_TOOLS_VERSION = "30~pre9"
 WIRELESS_TOOLS_SOURCE_SHA256 = "abd9c5c98abf1fdd11892ac2f8a56737544fe101e1be27c6241a564948f34c63"
 WIRELESS_TOOLS_SOURCE_URL = "https://archive.ubuntu.com/ubuntu/pool/main/w/wireless-tools/wireless-tools_30~pre9.orig.tar.gz"
 
-INIT_SHA256 = "9d664e2b4c2cf068127c3a33f4093db154005da0288158a59ea74599f21e42f9"
+INIT_SHA256 = "251f54b6356aad44b7146680802cf564674ebd30b6e13db9b1fea587a0a151cc"
 BOOT_ENVELOPE_SHA256 = "e83e11b9ef8338cf3262144870790d2b005df16baf4d119849658943e64bbf7a"
 OVERLAY_FILES = {
     "default.prop": 0o644,
@@ -1395,8 +1395,12 @@ def validate_target_identity_parsers(entries: dict[str, Entry]) -> None:
                 "log() { :; }\n"
                 + body + "\n" + invoke + "\n"
             )
-            result = subprocess.run([*command, "sh", str(script)],
-                                    capture_output=True, text=True)
+            try:
+                result = subprocess.run([*command, "sh", str(script)],
+                                        capture_output=True, text=True, timeout=30)
+            except subprocess.TimeoutExpired:
+                errors.append(f"image target parser timed out: {label}")
+                continue
             expected = (release_slug if function_name == "load_fetch_target"
                         else f"{target_id} {release_slug}")
             if result.returncode != 0 or result.stdout.strip() != expected:
@@ -1459,6 +1463,7 @@ def validate_initramfs(ramdisk: bytes, manifest: dict[str, object],
     validate_no_connectivity_autostart(entries)
     if expected_target is not None:
         validate_target_identity(entries, manifest, expected_target, target_descriptor_sha256)
+        validate_target_identity_parsers(entries)
     target = expected_target or "radar_puffin"
     if manifest.get("image_profile") != expected_image_profile:
         fail("image profile manifest mismatch")
