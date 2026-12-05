@@ -141,11 +141,95 @@ def branch_exists(repo, branch):
     return rev(repo, f"refs/heads/{branch}") is not None
 
 
+def history_since(repo):
+    """The shallow boundary a fork clone and its fetches are cut at."""
+    since = repo.get("history_since")
+    if not since:
+        raise Fail(
+            f"{repo.get('name', 'repo')}: integration.json has no "
+            f"\"history_since\" date"
+        )
+    return since
+
+
+def base_branch(base):
+    """The branch part of a remote-tracking base, or None for a tag/local ref."""
+    ref = base
+    if ref.startswith("refs/remotes/"):
+        ref = ref[len("refs/remotes/"):]
+    elif ref.startswith("remotes/"):
+        ref = ref[len("remotes/"):]
+    return ref.split("/", 1)[1] if "/" in ref else None
+
+
+def branch_refspec(remote, branch):
+    return f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}"
+
+
+def pr_refspec(number):
+    return f"+refs/pull/{number}/head:{upstream_pr_ref(number)}"
+
+
+def fetch_shallow(repo_dir, repo, remote, refspecs):
+    """Fetch exactly `refspecs` from `remote`, cut at the repo's history_since.
+
+    Callers build the refspecs from the manifest, so a fetch never walks every
+    branch or tag on the remote.
+    """
+    if not refspecs:
+        return
+    since = history_since(repo)
+    proc = git(repo_dir, "fetch", "--no-tags", "--force",
+               f"--shallow-since={since}", remote, *refspecs, check=False)
+    if proc.returncode != 0:
+        raise Fail(
+            f"git fetch --shallow-since={since} {remote}: "
+            f"{proc.stderr.strip() or 'failed'}"
+        )
+
+
+def shallow_boundary(repo_dir):
+    """The commits where this clone's history is cut; empty when complete."""
+    proc = git(repo_dir, "rev-parse", "--is-shallow-repository", check=False)
+    if proc.returncode != 0 or proc.stdout.strip() != "true":
+        return set()
+    path = Path(git_out(repo_dir, "rev-parse", "--git-path", "shallow"))
+    if not path.is_absolute():
+        path = Path(repo_dir) / path
+    try:
+        return set(path.read_text(encoding="utf-8").split())
+    except FileNotFoundError:
+        return set()
+
+
+def require_merge_base(repo_dir, repo, older, newer, label):
+    """Fail clearly when the shallow cut hides the merge base a merge needs."""
+    proc = git(repo_dir, "merge-base", older, newer, check=False)
+    if proc.returncode == 0:
+        return proc.stdout.strip()
+    detail = proc.stderr.strip() or "no merge base"
+    if not shallow_boundary(repo_dir):
+        raise Fail(f"{label}: {detail}")
+    raise Fail(
+        f"{label}: {detail}; the clone's history is cut at "
+        f"history_since={history_since(repo)}. Set that repo's "
+        f"\"history_since\" override in integration.json to a date before the "
+        f"merge base and refetch."
+    )
+
+
 def load_manifest(ws):
     path = ws / "integration.json"
     doc = load_json(path)
     if doc.get("schema_version") != SCHEMA_VERSION:
         raise Fail(f"{path}: unsupported schema_version {doc.get('schema_version')!r}")
+    default_since = doc.get("history_since")
+    if not isinstance(default_since, str) or not default_since:
+        raise Fail(f"{path}: missing top-level \"history_since\" date")
+    try:
+        datetime.date.fromisoformat(default_since)
+    except ValueError:
+        raise Fail(f"{path}: history_since {default_since!r} is not YYYY-MM-DD") from None
     seen = set()
     for repo in doc.get("repos", []):
         for key in ("name", "path", "integration_path", "base", "topics"):
@@ -154,6 +238,13 @@ def load_manifest(ws):
         if repo["name"] in seen:
             raise Fail(f"{path}: duplicate repo {repo['name']!r}")
         seen.add(repo["name"])
+        since = repo.setdefault("history_since", default_since)
+        try:
+            datetime.date.fromisoformat(since)
+        except (TypeError, ValueError):
+            raise Fail(
+                f"{path}: {repo['name']}: history_since {since!r} is not YYYY-MM-DD"
+            ) from None
         if not isinstance(repo["topics"], list):
             raise Fail(f"{path}: {repo['name']}: topics must be a list")
         for topic in repo["topics"]:
@@ -900,6 +991,9 @@ def generate_bases(ws, repo_dir, repo, do_fetch):
         start_sha = rev(repo_dir, f"{start}^{{commit}}")
         if not start_sha:
             raise Fail(f"base {name}: start ref {start} does not resolve")
+        for label, _, ref in parts:
+            require_merge_base(repo_dir, repo, start_sha, ref,
+                               f"base {name}: {label}")
         old = rev(repo_dir, f"refs/heads/{name}")
         if old and base_is_current(repo_dir, old, start_sha, [ref for _, _, ref in parts]):
             # Regenerating would mint new merge commits and strand the topics
@@ -983,13 +1077,12 @@ def rebuild_repo(ws, repo, do_fetch):
     if remote:
         if do_fetch:
             print(f"   fetch {remote}")
-            refspecs = [f"+refs/pull/{n}/head:{upstream_pr_ref(n)}"
-                        for n in repo.get("upstream_prs", [])]
-            proc = git(repo_dir, "fetch", "--no-tags", "--force", remote,
-                       f"+refs/heads/*:refs/remotes/{remote}/*", *refspecs,
-                       check=False)
-            if proc.returncode != 0:
-                raise Fail(f"git fetch {remote}: {proc.stderr.strip() or 'failed'}")
+            refspecs = []
+            branch = base_branch(base)
+            if branch:
+                refspecs.append(branch_refspec(remote, branch))
+            refspecs += [pr_refspec(n) for n in repo.get("upstream_prs", [])]
+            fetch_shallow(repo_dir, repo, remote, refspecs)
     elif rev(repo_dir, f"{base}^{{commit}}"):
         print(f"   base {base} is a tag/local ref: skipping fetch")
     elif do_fetch:
@@ -997,10 +1090,10 @@ def rebuild_repo(ws, repo, do_fetch):
         default = "origin" if "origin" in remotes else (remotes[0] if remotes else None)
         if not default:
             raise Fail(f"base {base} does not resolve and the repo has no remote to fetch tags from")
-        print(f"   base {base} is a tag/local ref: fetching tags from {default}")
-        proc = git(repo_dir, "fetch", "--tags", default, check=False)
-        if proc.returncode != 0:
-            raise Fail(f"git fetch --tags {default}: {proc.stderr.strip() or 'failed'}")
+        print(f"   base {base} is a tag/local ref: fetching that tag from {default}")
+        tag = base[len("refs/tags/"):] if base.startswith("refs/tags/") else base
+        fetch_shallow(repo_dir, repo, default,
+                      [f"+refs/tags/{tag}:refs/tags/{tag}"])
 
     generate_bases(ws, repo_dir, repo, do_fetch)
 
@@ -1023,6 +1116,15 @@ def rebuild_repo(ws, repo, do_fetch):
     missing = [b for b in branches if not branch_exists(repo_dir, b)]
     if missing:
         raise Fail(f"missing topic branch(es): {', '.join(missing)}")
+
+    # A shallow cut can hide the real merge base and make `git merge` replay
+    # changes the topic already has. Check before touching any worktree.
+    for number, sha in pr_heads:
+        require_merge_base(repo_dir, repo, base_sha, sha,
+                           f"{repo['name']}: upstream PR #{number}")
+    for branch in branches:
+        require_merge_base(repo_dir, repo, base_sha, f"refs/heads/{branch}",
+                           f"{repo['name']}: {branch}")
 
     ip = ws / repo["integration_path"]
     registered = any(Path(w["worktree"]).resolve() == ip.resolve() for w in worktrees(repo_dir))

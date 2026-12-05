@@ -12,7 +12,7 @@ layout, the commands and the recipes.
 | --- | --- |
 | `work/forks/<repo>` | Your fork checkout, cloned by `tools/workspace.py init`. Extra worktrees may be attached for topic work. |
 | `work/integration/<repo>` | Generated worktree on branch `integration`. Rebuilds replace its contents. |
-| `integration.json` | Per-repo fork and upstream URLs, base, topic list in merge order, and `in_ota`. |
+| `integration.json` | Per-repo fork and upstream URLs, base, topic list in merge order, `in_ota`, and the `history_since` shallow boundary (top-level default, optional per-repo override). |
 | `integration/resolutions/` | Committed conflict resolutions, keyed by the merge's index stages. `capture-resolution` writes here; a rebuild replays it. |
 | `work/integration/integration.lock.json` | Written by a rebuild: each integration head, the base, the topic heads, the manifest sha256, and the resolution-store sha256. |
 | `work/inputs/` | Public build inputs fetched and hash-verified by `workspace.py init`. |
@@ -39,9 +39,10 @@ The manifest names these forks, each cloned under its `work/forks/` path:
 
 ## Prepare steps
 
-`python3 tools/workspace.py init` reads `integration.json`, clones the forks, rebuilds the
-integration branches and their lock, prepares the build image, and fetches the public build
-inputs. It then builds the Amonet BROM payload
+`python3 tools/workspace.py init` reads `integration.json`, clones each fork's manifest
+branches at its `history_since` boundary (shallow, no unrelated branches or tags),
+rebuilds the integration branches and their lock, prepares the build image, and fetches
+the public build inputs. It then builds the Amonet BROM payload
 (`work/integration/amonet/brom-payload/build/mt8167/payload.bin`), which needs no device
 data; `amonet`'s `.gitignore` keeps `build/`, so later rebuilds do not delete it. It also
 sets `core.hooksPath` to `.githooks`, so the versioned pre-commit hook
@@ -164,8 +165,12 @@ writes the lock (`write_lock`, run by `cmd_rebuild`):
 - It turns `rerere.enabled` and `rerere.autoupdate` off in the fork, so a local
   `rr-cache` can never commit a conflict on its own. It sets `gc.reflogExpire` and
   `gc.reflogExpireUnreachable` to `never`.
-- It fetches the base remote. A tag or local base is not fetched unless it is missing,
-  then tags are fetched. `--no-fetch` skips this.
+- It fetches only the base branch and the manifest's upstream PR heads from the base
+  remote, shallow from the repo's `history_since` and without tags. A tag or local base
+  is not fetched unless it is missing, then that tag alone is fetched. `--no-fetch` skips
+  this.
+- If the shallow cut hides a merge base a merge or generated base needs, it fails and
+  names the repo's `history_since` override instead of merging on the wrong base.
 - It refuses a dirty integration worktree, then resets the branch to the base and
   merges the topics in manifest order.
 - It refuses while `integration.json` or `integration/resolutions/` has uncommitted

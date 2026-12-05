@@ -19,9 +19,10 @@ From a fresh clone:
    python3 tools/workspace.py init
    ```
 
-   This clones the forks named by [integration.json](integration.json), rebuilds the
-   integration branches and their lock, prepares the build image, and fetches the public
-   build inputs into `work/inputs/`. It then builds the Amonet BROM payload
+   This clones each fork's manifest branches shallowly at the `history_since` boundary in
+   [integration.json](integration.json), rebuilds the integration branches and their
+   lock, prepares the build image, and fetches the public build inputs into
+   `work/inputs/`. It then builds the Amonet BROM payload
    (`work/integration/amonet/brom-payload/build/mt8167/payload.bin`), which the device
    steps load in every BROM session. The payload needs no data from the device.
 

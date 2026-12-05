@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "history_since": "2026-08-01",
   "integration_branch": "integration",
   "repos": [
     {
@@ -8,6 +9,7 @@
       "upstream_url": "https://github.com/aslater3/LibreEcho-Platform.git",
       "path": "work/forks/LibreEcho-Platform",
       "integration_path": "work/integration/LibreEcho-Platform",
+      "history_since": "2026-11-01",
       "base": "upstream/release/0.15.0",
       "bases": {
         "base/lidar-radio": {
@@ -45,6 +47,7 @@
       "upstream_url": "https://github.com/aslater3/LibreEcho-UI.git",
       "path": "work/forks/LibreEcho-UI",
       "integration_path": "work/integration/LibreEcho-UI",
+      "history_since": "2026-11-01",
       "base": "upstream/release/0.15.0",
       "bases": {
         "base/lidar-support": {
@@ -73,6 +76,7 @@
       "upstream_url": "https://github.com/aslater3/LibreEcho-Linux.git",
       "path": "work/forks/LibreEcho-Linux",
       "integration_path": "work/integration/LibreEcho-Linux",
+      "history_since": "2026-11-01",
       "base": "upstream/release/0.15.0",
       "bases": {
         "base/lidar-fixes": {
@@ -100,6 +104,7 @@
       "upstream_url": "https://github.com/aslater3/LibreEcho.git",
       "path": "work/forks/LibreEcho",
       "integration_path": "work/integration/LibreEcho",
+      "history_since": "2026-10-15",
       "base": "upstream/release/0.15.0",
       "upstream_prs": [333],
       "in_ota": true,
@@ -121,6 +126,7 @@
       "upstream_url": "https://github.com/aslater3/LibreEcho-Installer-Web.git",
       "path": "work/forks/LibreEcho-Installer-Web",
       "integration_path": "work/integration/LibreEcho-Installer-Web",
+      "history_since": "2026-10-15",
       "base": "upstream/main",
       "in_ota": false,
       "topics": [
@@ -134,6 +140,7 @@
       "upstream_url": "https://github.com/R0rt1z2/kaeru.git",
       "path": "work/forks/kaeru",
       "integration_path": "work/integration/kaeru",
+      "history_since": "2026-11-01",
       "base": "upstream/main",
       "in_ota": false,
       "topics": [
@@ -158,6 +165,7 @@
       "upstream_url": "https://github.com/R0rt1z2/amonet-koboreru.git",
       "path": "work/forks/amonet-koboreru",
       "integration_path": "work/integration/amonet-koboreru",
+      "history_since": "2026-10-01",
       "base": "upstream/main",
       "in_ota": false,
       "topics": [

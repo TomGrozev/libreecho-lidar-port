@@ -43,7 +43,19 @@ def git_out(path: Path, *args: str) -> str:
     return git(path, *args).stdout.strip()
 
 
-def source_repo(root: Path, name: str, branches: list[str]) -> Path:
+def git_at(path: Path, date: str | None, *args: str) -> subprocess.CompletedProcess:
+    env = GIT_ENV
+    if date:
+        env = dict(GIT_ENV, GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
+    return subprocess.run(
+        ["git", "-C", str(path), *args], check=True, capture_output=True, text=True,
+        env=env,
+    )
+
+
+def source_repo(root: Path, name: str, branches: list[str],
+                base_date: str | None = None,
+                branch_date: str | None = None) -> Path:
     """Create a bare repo with `main` plus the named branches."""
     work = root / name
     work.mkdir(parents=True)
@@ -53,12 +65,12 @@ def source_repo(root: Path, name: str, branches: list[str]) -> Path:
     git(work, "config", "commit.gpgsign", "false")
     (work / "README").write_text(f"{name}\n", encoding="utf-8")
     git(work, "add", "README")
-    git(work, "commit", "-q", "-m", "base")
+    git_at(work, base_date, "commit", "-q", "-m", "base")
     for branch in branches:
         git(work, "switch", "-q", "-c", branch)
         (work / f"{branch.replace('/', '-')}.txt").write_text(branch + "\n", encoding="utf-8")
         git(work, "add", ".")
-        git(work, "commit", "-q", "-m", branch)
+        git_at(work, branch_date, "commit", "-q", "-m", branch)
     git(work, "switch", "-q", "main")
     bare = root / f"{name}.git"
     subprocess.run(
@@ -70,7 +82,8 @@ def source_repo(root: Path, name: str, branches: list[str]) -> Path:
 
 def write_manifest(ws: Path, repos: list[dict]) -> None:
     (ws / "integration.json").write_text(
-        json.dumps({"schema_version": 1, "integration_branch": "integration", "repos": repos}),
+        json.dumps({"schema_version": 1, "history_since": "2020-01-01",
+                    "integration_branch": "integration", "repos": repos}),
         encoding="utf-8",
     )
 
@@ -79,8 +92,9 @@ def entry(name: str, fork: Path, upstream: Path, base: str, topics: list[str],
           upstream_prs: list[int] | None = None) -> dict:
     record = {
         "name": name,
-        "fork_url": str(fork),
-        "upstream_url": str(upstream),
+        # Git only honours shallow options over a URL, not a plain local path.
+        "fork_url": fork.as_uri(),
+        "upstream_url": upstream.as_uri(),
         "path": f"work/forks/{name}",
         "integration_path": f"work/integration/{name}",
         "base": base,
@@ -116,11 +130,12 @@ class InitTest(unittest.TestCase):
         self.assertEqual(self.init(), 0)
         alpha = self.ws / "work/forks/alpha"
         beta = self.ws / "work/forks/beta"
-        self.assertEqual(git_out(alpha, "remote", "get-url", "fork"), str(self.fork))
+        self.assertEqual(git_out(alpha, "remote", "get-url", "fork"), self.fork.as_uri())
         self.assertEqual(git_out(alpha, "remote", "get-url", "upstream"),
-                         str(self.upstream))
-        self.assertEqual(git_out(beta, "remote", "get-url", "fork"), str(self.fork))
-        self.assertEqual(git_out(beta, "remote", "get-url", "upstream"), str(self.upstream))
+                         self.upstream.as_uri())
+        self.assertEqual(git_out(beta, "remote", "get-url", "fork"), self.fork.as_uri())
+        self.assertEqual(git_out(beta, "remote", "get-url", "upstream"),
+                         self.upstream.as_uri())
         self.assertNotIn("origin", git_out(beta, "remote").split())
 
     def test_a_base_without_a_remote_prefix_is_a_fork_branch(self) -> None:
@@ -150,6 +165,30 @@ class InitTest(unittest.TestCase):
         alpha = self.ws / "work/forks/alpha"
         self.assertEqual(git_out(alpha, "rev-parse", "upstream-pr/7"), pr)
         self.assertEqual(git_out(alpha, "rev-parse", "refs/heads/upstream-pr/7"), pr)
+
+    def test_a_shallow_clone_fetches_only_the_listed_branches(self) -> None:
+        root = Path(self.tmp.name)
+        fork = source_repo(root / "shallow", "gamma",
+                           ["feature/one", "feature/unlisted"],
+                           base_date="2020-01-01T00:00:00Z",
+                           branch_date="2026-06-01T00:00:00Z")
+        upstream = source_repo(root / "shallow", "gamma-upstream", [],
+                               base_date="2026-06-01T00:00:00Z")
+        write_manifest(self.ws, [
+            entry("gamma", fork, upstream, "upstream/main", ["feature/one"])
+            | {"history_since": "2026-03-01"},
+        ])
+        self.assertEqual(self.init(), 0)
+        clone = self.ws / "work/forks/gamma"
+        self.assertEqual(git_out(clone, "rev-parse", "--is-shallow-repository"), "true")
+        self.assertEqual(git_out(clone, "rev-parse", "feature/one"),
+                         git_out(fork, "rev-parse", "feature/one"))
+        missing = subprocess.run(
+            ["git", "-C", str(clone), "rev-parse", "--verify", "--quiet",
+             "refs/remotes/fork/feature/unlisted"],
+            capture_output=True, text=True, env=GIT_ENV,
+        )
+        self.assertNotEqual(missing.returncode, 0)
 
     def test_creates_tracking_branches_for_every_topic(self) -> None:
         write_manifest(self.ws, [

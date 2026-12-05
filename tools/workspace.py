@@ -32,9 +32,14 @@ from pathlib import Path
 
 from integrate import (
     Fail,
+    base_branch,
+    branch_refspec,
+    fetch_shallow,
     is_git_repo,
     load_json,
     load_manifest,
+    pr_refspec,
+    require_merge_base,
     sha256_file,
     upstream_pr_ref,
     workspace_from,
@@ -210,10 +215,18 @@ def remotes(repo):
     return git_out(repo, "remote").split()
 
 
-def add_remote_if_missing(repo, name, url):
+def add_remote_if_missing(repo, name, url, refspecs=None):
     if name in remotes(repo):
         return False
     run(["git", "-C", str(repo), "remote", "add", name, url])
+    if refspecs is not None:
+        # `git remote add` installs the wildcard refspec; the clone only ever
+        # needs the manifest's branches, so pin the config to those.
+        run(["git", "-C", str(repo), "config", "--unset-all",
+             f"remote.{name}.fetch"])
+        for refspec in refspecs:
+            run(["git", "-C", str(repo), "config", "--add",
+                 f"remote.{name}.fetch", refspec])
     return True
 
 
@@ -226,13 +239,33 @@ def base_is_fork_branch(entry):
     return not entry["base"].startswith(UPSTREAM_REMOTE + "/")
 
 
+def fork_branches(entry):
+    """The fork branches the manifest names, in clone order."""
+    branches = [topic["branch"] for topic in entry["topics"]]
+    if base_is_fork_branch(entry) and entry["base"] not in branches:
+        branches.insert(0, entry["base"])
+    return branches
+
+
+def fork_refspecs(entry):
+    return [branch_refspec(FORK_REMOTE, branch) for branch in fork_branches(entry)]
+
+
+def upstream_refspecs(entry):
+    if base_is_fork_branch(entry):
+        return []
+    branch = base_branch(entry["base"])
+    return [branch_refspec(UPSTREAM_REMOTE, branch)] if branch else []
+
+
 def ensure_upstream_pr_refs(path, entry):
     """Fetch each upstream PR head into the local ref integrate.py merges."""
-    for number in entry.get("upstream_prs", []):
-        ref = upstream_pr_ref(number)
-        run(["git", "-C", path, "fetch", "--no-tags", "--force",
-             UPSTREAM_REMOTE, f"+refs/pull/{number}/head:{ref}"])
-        print(f"   {entry['name']}: upstream PR #{number} -> {ref}")
+    refspecs = [pr_refspec(number) for number in entry.get("upstream_prs", [])]
+    if not refspecs:
+        return
+    fetch_shallow(path, entry, UPSTREAM_REMOTE, refspecs)
+    for number in entry["upstream_prs"]:
+        print(f"   {entry['name']}: upstream PR #{number} -> {upstream_pr_ref(number)}")
 
 
 def ensure_tracking_branch(path, entry, branch):
@@ -253,22 +286,25 @@ def clone_fork(ws, entry):
         raise Fail(f"{entry['path']} exists but is not a git repository")
     print(f"clone {entry['name']} -> {entry['path']}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    run(["git", "clone", "--origin", FORK_REMOTE, entry["fork_url"], path])
-    add_remote_if_missing(path, UPSTREAM_REMOTE, entry["upstream_url"])
-    run(["git", "-C", path, "fetch", FORK_REMOTE])
-    run(["git", "-C", path, "fetch", UPSTREAM_REMOTE])
+    # `git init` + narrow shallow fetches, not `git clone`: a clone would first
+    # fetch the remote's default branch, which the manifest does not name.
+    run(["git", "init", "-q", str(path)])
+    add_remote_if_missing(path, FORK_REMOTE, entry["fork_url"], fork_refspecs(entry))
+    add_remote_if_missing(path, UPSTREAM_REMOTE, entry["upstream_url"],
+                          upstream_refspecs(entry))
+    fetch_shallow(path, entry, FORK_REMOTE, fork_refspecs(entry))
+    fetch_shallow(path, entry, UPSTREAM_REMOTE, upstream_refspecs(entry))
     ensure_upstream_pr_refs(path, entry)
-    for topic in entry["topics"]:
-        ensure_tracking_branch(path, entry, topic["branch"])
-    if base_is_fork_branch(entry):
-        ensure_tracking_branch(path, entry, entry["base"])
+    for branch in fork_branches(entry):
+        ensure_tracking_branch(path, entry, branch)
 
 
 def ensure_remotes(ws, entry):
     path = ws / entry["path"]
-    for name, url in ((FORK_REMOTE, entry["fork_url"]),
-                      (UPSTREAM_REMOTE, entry["upstream_url"])):
-        if add_remote_if_missing(path, name, url):
+    for name, url, refspecs in (
+            (FORK_REMOTE, entry["fork_url"], fork_refspecs(entry)),
+            (UPSTREAM_REMOTE, entry["upstream_url"], upstream_refspecs(entry))):
+        if add_remote_if_missing(path, name, url, refspecs):
             print(f"{entry['path']}: added remote {name}")
 
 
@@ -298,17 +334,27 @@ def sync_fork_branches(path, entry, force):
     the fork does not have are never discarded; `force` only resets an
     unchecked branch whose fork history was rewritten.
     """
-    run(["git", "-C", path, "fetch", "--prune", "--no-tags", FORK_REMOTE])
-    branches = [topic["branch"] for topic in entry["topics"]]
-    if base_is_fork_branch(entry) and entry["base"] not in branches:
-        branches.insert(0, entry["base"])
+    branches = fork_branches(entry)
+    fetch_shallow(path, entry, FORK_REMOTE,
+                  [branch_refspec(FORK_REMOTE, branch) for branch in branches])
     checked = checked_out_branches(path)
-    head_branch = git_out(path, "rev-parse", "--abbrev-ref", "HEAD")
+    head = subprocess.run(
+        ["git", "-C", str(path), "rev-parse", "--abbrev-ref", "HEAD"],
+        text=True, capture_output=True,
+    )
+    # A fresh `git init` has an unborn HEAD until a branch is checked out.
+    head_branch = head.stdout.strip() if head.returncode == 0 else None
     for branch in branches:
         remote = rev(path, f"refs/remotes/{FORK_REMOTE}/{branch}")
         if remote is None:
             raise Fail(f"{entry['name']}: fork has no branch {branch!r}")
         local = rev(path, f"refs/heads/{branch}")
+        if local is not None and local != remote:
+            # A cut history can make `merge-base --is-ancestor` answer wrongly,
+            # which would reset or fast-forward the branch in the wrong
+            # direction; refuse instead.
+            require_merge_base(path, entry, local, remote,
+                               f"{entry['name']}: {branch}")
         if local is None:
             run(["git", "-C", path, "branch", "--track", branch,
                  f"{FORK_REMOTE}/{branch}"])

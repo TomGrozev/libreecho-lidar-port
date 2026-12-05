@@ -43,6 +43,17 @@ def commit(repo: Path, name: str, body: str, message: str) -> str:
     return git_out(repo, 'rev-parse', 'HEAD')
 
 
+def commit_at(repo: Path, name: str, body: str, message: str, date: str) -> str:
+    (repo / name).write_text(body, encoding='utf-8')
+    git(repo, 'add', name)
+    subprocess.run(
+        ['git', '-C', str(repo), 'commit', '-q', '-m', message],
+        check=True, capture_output=True, text=True,
+        env=dict(os.environ, GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date),
+    )
+    return git_out(repo, 'rev-parse', 'HEAD')
+
+
 class AuditTest(unittest.TestCase):
     def setUp(self) -> None:
         self.integrate = load_integrate()
@@ -188,6 +199,7 @@ class UpstreamPrTest(unittest.TestCase):
             'path': 'work/forks/alpha',
             'integration_path': 'work/integration/alpha',
             'base': 'main',
+            'history_since': '2020-01-01',
             'upstream_prs': prs or [],
             'topics': [{'branch': branch} for branch in branches],
         }
@@ -252,7 +264,7 @@ class UpstreamPrTest(unittest.TestCase):
         upstream = self.ws / 'upstream.git'
         upstream.mkdir()
         git(upstream, 'init', '--bare', '-q')
-        git(self.repo, 'remote', 'add', 'upstream', str(upstream))
+        git(self.repo, 'remote', 'add', 'upstream', upstream.as_uri())
         git(self.repo, 'push', '-q', 'upstream', 'main:main',
             'refs/heads/upstream-pr/7:refs/pull/7/head')
         git(self.repo, 'switch', '-q', 'main')
@@ -273,8 +285,47 @@ class UpstreamPrTest(unittest.TestCase):
             self.rebuild(self.entry('feature/a', prs=[99]))
         self.assertFalse((self.ws / 'work/integration/alpha').exists())
 
+    def test_a_merge_base_beyond_the_boundary_fails_clearly(self) -> None:
+        src = self.ws / 'boundary-src'
+        src.mkdir()
+        git(src, 'init', '-q', '-b', 'main')
+        git(src, 'config', 'user.name', 'Test')
+        git(src, 'config', 'user.email', 'test@example.invalid')
+        git(src, 'config', 'commit.gpgsign', 'false')
+        old = commit_at(src, 'README', 'base\n', 'base', '2020-01-01T00:00:00Z')
+        commit_at(src, 'later.txt', 'later\n', 'advance base', '2026-06-01T00:00:00Z')
+        git(src, 'switch', '-q', '-c', 'feature/old', old)
+        commit_at(src, 'old.txt', 'old\n', 'old topic', '2026-06-01T00:00:00Z')
+        clone = self.ws / 'work/forks/shallow'
+        clone.parent.mkdir(parents=True, exist_ok=True)
+        clone.mkdir()
+        git(clone, 'init', '-q')
+        git(clone, 'remote', 'add', 'origin', src.as_uri())
+        subprocess.run(
+            ['git', '-C', str(clone), 'fetch', '--no-tags',
+             '--shallow-since=2026-03-01', 'origin',
+             '+refs/heads/main:refs/remotes/origin/main',
+             '+refs/heads/feature/old:refs/remotes/origin/feature/old'],
+            check=True, capture_output=True, text=True, env=os.environ,
+        )
+        git(clone, 'update-ref', 'refs/heads/main', 'refs/remotes/origin/main')
+        git(clone, 'update-ref', 'refs/heads/feature/old',
+            'refs/remotes/origin/feature/old')
+        entry = {
+            'name': 'shallow',
+            'path': 'work/forks/shallow',
+            'integration_path': 'work/integration/shallow',
+            'base': 'main',
+            'history_since': '2026-03-01',
+            'topics': [{'branch': 'feature/old'}],
+        }
+        with self.assertRaisesRegex(self.integrate.Fail,
+                                    r'history_since.*override'):
+            self.integrate.rebuild_repo(self.ws, entry, do_fetch=False)
+
     def lock(self, entry: dict) -> dict:
-        manifest = {'schema_version': 1, 'repos': [entry]}
+        manifest = {'schema_version': 1, 'history_since': '2020-01-01',
+                    'repos': [entry]}
         (self.ws / 'integration.json').write_text(json.dumps(manifest),
                                                    encoding='utf-8')
         built = self.rebuild(entry)
@@ -349,7 +400,8 @@ class ResolutionStoreTest(unittest.TestCase):
         }
 
     def manifest(self, entry: dict) -> dict:
-        doc = {'schema_version': 1, 'repos': [entry]}
+        doc = {'schema_version': 1, 'history_since': '2020-01-01',
+               'repos': [entry]}
         (self.ws / 'integration.json').write_text(json.dumps(doc), encoding='utf-8')
         return doc
 
