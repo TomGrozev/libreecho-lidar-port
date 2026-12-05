@@ -9,17 +9,7 @@
       "path": "work/forks/LibreEcho-Platform",
       "integration_path": "work/integration/LibreEcho-Platform",
       "base": "upstream/release/0.15.0",
-      "upstream_prs": [329, 330, 331, 332],
       "bases": {
-        "base/lidar-fixes": {
-          "upstream_prs": [329],
-          "branches": ["fix/test-lab-paths", "fix/cross-link-sysroot", "fix/ui-bundle-target",
-                       "feat/target-descriptor-fields",
-                       "feat/vendor-import-import-profile", "feat/image-control-plane",
-                       "fix/wifi-activate-before-profile-gate", "feat/radio-health-gate",
-                       "feat/audio-engine-build-flags", "feat/wpa-supplicant-build-config",
-                       "feat/audio-profile-harness"]
-        },
         "base/lidar-radio": {
           "branches": ["feature/lidar-support", "feat/radio-hooks"]
         }
@@ -29,14 +19,14 @@
         {"branch": "fix/test-lab-paths", "scope": "general"},
         {"branch": "fix/cross-link-sysroot", "scope": "general"},
         {"branch": "fix/ui-bundle-target", "scope": "general"},
-        {"branch": "fix/data-cleanup-keep-logs", "scope": "general"},
         {"branch": "fix/kernel-6.18-label", "scope": "general"},
         {"branch": "fix/airplay-session-marker", "scope": "general"},
-        {"branch": "fix/boot-hostname-fallback", "scope": "general"},
         {"branch": "feat/micro-wake-word", "scope": "general"},
         {"branch": "feat/target-descriptor-fields", "scope": "general"},
-        {"branch": "feat/vendor-import-import-profile", "scope": "general"},
-        {"branch": "feat/image-control-plane", "scope": "general"},
+        {"branch": "feat/vendor-import-import-profile", "scope": "general",
+         "base": "feat/target-descriptor-fields"},
+        {"branch": "feat/image-control-plane", "scope": "general",
+         "base": "feat/vendor-import-import-profile"},
         {"branch": "fix/wifi-activate-before-profile-gate", "scope": "general",
          "base": "feat/image-control-plane"},
         {"branch": "feat/radio-health-gate", "scope": "general",
@@ -45,7 +35,7 @@
         {"branch": "feat/audio-engine-build-flags", "scope": "general"},
         {"branch": "feat/wpa-supplicant-build-config", "scope": "general"},
         {"branch": "feat/audio-profile-harness", "scope": "general"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-fixes"},
+        {"branch": "feature/lidar-support", "scope": "lidar", "base": "feat/image-control-plane"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "base/lidar-radio"}
       ]
     },
@@ -56,11 +46,7 @@
       "path": "work/forks/LibreEcho-UI",
       "integration_path": "work/integration/LibreEcho-UI",
       "base": "upstream/release/0.15.0",
-      "upstream_prs": [577, 578, 579, 580, 581, 582],
       "bases": {
-        "base/wake-word": {
-          "upstream_prs": [577, 580]
-        },
         "base/lidar-support": {
           "branches": ["feat/audio-profile", "fix/audiod-pga-mute-gain", "fix/esphomed-mac-fallback",
                        "feat/target-hooks", "feat/about-device-table"]
@@ -71,13 +57,12 @@
         {"branch": "fix/buttond-privacy-latch", "scope": "general"},
         {"branch": "fix/timed-epoch", "scope": "general"},
         {"branch": "fix/config-import", "scope": "general"},
-        {"branch": "feat/wake-word-selection", "scope": "general", "base": "base/wake-word"},
+        {"branch": "feat/wake-word-selection", "scope": "general"},
         {"branch": "feat/audio-profile", "scope": "general"},
-        {"branch": "fix/audiod-pga-mute-gain", "scope": "general"},
+        {"branch": "fix/audiod-pga-mute-gain", "scope": "general", "base": "feat/audio-profile"},
         {"branch": "fix/esphomed-mac-fallback", "scope": "general"},
-        {"branch": "fix/mdns-hostname-refresh", "scope": "general"},
-        {"branch": "feat/target-hooks", "scope": "general"},
-        {"branch": "feat/about-device-table", "scope": "general"},
+        {"branch": "feat/target-hooks", "scope": "general", "base": "feat/audio-profile"},
+        {"branch": "feat/about-device-table", "scope": "general", "base": "feat/target-hooks"},
         {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-support"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
       ]
@@ -88,7 +73,7 @@
       "upstream_url": "https://github.com/aslater3/LibreEcho-Linux.git",
       "path": "work/forks/LibreEcho-Linux",
       "integration_path": "work/integration/LibreEcho-Linux",
-      "base": "upstream/feature/linux-6.18-0.15",
+      "base": "upstream/release/0.15.0",
       "bases": {
         "base/lidar-fixes": {
           "branches": ["fix/aic32x4", "fix/musb-fixes", "fix/amz-privacy-style",
@@ -105,8 +90,6 @@
         {"branch": "feat/amz-privacy-state-line", "scope": "general",
          "base": "fix/amz-privacy-style"},
         {"branch": "fix/mt8163-consys-build-contract", "scope": "general"},
-        {"branch": "fix/mt8163-arch-timer-always-on", "scope": "general"},
-        {"branch": "fix/mt8163-amznspi-worker", "scope": "general"},
         {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-fixes"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
       ]
@@ -118,38 +101,17 @@
       "path": "work/forks/LibreEcho",
       "integration_path": "work/integration/LibreEcho",
       "base": "upstream/release/0.15.0",
-      "upstream_prs": [333, 395, 396, 397, 399],
-      "bases": {
-        "base/target-contracts": {
-          "upstream_prs": [396, 399]
-        },
-        "base/build-container": {
-          "upstream_prs": [395, 397]
-        },
-        "lidar-base": {
-          "upstream_prs": [396, 399, 333],
-          "branches": ["fix/build-target-contracts-6.18-dtb", "feat/multi-target-release-tooling",
-                       "feat/release-target-gate", "feat/release-donor-asset-gate",
-                       "feat/build-private-source-offers",
-                       "fix/build-service-profile-after-cli", "fix/install-verify-geometry-before-format",
-                       "fix/ui-cache-key-target"]
-        }
-      },
+      "upstream_prs": [333],
       "in_ota": true,
       "topics": [
         {"branch": "feat/micro-wake-word", "scope": "general"},
-        {"branch": "feat/build-container", "scope": "general", "base": "base/build-container"},
+        {"branch": "feat/build-container", "scope": "general"},
         {"branch": "fix/release-notes-kernel-base", "scope": "general"},
-        {"branch": "fix/build-target-contracts-6.18-dtb", "scope": "general", "base": "base/target-contracts"},
-        {"branch": "feat/multi-target-release-tooling", "scope": "general", "base": "fix/build-target-contracts-6.18-dtb"},
-        {"branch": "feat/release-target-gate", "scope": "general"},
         {"branch": "feat/release-donor-asset-gate", "scope": "general"},
         {"branch": "feat/build-private-source-offers", "scope": "general"},
         {"branch": "fix/build-service-profile-after-cli", "scope": "general"},
-        {"branch": "fix/install-verify-geometry-before-format", "scope": "general"},
         {"branch": "fix/ui-cache-key-target", "scope": "general"},
-        {"branch": "fix/inputs-source-fallbacks", "scope": "general"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "lidar-base"},
+        {"branch": "feature/lidar-support", "scope": "lidar"},
         {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
       ]
     },

@@ -53,8 +53,8 @@ meant to touch radar_puffin or biscuit is a shared fix in its own PR. See
 - Also add `Release impact:` and `Release note:` lines, as in #405 and #406.
 - Every PR targets the base branch named for its repository in
   [integration.json](../../integration.json): `upstream/release/0.15.0` for LibreEcho,
-  LibreEcho-Platform and LibreEcho-UI; `upstream/feature/linux-6.18-0.15` for
-  LibreEcho-Linux; `upstream/main` for LibreEcho-Installer-Web, kaeru and
+  LibreEcho-Platform, LibreEcho-UI and LibreEcho-Linux; `upstream/main` for
+  LibreEcho-Installer-Web, kaeru and
   amonet-koboreru; `upstream/mt8163-echo-show` for amonet. The kaeru, amonet and
   amonet-koboreru forks carry no upstream pull requests; none are planned. Each upstream
   PR keeps Tom as author or co-author

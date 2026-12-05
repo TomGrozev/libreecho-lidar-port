@@ -60,8 +60,9 @@ Terms are in [GLOSSARY.md](GLOSSARY.md). The rules that apply to every hardware 
 ## Forks and pull requests
 
 The port lives in one branch per fix on my GitHub forks: each fix has its own
-`fix/<area>-<short>` branch, manifest entry and pull request, and the Lidar topics sit on
-the local `base/lidar-fixes` merge ref in the Platform and Linux forks. The merge order and
+`fix/<area>-<short>` branch, manifest entry and pull request. The Lidar topics sit on the
+local merge refs `base/lidar-support` (UI) and `base/lidar-fixes` (Linux), or straight on
+the fix branches they need (Platform). The merge order and
 the upstream pull-request dependencies are in [integration.json](integration.json) and
 [docs/agents/integration-and-builds.md](docs/agents/integration-and-builds.md). Upstream
 adoption is tracked in aslater3/LibreEcho#394, and the upstream pull requests are open;
@@ -71,10 +72,10 @@ chain. [docs/plan.md](docs/plan.md), Phase 8, records the earlier stacked plan.
 
 | Fork | Upstream | Upstream PRs it sits on |
 | --- | --- | --- |
-| [LibreEcho](https://github.com/TomGrozev/LibreEcho) | [aslater3/LibreEcho](https://github.com/aslater3/LibreEcho) | #333, #395, #396, #397, #399 |
-| [LibreEcho-Platform](https://github.com/TomGrozev/LibreEcho-Platform) | [aslater3/LibreEcho-Platform](https://github.com/aslater3/LibreEcho-Platform) | #329 to #332 |
-| [LibreEcho-UI](https://github.com/TomGrozev/LibreEcho-UI) | [aslater3/LibreEcho-UI](https://github.com/aslater3/LibreEcho-UI) | #577 to #582 |
-| [LibreEcho-Linux](https://github.com/TomGrozev/LibreEcho-Linux) | [aslater3/LibreEcho-Linux](https://github.com/aslater3/LibreEcho-Linux) | none; the base is `upstream/feature/linux-6.18-0.15` (the Linux PR #20 branch) |
+| [LibreEcho](https://github.com/TomGrozev/LibreEcho) | [aslater3/LibreEcho](https://github.com/aslater3/LibreEcho) | #333 |
+| [LibreEcho-Platform](https://github.com/TomGrozev/LibreEcho-Platform) | [aslater3/LibreEcho-Platform](https://github.com/aslater3/LibreEcho-Platform) | none; #329 to #332 landed on `release/0.15.0` |
+| [LibreEcho-UI](https://github.com/TomGrozev/LibreEcho-UI) | [aslater3/LibreEcho-UI](https://github.com/aslater3/LibreEcho-UI) | none; #577 to #582 landed on `release/0.15.0` |
+| [LibreEcho-Linux](https://github.com/TomGrozev/LibreEcho-Linux) | [aslater3/LibreEcho-Linux](https://github.com/aslater3/LibreEcho-Linux) | none; the base is `upstream/release/0.15.0` |
 | [LibreEcho-Installer-Web](https://github.com/TomGrozev/LibreEcho-Installer-Web) | [aslater3/LibreEcho-Installer-Web](https://github.com/aslater3/LibreEcho-Installer-Web) | conflicts with upstream #15; unchanged |
 | [kaeru](https://github.com/TomGrozev/kaeru) | upstream Kaeru | none planned |
 | [amonet](https://github.com/TomGrozev/amonet) | upstream Amonet | none planned; the chain writer and BROM payload are built from source |

@@ -76,7 +76,7 @@ and PR.
 | --- | --- |
 | `fix/<area>-<short>` | One fix per branch. It needs its own manifest entry and its own PR, so it can merge before or without the rest. |
 | `feat/<name>` | A general feature that is not Lidar-specific. It needs its own manifest entry and its own PR. |
-| `feature/lidar-support` | Lidar work, experimental. In Platform and Linux it stacks on the generated `base/lidar-fixes`; in UI on the generated `base/lidar-support`; in LibreEcho on the generated `lidar-base`; in Installer-Web on `fix/install-hide-unaccepted-boards`. Its manifest `topics` entry sets `base` to that branch. |
+| `feature/lidar-support` | Lidar work, experimental. In Platform it stacks on `feat/image-control-plane`; in UI on the generated `base/lidar-support`; in Linux on the generated `base/lidar-fixes`; in LibreEcho on the repo base; in Installer-Web on `fix/install-hide-unaccepted-boards`. Its manifest `topics` entry sets `base` when it is not the repo base. |
 | `feat/lidar-radio` | Thread/Zigbee radio work, stacked on `feature/lidar-support` and merged after it. In Platform it sits on the generated `base/lidar-radio`, a merge of `feature/lidar-support` and `feat/radio-hooks`; in UI, LibreEcho and Linux it stacks directly on `feature/lidar-support`. It is its own later PR, not part of the first stack. |
 
 ### Generated base branches
@@ -102,29 +102,19 @@ branch name, with the parts to merge onto the repo's `base`:
 
 - `upstream_prs`: upstream PR heads merged first (fetched like the repo's other PRs).
 - `branches`: local fix branches merged next, in order.
-- Platform's `base/lidar-fixes` merges PRs #329 to #332, then `fix/test-lab-paths`,
-  `fix/cross-link-sysroot`, `fix/ui-bundle-target`, `feat/target-descriptor-fields`,
-  `feat/vendor-import-import-profile`, `feat/image-control-plane`,
-  `fix/wifi-activate-before-profile-gate`, `feat/radio-health-gate`,
-  `feat/audio-engine-build-flags`, `feat/wpa-supplicant-build-config` and
-  `feat/audio-profile-harness`. Its `base/lidar-radio` merges
-  `feature/lidar-support` and `feat/radio-hooks` and is the base for
-  `feat/lidar-radio`.
+- Platform's `base/lidar-radio` merges `feature/lidar-support` and `feat/radio-hooks`
+  and is the base for `feat/lidar-radio`. Platform's Lidar branch has no fix base: it
+  stacks on the `feat/target-descriptor-fields`, `feat/vendor-import-import-profile`,
+  `feat/image-control-plane` chain, and the other fix branches join it in the
+  integration branch.
 - UI's `base/lidar-support` merges `feat/audio-profile`,
   `fix/audiod-pga-mute-gain`, `fix/esphomed-mac-fallback`, `feat/target-hooks`
   and `feat/about-device-table`.
-  Its `base/wake-word` (PRs #577, #580) carries `feat/wake-word-selection`.
-- Linux's `base/lidar-fixes` merges `fix/aic32x4`, `fix/musb-fixes` and
-  `fix/amz-privacy-style`.
-- LibreEcho's `lidar-base` merges PRs #396, #399 and #333, then the eight release,
-  build and installer branches: `fix/build-target-contracts-6.18-dtb`,
-  `feat/multi-target-release-tooling`, `feat/release-target-gate`,
-  `feat/release-donor-asset-gate`, `feat/build-private-source-offers`,
-  `fix/build-service-profile-after-cli`, `fix/install-verify-geometry-before-format` and
-  `fix/ui-cache-key-target`. Its `base/target-contracts` merges
-  PRs #396 and #399 and is the base for `fix/build-target-contracts-6.18-dtb`;
-  `base/build-container` merges PRs #395 and #397 and is the base for
-  `feat/build-container`.
+  `feat/wake-word-selection` sits on `release/0.15.0`.
+- Linux's `base/lidar-fixes` merges `fix/aic32x4`, `fix/musb-fixes`,
+  `fix/amz-privacy-style` and `feat/amz-privacy-state-line`.
+- LibreEcho declares no base. Its `feature/lidar-support` stacks on `release/0.15.0`
+  directly.
 - Installer-Web declares no base. Its `feature/lidar-support` stacks on
   `fix/install-hide-unaccepted-boards`.
 
@@ -355,10 +345,10 @@ each PR head, and `check-lock` verifies it. The manifest pins:
 
 | Repo | Base | Upstream PRs, in merge order |
 | --- | --- | --- |
-| LibreEcho-Platform | `upstream/release/0.15.0` | #329, #330, #331, #332; the Lidar topic sits on `base/lidar-fixes`, which includes #329 |
-| LibreEcho-UI | `upstream/release/0.15.0` | #577, #578, #579, #580, #581, #582; `feat/wake-word-selection` sits on the generated `base/wake-word`, a merge of #577 and #580 |
-| LibreEcho | `upstream/release/0.15.0` | #333, #395, #396, #397, #399; `feat/micro-wake-word` sits on `release/0.15.0`; `feat/build-container` on the generated `base/build-container`, a merge of #395 and #397; `fix/build-target-contracts-6.18-dtb` on `base/target-contracts`, a merge of #396 and #399; the Lidar topic on the generated `lidar-base`, a merge of #396, #399 and #333 |
-| LibreEcho-Linux | `upstream/feature/linux-6.18-0.15` | none; the Lidar topic sits on `base/lidar-fixes`, which starts from this base |
+| LibreEcho-Platform | `upstream/release/0.15.0` | none; the Lidar topic sits on `feat/image-control-plane`, and `feat/lidar-radio` on the generated `base/lidar-radio` |
+| LibreEcho-UI | `upstream/release/0.15.0` | none; the Lidar topic sits on the generated `base/lidar-support` |
+| LibreEcho | `upstream/release/0.15.0` | #333; every topic, the Lidar one included, sits on `release/0.15.0` or on another topic |
+| LibreEcho-Linux | `upstream/release/0.15.0` | none; the Lidar topic sits on `base/lidar-fixes`, which starts from this base |
 
 `amonet-koboreru` stays downstream. Its upstream `AGENTS.md` requires `SLOPWARE:` markers
 on commits, issues and pull requests made by an LLM, so the owner keeps the Koboreru
@@ -390,9 +380,11 @@ entry point and runs `git push` on every manifest topic and on the port's `main`
 2. Commit the fix there.
 3. Add the branch to the repository's `topics` in `integration.json` with
    `"scope": "general"`, in merge order.
-4. If Platform or Linux Lidar needs the fix, add the fix branch to that repository's
-   `bases.base/lidar-fixes.branches` in `integration.json`, then run `rebuild`; the
-   generated base merges it and `feature/lidar-support` stays stacked on the base.
+4. If the Lidar branch needs the fix, add the fix branch to the generated base it stacks
+   on (`bases.base/lidar-fixes.branches` in Linux, `bases.base/lidar-support.branches`
+   in UI) in `integration.json`, then run `rebuild`; the generated base merges it and
+   `feature/lidar-support` stays stacked on the base. Platform and LibreEcho have no
+   Lidar fix base: rebase `feature/lidar-support` onto the fix branch and set its `base`.
 5. Run `integrate.py status`, then `rebuild`, then `check-lock`.
 
 ### Add a Lidar change
@@ -400,9 +392,8 @@ entry point and runs `git push` on every manifest topic and on the port's `main`
 1. Commit on `feature/lidar-support` in the fork.
 2. Run `integrate.py rebuild <repo>` and `check-lock`. The branch is already in the
    manifest, so the merge order does not change.
-3. When the change needs a general fix, add the fix on its own `fix/*` branch, put it in
-   that repository's `bases.base/lidar-fixes.branches` in `integration.json`, and rerun
-   `rebuild`; never merge into the generated base by hand.
+3. When the change needs a general fix, add the fix on its own `fix/*` branch and wire it
+   in as in step 4 of "Add a fix"; never merge into a generated base by hand.
 
 ### Add a new feat/* topic
 
