@@ -32,7 +32,7 @@ jobs:
     runs-on: arc-libreecho
     timeout-minutes: 180
     container:
-      image: ghcr.io/tomgrozev/libreecho-build@sha256:eec99eebddb47e496f51dacd5b9281e8dc9173999763f23fa71935c5e4756510
+      image: ghcr.io/tomgrozev/libreecho-build@sha256:954e2bdd54ef9e0f16b410d466f85b355dd9204b29fc49de8c5f006884bec0a1
     defaults:
       run:
         shell: bash

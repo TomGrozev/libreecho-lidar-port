@@ -3,7 +3,8 @@
   "builds_dir": "work/builds",
   "build_image": {
     "name": "ghcr.io/tomgrozev/libreecho-build",
-    "digest": "sha256:eec99eebddb47e496f51dacd5b9281e8dc9173999763f23fa71935c5e4756510"
+    "digest": "sha256:954e2bdd54ef9e0f16b410d466f85b355dd9204b29fc49de8c5f006884bec0a1",
+    "inputs": "28efd6d0652a7a1faa0bbcf49dfa89953dbead2f31c69082551cf4d99300730d"
   },
   "values": {
     "target": "lidar",
