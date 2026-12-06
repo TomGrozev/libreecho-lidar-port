@@ -11,6 +11,8 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **amonet**: The MT8163-era boot-chain exploit toolkit LibreEcho used on earlier models.
   **Koboreru** is its MT8167 successor: a payload loaded through a signed preloader that
   patches the chain in RAM.
+- **barge-in**: Saying the wake word while the device speaks or a timer rings. The sound
+  stops and the device listens for a new request.
 - **chain directory**: The owner-built boot-chain input. It holds Kaeru
   (`lidar-kaeru.bin`), Koboreru (`tee-payload.bin`), the 2019 preloader
   (`preloader.img`) and the Amonet chain-writer tree. Kaeru and Koboreru are built locally
@@ -98,6 +100,8 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
   after Kaeru is installed, `expdb` is never written or erased again.
 - **Sendspin**: The streaming-audio protocol LibreEcho's Music Assistant player uses. The
   engine stages (`sendspin_stage()`, `render_period()`) appear in audio-engine records.
+- **self-wake**: A wake caused by the device's own playback rather than a person saying the
+  wake word.
 - **tee1 / TEE**: The trusted-execution-environment image (ATF plus OP-TEE). tee1 sits in its
   own partition; its header lies outside the preloader's signature, which is what Koboreru
   loads first.
@@ -109,5 +113,8 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **UART**: A serial console. Lidar exposes no UART that can recover a bad boot-chain write.
 - **UDC** (USB device controller): The gadget-side controller the kernel binds functions to
   (on Lidar, MUSB). UDC rebind behaviour recurs in the adb stability work.
+- **voice log**: The record of recent wakes and voice turns, one record per turn, grouped by
+  conversation, including wakes that never became a turn. It is kept in RAM on the device
+  and shown on the Voice log page of the web UI.
 - **WMT**: MediaTek's Wireless Management Tool control channel over `/dev/stpwmt`, which the
   MT8163 Bluetooth bring-up uses. The Lidar mainline path skips it.
