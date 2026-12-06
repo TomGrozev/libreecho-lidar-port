@@ -1,0 +1,1520 @@
+4,9229,26734623690,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9230,26734721375,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9231,26734861149,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9232,26734964271,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9233,26735113764,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9234,26735216161,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9235,26735611178,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,9236,26735611853,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,9237,26735622889,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+6,9238,26738217551,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9239,26741218223,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06af9e00] WIDX:PID[5:34] Status[0]
+6,9240,26753717716,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9241,26759947688,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b2a300] WIDX:PID[5:35] Status[0]
+4,9242,26767842246,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b44000] WIDX:PID[5:36] Status[0]
+6,9243,26769217854,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9244,26784718034,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9245,26794727275,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0e300] WIDX:PID[5:37] Status[0]
+6,9246,26800218236,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9247,26815718400,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9248,26819338374,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0287a000] WIDX:PID[5:38] Status[0]
+4,9249,26821092239,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b45400] WIDX:PID[5:39] Status[0]
+6,9250,26831218534,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9251,26846718698,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9252,26847714413,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023cec00] WIDX:PID[5:40] Status[0]
+6,9253,26862218842,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9254,26874338237,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x028cc000] WIDX:PID[5:41] Status[0]
+6,9255,26877719049,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9256,26880522474,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x168d2b00] WIDX:PID[5:42] Status[0]
+6,9257,26893219242,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9258,26900962250,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x027b9100] WIDX:PID[5:43] Status[0]
+6,9259,26908719411,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9260,26924219559,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9261,26925282267,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0ee00] WIDX:PID[5:44] Status[0]
+6,9262,26939719731,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9263,26939914714,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0da00] WIDX:PID[5:45] Status[0]
+4,9264,26950370144,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x03631d00] WIDX:PID[5:46] Status[0]
+6,9265,26955219905,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9266,26970720091,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9267,26974694309,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02397700] WIDX:PID[5:47] Status[0]
+6,9268,26986220271,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9269,26999271738,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02a4c400] WIDX:PID[5:48] Status[0]
+4,9270,26999306533,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b45c00] WIDX:PID[5:49] Status[0]
+6,9271,27001720455,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9272,27017220653,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9273,27023843800,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07ea1a00] WIDX:PID[5:50] Status[0]
+6,9274,27032720839,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9275,27035617250,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,9276,27035617341,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,9277,27035617452,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,9278,27035617541,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,9279,27035723654,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9280,27036218179,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9281,27036319451,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9282,27036378765,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9283,27036378915,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9284,27036378996,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9285,27036379073,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9286,27036379183,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9287,27036379262,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9288,27036381949,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9289,27036382084,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9290,27036382165,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9291,27036382240,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9292,27036382349,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9293,27036382429,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9294,27036465903,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9295,27036568430,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9296,27036623950,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9297,27036624088,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9298,27036624156,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9299,27036624222,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9300,27036624317,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9301,27036624384,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9302,27036652812,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9303,27036756079,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9304,27037287789,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9305,27037390742,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9306,27037530457,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9307,27037633574,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9308,27037773327,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9309,27037876550,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9310,27038016138,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9311,27038119208,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9312,27038607708,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9313,27038710101,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9314,27038850692,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9315,27038953849,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9316,27039093598,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9317,27039196689,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9318,27039336539,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9319,27039439765,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9320,27039579371,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9321,27039683754,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9322,27039822444,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9323,27039925664,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9324,27040065433,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9325,27040168633,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9326,27040308417,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9327,27040411644,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9328,27040551368,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9329,27040656326,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9330,27040794586,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9331,27040897776,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9332,27041363425,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9333,27041466645,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9334,27041595514,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,9335,27041596231,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,9336,27041607764,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9337,27047914020,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b44200] WIDX:PID[5:51] Status[0]
+6,9338,27048220982,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9339,27060757803,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b49700] WIDX:PID[5:52] Status[0]
+6,9340,27063721173,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9341,27072485016,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b47b00] WIDX:PID[5:53] Status[0]
+6,9342,27079221375,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9343,27094721574,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9344,27097061295,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02397d00] WIDX:PID[5:54] Status[0]
+6,9345,27110221746,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9346,27120142509,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02274200] WIDX:PID[5:55] Status[0]
+4,9347,27121644889,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06ae2300] WIDX:PID[5:56] Status[0]
+6,9348,27125721896,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9349,27141222092,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9350,27146213543,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0f000] WIDX:PID[5:57] Status[0]
+6,9351,27156722284,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9352,27161100837,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02a4cf00] WIDX:PID[5:58] Status[0]
+4,9353,27170787294,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b46d00] WIDX:PID[5:59] Status[0]
+6,9354,27172222454,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9355,27182090423,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06af9800] WIDX:PID[5:60] Status[0]
+6,9356,27187722607,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9357,27203222800,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9358,27218722986,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9359,27219939126,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02a4c200] WIDX:PID[5:61] Status[0]
+4,9360,27221524061,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0361fd00] WIDX:PID[5:62] Status[0]
+6,9361,27234223176,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9362,27242762282,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0fc00] WIDX:PID[5:63] Status[0]
+6,9363,27249723339,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9364,27265223479,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9365,27269346115,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x1690af00] WIDX:PID[5:64] Status[0]
+6,9366,27280723603,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9367,27281418519,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b47f00] WIDX:PID[5:65] Status[0]
+6,9368,27296223773,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9369,27302418569,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07ea1300] WIDX:PID[5:66] Status[0]
+6,9370,27311723982,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9371,27320290263,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0ed00] WIDX:PID[5:67] Status[0]
+6,9372,27327224164,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9373,27341322522,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06ac8a00] WIDX:PID[5:68] Status[0]
+4,9374,27341607980,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,9375,27341608101,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,9376,27341608262,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,9377,27341608391,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,9378,27341715085,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9379,27342242644,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9380,27342345248,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9381,27342379666,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9382,27342379818,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9383,27342379900,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9384,27342379978,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9385,27342380082,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9386,27342380139,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9387,27342382927,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9388,27342383056,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9389,27342383137,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9390,27342383212,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9391,27342383323,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9392,27342383402,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9393,27342455741,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9394,27342558282,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9395,27342598053,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9396,27342598203,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9397,27342598284,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9398,27342598361,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9399,27342598471,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9400,27342598551,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9401,27342603778,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9402,27342603930,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9403,27342604012,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9404,27342604089,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9405,27342604199,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9406,27342604278,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+6,9407,27342724343,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9408,27343041469,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9409,27343144720,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9410,27343284158,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9411,27343386609,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9412,27343875597,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9413,27343978826,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9414,27344118466,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9415,27344220896,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9416,27344710187,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9417,27344813364,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9418,27344953047,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9419,27345056362,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9420,27345196319,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9421,27345299449,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9422,27345439276,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9423,27345542340,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9424,27345682180,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9425,27345784833,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9426,27345925411,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9427,27346027649,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9428,27346168143,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9429,27346270573,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9430,27346772476,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9431,27346875664,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9432,27347016566,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9433,27347119785,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9434,27347248902,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,9435,27347249525,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,9436,27347263724,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+6,9437,27358224534,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9438,27362318613,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023ce200] WIDX:PID[5:69] Status[0]
+4,9439,27369700496,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x076a5d00] WIDX:PID[5:70] Status[0]
+6,9440,27373724722,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9441,27389224910,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9442,27401226047,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02188800] WIDX:PID[5:71] Status[0]
+6,9443,27404725101,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9444,27420225269,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9445,27420898217,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b24600] WIDX:PID[5:72] Status[0]
+6,9446,27435725389,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9447,27451225550,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9448,27466725729,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9449,27472102306,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x1690a900] WIDX:PID[5:73] Status[0]
+6,9450,27482225905,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9451,27482638515,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02a86000] WIDX:PID[5:74] Status[0]
+6,9452,27497726064,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9453,27513226182,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9454,27523302765,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x16b57700] WIDX:PID[5:75] Status[0]
+6,9455,27528726303,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9456,27544078311,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0ce00] WIDX:PID[5:76] Status[0]
+6,9457,27544226423,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9458,27559726562,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9459,27562214799,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02d78000] WIDX:PID[5:77] Status[0]
+6,9460,27575226727,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9461,27590726850,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9462,27601122332,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x164f0900] WIDX:PID[5:78] Status[0]
+4,9463,27602185489,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x01936000] WIDX:PID[5:79] Status[0]
+6,9464,27606226982,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9465,27621727171,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9466,27637227361,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9467,27640290267,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02397d00] WIDX:PID[5:80] Status[0]
+4,9468,27647257122,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,9469,27647257242,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,9470,27647257397,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,9471,27647257528,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,9472,27647363484,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9473,27647864424,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9474,27647967725,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9475,27648027010,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9476,27648027110,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9477,27648027159,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9478,27648027205,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9479,27648027272,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9480,27648027319,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9481,27648030365,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9482,27648030498,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9483,27648030579,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9484,27648030653,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9485,27648030782,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9486,27648030863,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9487,27648114202,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9488,27648216970,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9489,27648355146,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9490,27648458317,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9491,27648568857,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9492,27648671349,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9493,27648809655,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9494,27648912847,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9495,27648998523,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9496,27649101372,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9497,27649589992,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9498,27649692439,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9499,27649832852,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9500,27649936047,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9501,27650075794,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9502,27650178952,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9503,27650667362,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9504,27650769835,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9505,27650910322,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9506,27651013569,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9507,27651153698,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9508,27651259646,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9509,27651396621,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9510,27651499844,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9511,27651989636,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9512,27652092720,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9513,27652232700,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9514,27652335823,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9515,27652475604,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9516,27652578683,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+6,9517,27652727573,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9518,27652733240,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9519,27652836429,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9520,27652976171,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9521,27653079351,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9522,27653219151,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9523,27653322372,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9524,27653386120,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9525,27653489369,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9526,27653618145,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,9527,27653618828,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,9528,27653629935,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9529,27662861325,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x160c7a00] WIDX:PID[5:81] Status[0]
+6,9530,27668227736,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9531,27679202306,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023cad00] WIDX:PID[5:82] Status[0]
+6,9532,27683727873,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9533,27699228051,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9534,27714728256,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9535,27718626265,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0cc00] WIDX:PID[5:83] Status[0]
+4,9536,27728393201,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0361f800] WIDX:PID[5:84] Status[0]
+6,9537,27730228458,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9538,27745728620,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9539,27759590217,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x160c7200] WIDX:PID[5:85] Status[0]
+6,9540,27761228737,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9541,27776728883,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9542,27787788783,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02188200] WIDX:PID[5:86] Status[0]
+6,9543,27792229079,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9544,27799778191,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x028cc900] WIDX:PID[5:87] Status[0]
+6,9545,27807729270,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9546,27823229459,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9547,27835362181,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x168b3300] WIDX:PID[5:88] Status[0]
+6,9548,27838729650,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9549,27847944852,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02274200] WIDX:PID[5:89] Status[0]
+6,9550,27854229824,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9551,27869730005,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9552,27872227240,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b43c00] WIDX:PID[5:90] Status[0]
+6,9553,27885230168,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9554,27900730310,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9555,27909099050,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x076b8600] WIDX:PID[5:91] Status[0]
+6,9556,27916230505,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9557,27925004844,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07e1ec00] WIDX:PID[5:92] Status[0]
+6,9558,27931730685,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9559,27945954293,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02a4c100] WIDX:PID[5:93] Status[0]
+6,9560,27947230831,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9561,27953626909,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,9562,27953627008,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,9563,27953627114,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,9564,27953627205,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,9565,27953733875,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9566,27954273216,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9567,27954375798,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9568,27954487103,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9569,27954590041,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9570,27954644539,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9571,27954644695,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9572,27954644777,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9573,27954644854,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9574,27954644965,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9575,27954645044,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9576,27954651730,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9577,27954651861,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9578,27954651941,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9579,27954652016,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9580,27954652125,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9581,27954652205,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9582,27954654925,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9583,27954655052,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9584,27954655132,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9585,27954655207,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9586,27954655318,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9587,27954655397,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9588,27954690551,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9589,27954793672,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9590,27955289939,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9591,27955393150,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9592,27955532871,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9593,27955636028,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9594,27955775784,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9595,27955878972,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9596,27956019760,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9597,27956122802,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9598,27956262766,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9599,27956365969,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9600,27956854413,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9601,27956957634,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9602,27957097348,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9603,27957200821,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9604,27957340380,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9605,27957443656,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9606,27957583256,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9607,27957686474,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9608,27957827704,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9609,27957929370,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9610,27958069148,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9611,27958172375,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9612,27958315723,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9613,27958415586,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9614,27958907743,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9615,27959007341,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9616,27959121649,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9617,27959224896,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9618,27959364480,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9619,27959467673,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9620,27959607423,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9621,27959710575,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9622,27959858362,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9623,27959961634,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9624,27960090385,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,9625,27960090976,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,9626,27960102114,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+6,9627,27962730963,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9628,27978231139,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9629,27981798213,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0361f700] WIDX:PID[5:94] Status[0]
+6,9630,27993731318,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9631,28009231538,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9632,28011025225,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06af9d00] WIDX:PID[5:95] Status[0]
+4,9633,28016610190,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x161e9600] WIDX:PID[5:96] Status[0]
+6,9634,28024731724,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9635,28040231929,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9636,28043530794,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0c400] WIDX:PID[5:97] Status[0]
+4,9637,28051682186,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x168d2300] WIDX:PID[5:98] Status[0]
+6,9638,28055732137,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9639,28071232302,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9640,28080648327,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b47600] WIDX:PID[5:99] Status[0]
+4,9641,28086242176,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0fa00] WIDX:PID[5:100] Status[0]
+6,9642,28086732438,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9643,28101898696,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x166c4900] WIDX:PID[5:101] Status[0]
+6,9644,28102232603,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9645,28117732748,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9646,28121062338,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0ee00] WIDX:PID[5:102] Status[0]
+6,9647,28133232935,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9648,28140808374,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06975b00] WIDX:PID[5:103] Status[0]
+6,9649,28148733126,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9650,28149730245,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b2a500] WIDX:PID[5:104] Status[0]
+4,9651,28162311998,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x164f0000] WIDX:PID[5:105] Status[0]
+6,9652,28164233317,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9653,28178402225,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x01936a00] WIDX:PID[5:106] Status[0]
+6,9654,28179733516,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9655,28195233680,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9656,28200971271,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02a86f00] WIDX:PID[5:107] Status[0]
+4,9657,28207330843,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x16b67500] WIDX:PID[5:108] Status[0]
+6,9658,28210733815,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9659,28222479356,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x027f1700] WIDX:PID[5:109] Status[0]
+6,9660,28226233988,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9661,28235746799,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b44200] WIDX:PID[5:110] Status[0]
+6,9662,28241734161,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9663,28257234318,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9664,28260099898,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,9665,28260100013,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,9666,28260100161,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,9667,28260100295,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,9668,28260207289,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9669,28260729903,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9670,28260833150,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9671,28260867776,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9672,28260867933,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9673,28260868014,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9674,28260868091,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9675,28260868200,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9676,28260868279,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9677,28260868493,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9678,28260868612,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9679,28260868693,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9680,28260868766,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9681,28260868876,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9682,28260868956,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9683,28260942577,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9684,28261045478,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9685,28261164311,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9686,28261171399,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b2b200] WIDX:PID[5:111] Status[0]
+4,9687,28261266642,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9688,28261339089,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9689,28261442114,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9690,28262003572,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9691,28262106732,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9692,28262246474,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9693,28262349639,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9694,28262489322,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9695,28262592516,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9696,28262733101,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9697,28262835658,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9698,28262975333,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9699,28263078537,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9700,28263218321,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9701,28263321694,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9702,28263461306,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9703,28263564495,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9704,28263704460,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9705,28263806688,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9706,28263947347,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9707,28264050462,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9708,28264190195,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9709,28264293484,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9710,28264782157,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9711,28264793777,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b45e00] WIDX:PID[5:112] Status[0]
+4,9712,28264885497,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9713,28265025043,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9714,28265128294,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9715,28265268023,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9716,28265371214,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9717,28265511777,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9718,28265614207,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9719,28265709542,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9720,28265812033,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9721,28266231031,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,9722,28266231724,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,9723,28266242768,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+6,9724,28272734513,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9725,28282632408,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023d3d00] WIDX:PID[5:113] Status[0]
+6,9726,28288234703,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9727,28293871753,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b44400] WIDX:PID[5:114] Status[0]
+6,9728,28303734890,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9729,28319235052,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9730,28322530186,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b23500] WIDX:PID[5:115] Status[0]
+6,9731,28334735242,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9732,28340748476,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02274700] WIDX:PID[5:116] Status[0]
+6,9733,28350235429,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9734,28351202243,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06975200] WIDX:PID[5:117] Status[0]
+6,9735,28365735639,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9736,28379874247,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b24900] WIDX:PID[5:118] Status[0]
+6,9737,28381235826,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9738,28396735992,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9739,28400136298,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x01936200] WIDX:PID[5:119] Status[0]
+4,9740,28409570204,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x03631700] WIDX:PID[5:120] Status[0]
+6,9741,28412236140,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9742,28427736354,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9743,28441314239,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x01936200] WIDX:PID[5:121] Status[0]
+6,9744,28443236550,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9745,28458736743,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9746,28461603361,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x076a5d00] WIDX:PID[5:122] Status[0]
+4,9747,28472034238,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07ea1700] WIDX:PID[5:123] Status[0]
+6,9748,28474236930,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9749,28489737091,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9750,28502758169,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b2b200] WIDX:PID[5:124] Status[0]
+6,9751,28505237232,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9752,28520737422,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9753,28520967968,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b23700] WIDX:PID[5:125] Status[0]
+4,9754,28533474323,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06ac8800] WIDX:PID[5:126] Status[0]
+6,9755,28536237616,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9756,28551737814,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9757,28564194195,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06ae2800] WIDX:PID[5:127] Status[0]
+4,9758,28566240745,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,9759,28566240865,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,9760,28566241021,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,9761,28566241161,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,9762,28566347734,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9763,28566837040,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9764,28566940466,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9765,28567051764,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9766,28567153801,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9767,28567184304,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9768,28567184451,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9769,28567184533,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9770,28567184609,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9771,28567184719,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9772,28567184798,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+6,9773,28567238008,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9774,28567725719,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9775,28567828910,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9776,28567968634,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9777,28568071830,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9778,28568211794,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9779,28568314930,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9780,28568454584,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9781,28568559646,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9782,28568697506,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9783,28568800701,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9784,28568940470,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9785,28569043649,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9786,28569183302,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9787,28569285727,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9788,28569426201,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9789,28569529449,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9790,28569669086,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9791,28569772352,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9792,28569912146,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9793,28570015296,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9794,28570155109,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9795,28570257544,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9796,28570747710,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9797,28570849996,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9798,28570989724,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9799,28571095763,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9800,28571232764,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9801,28571335226,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9802,28571475716,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9803,28571578915,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9804,28571718666,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9805,28571821809,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9806,28571961621,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9807,28572064845,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9808,28572197607,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9809,28572299793,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9810,28572707750,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,9811,28572708226,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,9812,28572714898,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9813,28580363908,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b23000] WIDX:PID[5:1] Status[0]
+6,9814,28582738170,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9815,28594402216,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02d39d00] WIDX:PID[5:2] Status[0]
+6,9816,28598238292,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9817,28613738424,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9818,28625124347,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b44f00] WIDX:PID[5:3] Status[0]
+6,9819,28629238618,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9820,28644738807,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9821,28649995755,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023cae00] WIDX:PID[5:4] Status[0]
+4,9822,28655842500,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b44f00] WIDX:PID[5:5] Status[0]
+6,9823,28660239004,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9824,28675739200,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9825,28686564034,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07e1e400] WIDX:PID[5:6] Status[0]
+6,9826,28691239366,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9827,28706739524,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9828,28708875880,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x029e1700] WIDX:PID[5:7] Status[0]
+6,9829,28722239710,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9830,28735717324,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b25500] WIDX:PID[5:8] Status[0]
+6,9831,28737739901,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9832,28753240098,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9833,28768740294,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9834,28768775646,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b29900] WIDX:PID[5:9] Status[0]
+6,9835,28784240480,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9836,28784871766,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02a4c300] WIDX:PID[5:10] Status[0]
+6,9837,28799740645,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9838,28815240791,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9839,28828679736,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02274b00] WIDX:PID[5:11] Status[0]
+6,9840,28830740979,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9841,28834018260,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x164f0f00] WIDX:PID[5:12] Status[0]
+6,9842,28846241166,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9843,28861741364,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9844,28872713857,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,9845,28872713978,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,9846,28872714129,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,9847,28872714259,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,9848,28872820766,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9849,28873316382,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9850,28873417308,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9851,28873448215,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9852,28873448360,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9853,28873448442,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9854,28873448519,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9855,28873448630,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9856,28873448709,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9857,28873451519,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9858,28873451645,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9859,28873451725,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9860,28873451800,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9861,28873451910,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9862,28873451990,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9863,28873511715,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9864,28873609214,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9865,28873695869,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9866,28873696025,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9867,28873696107,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9868,28873696184,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9869,28873696294,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9870,28873696374,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9871,28874117912,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9872,28874221000,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9873,28874360848,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9874,28874463988,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9875,28874603666,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9876,28874706815,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9877,28874846624,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9878,28874949839,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9879,28875089548,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9880,28875192697,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9881,28875332423,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9882,28875437068,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9883,28875575367,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9884,28875678584,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9885,28876167350,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9886,28876270550,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9887,28876410410,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9888,28876513519,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9889,28876653413,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9890,28876755816,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9891,28876896299,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9892,28876999533,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9893,28877139252,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+6,9894,28877241539,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9895,28877242327,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9896,28877382185,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9897,28877485423,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9898,28877625078,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9899,28877728313,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9900,28878303197,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9901,28878406367,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9902,28878557991,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9903,28878661151,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9904,28878790308,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,9905,28878791015,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,9906,28878802066,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9907,28883682192,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x036d5400] WIDX:PID[5:13] Status[0]
+4,9908,28892173526,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b43300] WIDX:PID[5:14] Status[0]
+6,9909,28892741702,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9910,28908241829,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9911,28923742007,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9912,28932578270,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0284ba00] WIDX:PID[5:15] Status[0]
+6,9913,28939242167,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9914,28942873524,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b46200] WIDX:PID[5:16] Status[0]
+6,9915,28954742370,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9916,28970242563,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9917,28981991769,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b49800] WIDX:PID[5:17] Status[0]
+6,9918,28985742726,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9919,29001242869,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9920,29016743058,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9921,29030923237,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b23f00] WIDX:PID[5:18] Status[0]
+4,9922,29031142170,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023d3c00] WIDX:PID[5:19] Status[0]
+6,9923,29032243254,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9924,29047743418,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9925,29063243569,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9926,29074147224,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02a4cb00] WIDX:PID[5:20] Status[0]
+6,9927,29078743742,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9928,29090316020,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x027f1a00] WIDX:PID[5:21] Status[0]
+6,9929,29094243895,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9930,29109744026,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9931,29117154132,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x16b67900] WIDX:PID[5:22] Status[0]
+6,9932,29125244183,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,9933,29140744373,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9934,29149703446,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02188200] WIDX:PID[5:23] Status[0]
+6,9935,29156244565,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9936,29159406103,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06ac8500] WIDX:PID[5:24] Status[0]
+6,9937,29171744758,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9938,29178799957,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,9939,29178800078,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,9940,29178800243,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,9941,29178800373,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,9942,29178906775,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9943,29179386379,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9944,29179488775,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9945,29179549624,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9946,29179549779,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9947,29179549860,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9948,29179549937,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9949,29179550048,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9950,29179550127,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9951,29179552836,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9952,29179552962,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9953,29179553041,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9954,29179553116,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,9955,29179553226,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,9956,29179553306,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,9957,29179628587,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9958,29179731180,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9959,29180292321,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9960,29180395518,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9961,29180535206,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9962,29180638350,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9963,29180778093,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9964,29180881205,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9965,29181021097,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9966,29181124259,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9967,29181612851,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9968,29181719826,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9969,29181855786,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9970,29181958978,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9971,29182098711,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9972,29182201970,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9973,29182341924,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9974,29182445147,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9975,29182584886,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9976,29182688057,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9977,29182827936,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9978,29182931133,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9979,29183070944,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9980,29183174082,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9981,29183662822,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9982,29183766001,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9983,29183905794,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9984,29184011770,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9985,29184148913,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9986,29184252149,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9987,29184391871,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9988,29184495070,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9989,29184635275,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9990,29184738414,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9991,29184825408,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,9992,29184928503,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,9993,29185057380,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,9994,29185058021,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,9995,29185069145,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+6,9996,29187244964,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9997,29201122223,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x160c7300] WIDX:PID[5:25] Status[0]
+6,9998,29202745132,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,9999,29211143388,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023ced00] WIDX:PID[5:26] Status[0]
+6,10000,29218245251,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10001,29233745394,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10002,29244140101,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b25700] WIDX:PID[5:27] Status[0]
+6,10003,29249245583,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10004,29264745815,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10005,29266448029,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07e1e200] WIDX:PID[5:28] Status[0]
+6,10006,29280246002,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10007,29287139376,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07ea1700] WIDX:PID[5:29] Status[0]
+6,10008,29295746196,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10009,29299466934,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x029e1500] WIDX:PID[5:30] Status[0]
+6,10010,29311246362,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10011,29326746505,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10012,29330151557,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0361f700] WIDX:PID[5:31] Status[0]
+4,10013,29331976731,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0da00] WIDX:PID[5:32] Status[0]
+6,10014,29342246697,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10015,29357746873,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10016,29369062161,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02397a00] WIDX:PID[5:33] Status[0]
+6,10017,29373247032,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10018,29385223613,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x1667d400] WIDX:PID[5:34] Status[0]
+6,10019,29388747165,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10020,29404247345,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10021,29407974199,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06ac8800] WIDX:PID[5:35] Status[0]
+6,10022,29419747558,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10023,29435247766,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10024,29446666936,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b45f00] WIDX:PID[5:36] Status[0]
+4,10025,29446882159,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x1667dd00] WIDX:PID[5:37] Status[0]
+6,10026,29450747956,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10027,29466248117,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10028,29481748235,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10029,29485063926,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,10030,29485064045,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,10031,29485064195,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,10032,29485064327,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,10033,29485170587,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10034,29485663738,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10035,29485761976,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10036,29485821857,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10037,29485822014,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10038,29485822095,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10039,29485822172,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10040,29485822282,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10041,29485822361,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10042,29485825081,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10043,29485825209,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10044,29485825290,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10045,29485825364,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10046,29485825474,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10047,29485825554,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10048,29485908830,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10049,29485911030,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b48c00] WIDX:PID[5:38] Status[0]
+4,10050,29486011642,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10051,29486069074,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10052,29486069231,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10053,29486069312,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10054,29486069388,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10055,29486069499,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10056,29486069578,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10057,29486075130,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10058,29486075260,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10059,29486075340,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10060,29486075415,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10061,29486075564,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10062,29486075645,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10063,29486098949,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10064,29486201717,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10065,29486670324,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10066,29486773333,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10067,29486915008,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10068,29487018216,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10069,29487506496,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10070,29487609613,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10071,29487749533,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10072,29487852817,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10073,29488341407,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10074,29488444528,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10075,29488584357,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10076,29488691728,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10077,29488827504,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10078,29488930714,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10079,29489070373,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10080,29489175790,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10081,29489313338,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10082,29489416550,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10083,29489556430,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10084,29489659530,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10085,29490124749,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10086,29490227843,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10087,29490367715,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10088,29490470807,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10089,29490615738,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10090,29490713850,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10091,29490785615,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10092,29490888853,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10093,29491017672,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,10094,29491018309,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,10095,29491029525,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+6,10096,29497248365,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10097,29506316678,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023cad00] WIDX:PID[5:39] Status[0]
+6,10098,29512748552,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10099,29524197037,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x029e1800] WIDX:PID[5:40] Status[0]
+6,10100,29528248739,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10101,29543748935,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10102,29553351447,-;tlv320aic32x4 2-0018: audio-stage=codec-hw_params-after-clocks p0[r4=03 r5=91 r6=04 r11=84 r12=84 r18=88 r19=82 r30=84 r36=88 r37=00 r38=11 r60=02 r61=01 r63=3c r64=0c] p1[r9=00 r12=08 r13=08 r16=40 r17=40 r20=00 r63=00]
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10103,29553351766,-;tlv320aic32x4 2-0018: hw_params playback channels=2 dacsetup_route=0x3c
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10104,29553353388,-;tlv320aic32x4 2-0018: audio-stage=codec-hw_params-end p0[r4=03 r5=91 r6=04 r11=84 r12=84 r18=88 r19=82 r30=84 r36=88 r37=00 r38=11 r60=02 r61=01 r63=3c r64=0c] p1[r9=00 r12=08 r13=08 r16=40 r17=40 r20=00 r63=00]
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10105,29553921705,-;tlv320aic32x4 2-0018: audio-stage=unmute-before-wait p0[r4=03 r5=91 r6=04 r11=84 r12=84 r18=88 r19=82 r30=84 r36=88 r37=cc r38=11 r60=02 r61=01 r63=fc r64=0c] p1[r9=0c r12=08 r13=08 r16=40 r17=40 r20=00 r63=00]
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+4,10106,29555467024,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023d3b00] WIDX:PID[5:41] Status[0]
+4,10107,29556219855,-;tlv320aic32x4 2-0018: DAC gain-applied timeout (state=0 mask=c0); continuing unmute
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10108,29556221924,-;tlv320aic32x4 2-0018: audio-stage=unmute-complete p0[r4=03 r5=91 r6=04 r11=84 r12=84 r18=88 r19=82 r30=84 r36=88 r37=cc r38=00 r60=02 r61=01 r63=fc r64=00] p1[r9=0c r12=08 r13=08 r16=40 r17=40 r20=00 r63=00]
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10109,29556222158,-;tlv320aic32x4 2-0018: playback unmute synchronous gain=0 retries=22 mono=0
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10110,29556529587,-;tlv320aic32x4 2-0018: audio-stage=unmute-before-wait p0[r4=03 r5=91 r6=04 r11=84 r12=84 r18=88 r19=82 r30=84 r36=88 r37=cc r38=00 r60=02 r61=01 r63=fc r64=00] p1[r9=0c r12=08 r13=08 r16=40 r17=40 r20=00 r63=00]
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+4,10111,29558827830,-;tlv320aic32x4 2-0018: DAC gain-applied timeout (state=0 mask=c0); continuing unmute
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10112,29558829899,-;tlv320aic32x4 2-0018: audio-stage=unmute-complete p0[r4=03 r5=91 r6=04 r11=84 r12=84 r18=88 r19=82 r30=84 r36=88 r37=cc r38=11 r60=02 r61=01 r63=fc r64=00] p1[r9=0c r12=08 r13=08 r16=40 r17=40 r20=00 r63=00]
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10113,29558830134,-;tlv320aic32x4 2-0018: playback unmute synchronous gain=0 retries=22 mono=0
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10114,29559249128,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10115,29562430671,-;tlv320aic32x4 2-0018: audio-stage=unmute-before-wait p0[r4=03 r5=91 r6=04 r11=84 r12=84 r18=88 r19=82 r30=84 r36=88 r37=cc r38=00 r60=02 r61=01 r63=fc r64=00] p1[r9=0c r12=08 r13=08 r16=40 r17=40 r20=00 r63=00]
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+4,10116,29563114462,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0287a000] WIDX:PID[5:42] Status[0]
+4,10117,29564731783,-;tlv320aic32x4 2-0018: DAC gain-applied timeout (state=0 mask=c0); continuing unmute
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10118,29564733654,-;tlv320aic32x4 2-0018: audio-stage=unmute-complete p0[r4=03 r5=91 r6=04 r11=84 r12=84 r18=88 r19=82 r30=84 r36=88 r37=cc r38=11 r60=02 r61=01 r63=fc r64=00] p1[r9=0c r12=08 r13=08 r16=40 r17=40 r20=00 r63=00]
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10119,29564733817,-;tlv320aic32x4 2-0018: playback unmute synchronous gain=0 retries=22 mono=0
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+6,10120,29574749317,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10121,29582598789,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06975900] WIDX:PID[5:43] Status[0]
+6,10122,29590249475,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10123,29594805298,-;tlv320aic32x4 2-0018: audio-stage=mute-asserted p0[r4=03 r5=91 r6=04 r11=84 r12=84 r18=88 r19=82 r30=84 r36=88 r37=88 r38=00 r60=02 r61=01 r63=d4 r64=00] p1[r9=30 r12=08 r13=08 r16=40 r17=40 r20=00 r63=00]
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:2-0018
+4,10124,29602018199,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x036d5100] WIDX:PID[5:44] Status[0]
+4,10125,29603595002,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023d3100] WIDX:PID[5:45] Status[0]
+6,10126,29605749688,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10127,29621249882,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10128,29636750069,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10129,29640930170,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06ac8000] WIDX:PID[5:46] Status[0]
+4,10130,29642758732,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x029e1100] WIDX:PID[5:47] Status[0]
+6,10131,29652250258,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10132,29663754665,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b45c00] WIDX:PID[5:48] Status[0]
+4,10133,29667554220,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x076b8d00] WIDX:PID[5:49] Status[0]
+6,10134,29667750449,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10135,29683250642,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10136,29692678771,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06af8600] WIDX:PID[5:50] Status[0]
+4,10137,29694178273,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x160c7f00] WIDX:PID[5:51] Status[0]
+6,10138,29698750832,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10139,29713675073,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06ac8e00] WIDX:PID[5:52] Status[0]
+6,10140,29714250996,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10141,29720806168,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x03631a00] WIDX:PID[5:53] Status[0]
+6,10142,29729751145,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10143,29745251313,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10144,29747426298,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x1667d400] WIDX:PID[5:54] Status[0]
+4,10145,29752838898,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x028ccc00] WIDX:PID[5:55] Status[0]
+6,10146,29760751450,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10147,29773831067,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02d39a00] WIDX:PID[5:56] Status[0]
+4,10148,29774054144,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x022bfa00] WIDX:PID[5:57] Status[0]
+6,10149,29776251665,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10150,29791023978,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,10151,29791024099,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,10152,29791024260,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,10153,29791024389,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,10154,29791130148,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10155,29791622675,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10156,29791725155,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+6,10157,29791751856,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10158,29791835724,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10159,29791938564,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10160,29791969615,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10161,29791969755,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10162,29791969836,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10163,29791969913,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10164,29791970024,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10165,29791970103,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10166,29792041546,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10167,29792041699,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10168,29792041780,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10169,29792041857,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10170,29792041968,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10171,29792042048,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10172,29792044798,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10173,29792044928,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10174,29792045009,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10175,29792045085,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10176,29792045195,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10177,29792045274,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10178,29792434686,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10179,29792537846,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10180,29792677467,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10181,29792780709,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10182,29792920420,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10183,29793023692,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10184,29793163300,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10185,29793265747,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10186,29793406104,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10187,29793511770,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10188,29793648929,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10189,29793752185,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10190,29793891920,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10191,29793999341,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10192,29794484058,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10193,29794587058,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10194,29794726935,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10195,29794830135,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10196,29794969872,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10197,29795073118,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10198,29795212860,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10199,29795315323,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10200,29795455818,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10201,29795559007,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10202,29795699691,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10203,29795801990,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10204,29795941713,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10205,29796044958,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10206,29796523979,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10207,29796627139,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10208,29796766889,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10209,29796870211,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10210,29796950340,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10211,29797053468,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10212,29797182362,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,10213,29797182863,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,10214,29797194145,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10215,29800932800,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x03631b00] WIDX:PID[5:58] Status[0]
+6,10216,29807252033,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10217,29813009379,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07e1eb00] WIDX:PID[5:59] Status[0]
+6,10218,29822752211,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10219,29827554203,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0214ec00] WIDX:PID[5:60] Status[0]
+4,10220,29837834895,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x027b9d00] WIDX:PID[5:61] Status[0]
+6,10221,29838252378,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10222,29853752538,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10223,29854179642,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06af8800] WIDX:PID[5:62] Status[0]
+6,10224,29869252682,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10225,29876487543,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023cea00] WIDX:PID[5:63] Status[0]
+4,10226,29880802087,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02d39500] WIDX:PID[5:64] Status[0]
+6,10227,29884752869,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10228,29900253044,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10229,29901323021,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x022bfe00] WIDX:PID[5:65] Status[0]
+4,10230,29907426253,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0214ef00] WIDX:PID[5:66] Status[0]
+6,10231,29915753224,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10232,29931253401,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10233,29936392714,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b48c00] WIDX:PID[5:67] Status[0]
+4,10234,29938146689,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x076b8900] WIDX:PID[5:68] Status[0]
+6,10235,29946753592,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10236,29962253779,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10237,29962759242,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x03631000] WIDX:PID[5:69] Status[0]
+4,10238,29970918144,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0214e500] WIDX:PID[5:70] Status[0]
+6,10239,29977753943,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10240,29993254089,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10241,29996550622,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x16b67e00] WIDX:PID[5:71] Status[0]
+4,10242,30003686607,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x01936000] WIDX:PID[5:72] Status[0]
+6,10243,30008754278,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10244,30022154377,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02d39700] WIDX:PID[5:73] Status[0]
+6,10245,30024254442,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10246,30036450277,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b45f00] WIDX:PID[5:74] Status[0]
+6,10247,30039754585,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10248,30055254772,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10249,30056460000,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02188800] WIDX:PID[5:75] Status[0]
+4,10250,30069219049,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0f900] WIDX:PID[5:76] Status[0]
+6,10251,30070754948,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10252,30081546812,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023d3500] WIDX:PID[5:77] Status[0]
+6,10253,30086255131,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10254,30097191969,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,10255,30097192090,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,10256,30097192241,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,10257,30097192370,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,10258,30097298791,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10259,30097784413,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10260,30097886730,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10261,30097998084,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10262,30098101096,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10263,30098131790,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10264,30098131945,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10265,30098132026,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10266,30098132103,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10267,30098132232,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10268,30098132313,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10269,30098223615,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10270,30098223772,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10271,30098223854,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10272,30098223931,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10273,30098224041,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10274,30098224121,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10275,30098604928,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10276,30098708201,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10277,30098847986,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10278,30098951200,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10279,30099090869,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10280,30099194059,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10281,30099333715,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10282,30099436955,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10283,30099577982,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10284,30099679760,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10285,30099819714,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10286,30099922887,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10287,30100411162,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10288,30100514406,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10289,30100654092,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10290,30100757349,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10291,30100897883,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10292,30101001142,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10293,30101141063,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10294,30101244286,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10295,30101383836,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10296,30101492225,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10297,30101626844,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10298,30101730090,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+6,10299,30101755283,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10300,30101869838,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10301,30101975767,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10302,30102112772,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10303,30102114965,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x036d5d00] WIDX:PID[5:78] Status[0]
+4,10304,30102216058,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10305,30102355793,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10306,30102458963,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10307,30103012917,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10308,30103116098,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10309,30103245644,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,10310,30103246309,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,10311,30103257370,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10312,30116616938,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x027b9a00] WIDX:PID[5:79] Status[0]
+6,10313,30117255492,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10314,30132755670,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10315,30134754141,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x03631100] WIDX:PID[5:80] Status[0]
+6,10316,30148255859,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10317,30163756057,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10318,30167522266,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0361f000] WIDX:PID[5:81] Status[0]
+6,10319,30179256254,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10320,30190086725,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b29f00] WIDX:PID[5:82] Status[0]
+6,10321,30194756417,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10322,30200290229,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b47c00] WIDX:PID[5:83] Status[0]
+6,10323,30210256561,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10324,30225756748,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10325,30233058213,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06af9d00] WIDX:PID[5:84] Status[0]
+6,10326,30241256911,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10327,30251530614,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02d39500] WIDX:PID[5:85] Status[0]
+4,10328,30254562148,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02d39300] WIDX:PID[5:86] Status[0]
+6,10329,30256757051,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10330,30272257225,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10331,30276066329,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x027b9b00] WIDX:PID[5:87] Status[0]
+6,10332,30287757392,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10333,30297570365,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x1694ac00] WIDX:PID[5:88] Status[0]
+6,10334,30303257554,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10335,30310922508,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023ceb00] WIDX:PID[5:89] Status[0]
+6,10336,30318757742,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10337,30319074141,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02807200] WIDX:PID[5:90] Status[0]
+6,10338,30334257905,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10339,30340578252,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023cee00] WIDX:PID[5:91] Status[0]
+6,10340,30349758045,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10341,30362082241,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0f100] WIDX:PID[5:92] Status[0]
+6,10342,30365258235,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10343,30370318562,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0f500] WIDX:PID[5:93] Status[0]
+6,10344,30380758411,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10345,30383586251,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b0f400] WIDX:PID[5:94] Status[0]
+6,10346,30396258581,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10347,30403251533,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,10348,30403251641,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,10349,30403251777,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,10350,30403251889,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,10351,30403364448,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10352,30403850437,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10353,30403953585,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10354,30404091387,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10355,30404194425,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10356,30404680811,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10357,30404783989,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10358,30404921747,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10359,30405024825,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10360,30405511445,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10361,30405518095,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x1667d900] WIDX:PID[5:95] Status[0]
+4,10362,30405614574,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10363,30405754005,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10364,30405857343,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10365,30405996998,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10366,30406100165,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10367,30406239704,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10368,30406342355,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10369,30406830965,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10370,30406934339,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10371,30407073829,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10372,30407177159,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10373,30407317025,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10374,30407420293,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10375,30407559988,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10376,30407663157,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10377,30407802805,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10378,30407906034,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10379,30408045684,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10380,30408148261,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10381,30408288560,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10382,30408390966,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10383,30408880214,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10384,30408983449,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10385,30409123192,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10386,30409226388,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10387,30409366345,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10388,30409469547,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10389,30409609160,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10390,30409712488,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10391,30409852244,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10392,30409955384,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10393,30410095122,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10394,30410198393,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10395,30410338311,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10396,30410441566,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10397,30410686506,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,10398,30410686941,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,10399,30410698306,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+6,10400,30411758750,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10401,30426342256,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b47d00] WIDX:PID[5:96] Status[0]
+6,10402,30427258946,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10403,30429702237,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02397800] WIDX:PID[5:97] Status[0]
+6,10404,30442759107,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10405,30447842102,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x028cc800] WIDX:PID[5:98] Status[0]
+6,10406,30458259254,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10407,30469346147,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02a86e00] WIDX:PID[5:99] Status[0]
+6,10408,30473759441,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10409,30485003773,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x027b9b00] WIDX:PID[5:100] Status[0]
+6,10410,30489259634,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10411,30490863884,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x1690a600] WIDX:PID[5:101] Status[0]
+6,10412,30504759821,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10413,30512355351,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02807800] WIDX:PID[5:102] Status[0]
+6,10414,30520260008,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10415,30535760196,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10416,30544648106,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x029e1500] WIDX:PID[5:103] Status[0]
+6,10417,30551260360,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10418,30562534163,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0287a900] WIDX:PID[5:104] Status[0]
+6,10419,30566760503,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10420,30582260688,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10421,30597760862,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10422,30604047898,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07683e00] WIDX:PID[5:105] Status[0]
+6,10423,30613261017,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10424,30613730139,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07e1e600] WIDX:PID[5:106] Status[0]
+6,10425,30628761195,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10426,30644261388,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10427,30659761581,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10428,30664931805,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b48d00] WIDX:PID[5:107] Status[0]
+4,10429,30665482394,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06a33900] WIDX:PID[5:108] Status[0]
+6,10430,30675261783,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10431,30690761975,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10432,30706262163,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10433,30710698254,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,10434,30710698337,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,10435,30710698432,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,10436,30710698512,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,10437,30710804378,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10438,30711313712,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10439,30711417346,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10440,30711527287,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10441,30711630655,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10442,30711660483,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10443,30711660628,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10444,30711660709,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10445,30711660786,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10446,30711660897,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10447,30711660975,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10448,30711699250,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10449,30711801559,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10450,30711873318,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10451,30711873467,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10452,30711873548,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10453,30711873625,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10454,30711873736,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10455,30711873815,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10456,30712298629,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10457,30712401942,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10458,30712543755,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10459,30712644836,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10460,30712784486,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10461,30712886924,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10462,30713027348,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10463,30713130554,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10464,30713270177,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10465,30713373324,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10466,30713512985,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10467,30713616214,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10468,30714104819,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10469,30714207928,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10470,30714347714,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10471,30714450862,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10472,30714590558,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10473,30714693759,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10474,30714833735,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10475,30714939773,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10476,30715076517,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10477,30715179762,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10478,30715319296,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10479,30715427740,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10480,30715562369,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10481,30715665548,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10482,30716192151,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10483,30716295404,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10484,30716435133,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10485,30716437248,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x027b9a00] WIDX:PID[5:109] Status[0]
+4,10486,30716538379,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10487,30716673895,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10488,30716777088,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10489,30716906203,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,10490,30716906847,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,10491,30716917886,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+6,10492,30721762357,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10493,30724874530,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x027b9c00] WIDX:PID[5:110] Status[0]
+6,10494,30737262535,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10495,30752762690,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10496,30767587753,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x03631000] WIDX:PID[5:111] Status[0]
+6,10497,30768262885,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10498,30783763048,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10499,30788362381,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b49e00] WIDX:PID[5:112] Status[0]
+6,10500,30799263200,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10501,30814763493,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10502,30818790299,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x028cc800] WIDX:PID[5:113] Status[0]
+6,10503,30830263652,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10504,30845763819,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10505,30847458155,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b44500] WIDX:PID[5:114] Status[0]
+4,10506,30849543232,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x168d2400] WIDX:PID[5:115] Status[0]
+6,10507,30861263961,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10508,30876130154,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0361f500] WIDX:PID[5:116] Status[0]
+6,10509,30876764169,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10510,30892264375,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10511,30904803131,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06ae2600] WIDX:PID[5:117] Status[0]
+6,10512,30907764507,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10513,30908946723,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07683c00] WIDX:PID[5:118] Status[0]
+6,10514,30923264652,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10515,30933479363,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07e1eb00] WIDX:PID[5:119] Status[0]
+6,10516,30938764816,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10517,30954264964,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10518,30962146253,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b24f00] WIDX:PID[5:120] Status[0]
+4,10519,30968326158,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x16b57600] WIDX:PID[5:121] Status[0]
+6,10520,30969765151,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10521,30985265344,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10522,30990822222,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b25200] WIDX:PID[5:122] Status[0]
+6,10523,31000765508,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10524,31016265655,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10525,31016915953,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,10526,31016916070,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,10527,31016916222,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,10528,31016916350,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,10529,31017022931,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10530,31017507178,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10531,31017609787,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10532,31017720883,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10533,31017823856,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10534,31017854404,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10535,31017854551,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10536,31017854632,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10537,31017854709,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10538,31017854820,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10539,31017854899,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10540,31017995847,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10541,31017996018,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10542,31017996100,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10543,31017996178,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10544,31017996288,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10545,31017996367,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10546,31018007582,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10547,31018007738,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10548,31018007821,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10549,31018007898,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10550,31018008008,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10551,31018008087,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10552,31018367491,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10553,31018470772,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10554,31018610501,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10555,31018713654,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10556,31018853327,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10557,31018956493,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10558,31019096308,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10559,31019199457,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10560,31019339198,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10561,31019442536,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10562,31019930813,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10563,31019932955,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07683e00] WIDX:PID[5:123] Status[0]
+4,10564,31020036381,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10565,31020173778,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10566,31020276984,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10567,31020416857,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10568,31020520202,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10569,31020659976,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10570,31020763146,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10571,31020902782,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10572,31021006022,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10573,31021145766,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10574,31021248907,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10575,31021389235,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10576,31021493445,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10577,31021632099,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10578,31021735237,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10579,31022270387,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10580,31022372744,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10581,31022513336,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10582,31022616570,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10583,31022736205,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10584,31022839451,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10585,31022968279,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,10586,31022968974,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,10587,31022979955,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+6,10588,31031765853,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10589,31033100168,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x022bf400] WIDX:PID[5:124] Status[0]
+6,10590,31047266044,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10591,31047906219,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06af8b00] WIDX:PID[5:125] Status[0]
+6,10592,31062766211,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10593,31076582118,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0198b200] WIDX:PID[5:126] Status[0]
+6,10594,31078266367,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10595,31093258049,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02397f00] WIDX:PID[5:127] Status[0]
+6,10596,31093766530,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10597,31105254334,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06af7700] WIDX:PID[5:1] Status[0]
+6,10598,31109266679,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10599,31124766847,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10600,31140266998,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10601,31145190300,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x036d5600] WIDX:PID[5:2] Status[0]
+4,10602,31154699186,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x0287a300] WIDX:PID[5:3] Status[0]
+6,10603,31155767193,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10604,31171267383,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10605,31185126269,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x1694a300] WIDX:PID[5:4] Status[0]
+6,10606,31186767578,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10607,31202267729,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10608,31213062063,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02d78a00] WIDX:PID[5:5] Status[0]
+6,10609,31217767954,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10610,31226082159,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x168d2f00] WIDX:PID[5:6] Status[0]
+6,10611,31233268143,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10612,31248768318,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10613,31264268507,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10614,31267046237,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06a33d00] WIDX:PID[5:7] Status[0]
+4,10615,31273478178,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x02397500] WIDX:PID[5:8] Status[0]
+6,10616,31279768698,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10617,31295268892,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10618,31308002165,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x1694af00] WIDX:PID[5:9] Status[0]
+6,10619,31310769095,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10620,31322975777,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num = 39
+4,10621,31322975896,-;[wlan][861]mtk_cfg80211_scan:(REQ WARN) scan channel num (39) exceeds 32, do a full scan instead
+4,10622,31322976059,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [NORMAL_TR] -> [ONLINE_SCAN]
+4,10623,31322976189,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [IDLE] -> [SCANNING]
+4,10624,31323083736,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10625,31323559187,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10626,31323661678,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10627,31323772751,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10628,31323876078,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10629,31323906378,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10630,31323906534,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10631,31323906616,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10632,31323906693,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10633,31323906802,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10634,31323906882,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10635,31323965372,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10636,31324068615,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10637,31324120062,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10638,31324120212,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10639,31324120294,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10640,31324120371,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10641,31324120480,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10642,31324120559,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10643,31324127489,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10644,31324127632,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10645,31324127713,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10646,31324127789,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10647,31324127899,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10648,31324127978,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10649,31324131845,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10650,31324131968,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10651,31324132049,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10652,31324132124,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) use connected bcn eBand 1 target prBssDesc 000000001315e0fe
+4,10653,31324132233,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) channel 11 ucChannelBw 1
+4,10654,31324132313,-;[wlan][816]cnmGetBssMaxBw:(CNM STATE) ucMaxBandwidth 0
+4,10655,31324151698,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10656,31324254947,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10657,31324772662,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10658,31324875850,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10659,31325015771,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10660,31325118673,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10661,31325258440,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10662,31325361370,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10663,31325501280,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10664,31325604527,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10665,31326093134,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10666,31326196385,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+6,10667,31326269285,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10668,31326336119,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10669,31326439355,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10670,31326579044,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10671,31326682309,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10672,31326821982,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10673,31326927768,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10674,31327065014,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10675,31327168160,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10676,31327307984,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10677,31327411192,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10678,31327550920,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10679,31327654155,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10680,31328142776,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10681,31328246112,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10682,31328334723,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10683,31328437948,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10684,31328578792,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10685,31328683767,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10686,31328821735,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10687,31328924223,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,1,2
+4,10688,31329109044,-;[wlan][816]scnFsmSteps:(SCN STATE) [SCAN]TRANSITION: [SCANNING] -> [IDLE]
+4,10689,31329109454,-;[wlan][816]aisFsmSteps:(AIS STATE) [AIS]TRANSITION: [ONLINE_SCAN] -> [NORMAL_TR]
+4,10690,31329120863,-;[wlan][816]qmHandleEventBssAbsencePresence:(QM EVENT) NAF=0,0,0
+4,10691,31334918065,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x028cc600] WIDX:PID[5:10] Status[0]
+6,10692,31341769470,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10693,31349745248,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b49c00] WIDX:PID[5:11] Status[0]
+6,10694,31357269632,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10695,31372769775,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10696,31388269955,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10697,31390218134,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06af6900] WIDX:PID[5:12] Status[0]
+4,10698,31390690219,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x16b57200] WIDX:PID[5:13] Status[0]
+6,10699,31403770100,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10700,31419270248,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10701,31432675125,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x01936100] WIDX:PID[5:14] Status[0]
+6,10702,31434770405,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10703,31450270584,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10704,31451670252,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x06b44a00] WIDX:PID[5:15] Status[0]
+6,10705,31465770734,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10706,31474662263,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023d3600] WIDX:PID[5:16] Status[0]
+6,10707,31481270882,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10708,31496771054,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10709,31511047206,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x07ea1700] WIDX:PID[5:17] Status[0]
+6,10710,31512271221,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10711,31517674648,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x023d3a00] WIDX:PID[5:18] Status[0]
+6,10712,31527771372,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10713,31543271587,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+6,10714,31558771767,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000
+4,10715,31570438139,-;[wlan][816]wlanArpTxDone:(SW4 STATE) ARP PKT[0x028cc500] WIDX:PID[5:19] Status[0]
+6,10716,31574271942,-;mtk-wdt 10007000.toprgu: keepalive ping mode=0x5d req_mode=0x380003 req_irq=0x380000

@@ -1,0 +1,21 @@
+esphomed: wake model selection unavailable, using alexa
+total 16
+drwxr-xr-x    2 0        0                0 Nov 23 20:58 [1;34m.[m
+drwxr-xr-x    6 0        0                0 Nov 23 12:13 [1;34m..[m
+srwxr-xr-x    1 0        0                0 Nov 23 12:12 [1;35maec-reference.sock[m
+prw-r--r--    1 0        0                0 Nov 23 12:12 [0;35mairplay-media.pcm[m
+-rw-r--r--    1 0        0               64 Nov 23 12:12 [0;0mairplay.engine-delay[m
+prw-------    1 0        0                0 Nov 23 12:12 [0;35mairplay.metadata[m
+prw-r--r--    1 0        0                0 Nov 23 12:12 [0;35malarm.pcm[m
+prw-r--r--    1 0        0                0 Nov 23 12:21 [0;35mannouncement.pcm[m
+-rw-r--r--    1 0        0                0 Nov 23 12:12 [0;0mavl.disabled[m
+-rw-r-----    1 0        0                3 Nov 23 20:24 [0;0mmaster.volume[m
+prw-r--r--    1 0        0                0 Nov 23 12:12 [0;35mmedia.pcm[m
+srw-------    1 0        0                0 Nov 23 12:12 [1;35msendspin.sock[m
+-rw-------    1 0        0                0 Nov 23 12:12 [0;0msendspin.sock.lock[m
+-rw-r--r--    1 0        0              105 Nov 23 20:24 [0;0mstatus.json[m
+prw-r--r--    1 0        0                0 Nov 23 20:24 [0;35msystem.pcm[m
+-rw-r--r--    1 0        0              183 Nov 23 20:58 [0;0mwaked-aec.status[m
+ 5775 0         1h39 /run/libreecho/features/wakeword/root/usr/local/sbin/libreecho-waked --foreground --socket /run/libreecho/wakeword.sock --mic-socket /run/libreecho/mic.sock --reference-socket /run/libreecho-audio/aec-reference.sock --model-dir /run/libreecho/features/wakeword/root/usr/local/share/libreecho/wakeword/alexa --wake-threads 1 --vad-floor-rms 16
+ 8116 0         0:20 /usr/local/sbin/libreecho-airplayd --foreground --socket /run/libreecho/airplay.sock --root /run/libreecho/features/airplay2/root --enable-on-start --sendspin-on-start
+ 9187 0         9:16 /usr/local/sbin/libreecho-esphomed --config /data/libreecho/config/web-config.json --status-file /run/libreecho/esphome-status.json --port 6053 --bind 0.0.0.0 --wake-socket /run/libreecho/wakeword.sock --audio-socket /run/libreecho/audio.sock --audio-bus /run/libreecho-audio/system.pcm --mdns-socket /run/libreecho/mdns.sock --tls-ca /etc/ssl/certs/ca-certificates.crt --radio-socket /run/libreecho/radio.sock --timer-socket /run/libreecho/timer.sock --led-socket /run/libreecho/led.sock --privacy-state /sys/devices/platform/amz_privacy/privacy_state --idme-root /sys/firmware/devicetree/base/idme

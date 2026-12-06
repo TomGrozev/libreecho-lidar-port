@@ -158,7 +158,7 @@ Evidence:
   [amonet radar](https://github.com/R0rt1z2/amonet/blob/mt8163-radar/modules/main.py#L256-L294),
   [amonet checkers](https://github.com/R0rt1z2/amonet/blob/mt8163-echo-show/modules/main.py#L252-L287),
   [kamakiri donut](https://github.com/R0rt1z2/kamakiri/blob/mt8516-donut/modules/main.py#L33-L83),
-  the Lidar kit's one-session boot-chain install doc (kit v0.2.1),
+  [Lidar kit install doc](https://github.com/davidwatters/echo-plus-2-unlock/blob/v0.2.1/docs/ONE_SESSION_BOOTCHAIN_INSTALL.md),
   [Echo model matrix](https://github.com/Gamer92000/echo-dot-assist/blob/main/devices/MODELS.md).
 - The unit's stock area 1 SHA-256 `d5fc0bbb...` matches the reviewed November 2023 build string
   `20231103_093456`. The kit's allowlist hash `d5c5192e...` covers the 4 MiB composite; the

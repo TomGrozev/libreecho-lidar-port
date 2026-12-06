@@ -1,0 +1,40 @@
+audio-engine: speaker chain lidar codec Flat hp-gain 6 lo-gain 6 pre 1.00 bass +0.0 dB
+audio-engine: ready (root=/run/libreecho-audio, input=S16_LE/48000/stereo, output=S16_LE/48000/duplicated-stereo, PCM 0,0)
+audio-engine: music AVL available (disable: /run/libreecho-audio/avl.disabled)
+warning: The "metadata.cover_art_cache_directory" parameter is an empty string and has been ignored.
+I sendspin.client: Loaded static keypair; client_id=UfcYyD4H64E_BbJubcG_a0AsNd3CyMNiQ2JrgVpREkA
+I sendspin.client: Loaded last played server: hdqRCiinwTJvDDDSew-skf1hG5_Tt_GQMD3QG00AZ38
+I sendspin.ws_server: Starting server on port: 8928 (max connections: 4)
+I sendspin.noise_handshake: Noise handshake complete: server_id=hdqRCiinwTJvDDDSew-skf1hG5_Tt_GQMD3QG00AZ38 psk_category=0
+I sendspin.connection: Noise transport active (server_id=hdqRCiinwTJvDDDSew-skf1hG5_Tt_GQMD3QG00AZ38, psk_category=0)
+I sendspin.conn_mgr: Connection admitted: server_id=hdqRCiinwTJvDDDSew-skf1hG5_Tt_GQMD3QG00AZ38
+audio-engine: music AVL off
+I sendspin.conn_mgr: Current connection lost
+I sendspin.noise_handshake: Noise handshake complete: server_id=hdqRCiinwTJvDDDSew-skf1hG5_Tt_GQMD3QG00AZ38 psk_category=0
+I sendspin.connection: Noise transport active (server_id=hdqRCiinwTJvDDDSew-skf1hG5_Tt_GQMD3QG00AZ38, psk_category=0)
+I sendspin.conn_mgr: Connection admitted: server_id=hdqRCiinwTJvDDDSew-skf1hG5_Tt_GQMD3QG00AZ38
+I sendspin.sync_task: Processed new codec header: flac, 48000 Hz, 2 ch, 16-bit
+W sendspin.sync_task: Lost sync (36088us off)
+I sendspin.sync_task: Regained sync
+W sendspin.sync_task: Lost sync (88801us off)
+I sendspin.sync_task: Regained sync
+W sendspin.sync_task: Lost sync (89584us off)
+I sendspin.sync_task: Regained sync
+W sendspin.sync_task: Lost sync (55550us off)
+I sendspin.sync_task: Regained sync
+W sendspin.sync_task: Lost sync (-339973us off)
+I sendspin.sync_task: Regained sync
+W sendspin.sync_task: Lost sync (21217us off)
+I sendspin.sync_task: Regained sync
+W sendspin.sync_task: Lost sync (66587us off)
+I sendspin.sync_task: Regained sync
+W sendspin.sync_task: Lost sync (53434us off)
+I sendspin.sync_task: Regained sync
+W sendspin.sync_task: Lost sync (94293us off)
+I sendspin.sync_task: Regained sync
+I sendspin.sync_task: Processed new codec header: flac, 48000 Hz, 2 ch, 16-bit
+audio-engine: PCM write failed: failed to sync mmap ptr: Broken pipe
+W sendspin.sync_task: Lost sync (44975us off)
+I sendspin.sync_task: Regained sync
+W sendspin.sync_task: Lost sync (76879us off)
+I sendspin.sync_task: Regained sync

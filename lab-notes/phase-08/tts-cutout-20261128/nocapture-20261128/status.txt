@@ -1,0 +1,8 @@
+== /run/libreecho-audio/status.json
+{"state":"idle","active":null,"buses":{"media":false,"system":false,"announcement":false,"alarm":false}}
+
+== /run/libreecho/esphome-status.json
+{"pid":9187,"start_time":"4155","boot_id":"9ef68b6e-e979-44b2-97cc-ab55cb7dfc75","listener_inode":"12976","port":6053,"ready":true,"connected":true,"in_progress":false,"server_wake":false,"server_wake_streaming":false,"last_result":"success","last_result_time":1795465482}
+
+[1;34mlibreecho[m              [1;34mlibreecho-audio[m        [1;34mlibreecho-local[m
+[0;0mlibreecho-agentd.lock[m  [1;34mlibreecho-control[m
