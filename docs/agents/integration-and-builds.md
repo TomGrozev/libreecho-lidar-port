@@ -16,8 +16,8 @@ layout, the commands and the recipes.
 | `integration.json` | Per-repo fork and upstream URLs, base, a required unique `role`, `in_ota`, and the topic list in merge order; each topic's `base` must be the repo base, a declared generated base, or an earlier topic in the same repo. The `history_since` shallow boundary is a top-level default with an optional per-repo override. A repo's fork checkout is `work/forks/<name>` and its integration worktree is `work/integration/<name>`; the tools find a repo by its `role`. |
 | `integration/resolutions/` | Committed conflict resolutions, content-addressed at `integration/resolutions/<repo>/<sha256>/`: the digest covers the sorted conflicted paths and each path's normalized `[mode, blob, stage]`. `capture-resolution` writes here; a rebuild replays the entry whose key matches. |
 | `work/integration/integration.lock.json` | Written by a rebuild: each integration head, the base, the topic heads, the manifest sha256, and per repo the replayed resolution keys (`resolutions`) with their digest (`resolutions_sha256`). |
-| `work/inputs/` | Public build inputs fetched and hash-verified by `workspace.py init`. |
-| `work/builds/v<version>/` | Build output: boot images, OTA bundle, logs, `provenance.json`, `SHA256SUMS`. |
+| `work/inputs/` | Public build inputs fetched and hash-verified by `workspace.py init`. `init` ends by removing inputs no build reads; see [Disk use](#disk-use). |
+| `work/builds/v<version>/` | Build output: boot images, OTA bundle, logs, `provenance.json`, `SHA256SUMS`. After every build and `fetch`, the tool keeps the 3 newest promoted builds and the 5 newest failed attempts. |
 | `private/` | Private build inputs: `private/local.json` (input paths) and the OTA signing keys. Never published, never committed. |
 
 You never edit the integration worktree by hand. A rebuild recreates the branch
@@ -43,8 +43,9 @@ The manifest names these forks, each cloned under its `work/forks/` path:
 `python3 tools/workspace.py init` clones the forks, rebuilds the integration branches and
 their lock, prepares the build image and fetches the public build inputs; the fresh-clone
 quickstart in [BUILDING.md](../../BUILDING.md) walks through `init`, `keygen`, `doctor` and
-the build. `python3 tools/workspace.py doctor` reports what a build still needs in one list
-and exits 1 while anything is missing.
+the build. `init` ends by removing the inputs no build reads
+(see [Disk use](#disk-use)). `python3 tools/workspace.py doctor` reports what a build
+still needs in one list and exits 1 while anything is missing.
 
 The flags:
 
@@ -292,6 +293,39 @@ toolchain instead. A promoted build refuses to overwrite an existing non-empty v
 directory. Failed attempts stay under `work/builds/` for inspection, and the five newest
 are kept. Retention also prunes leftover `.staging-*` directories and `*.superseded-*`
 build trees under `work/builds/`.
+
+## Disk use
+
+A build and the inputs it reads together use tens of gigabytes. The workspace cleans
+itself up at the moments listed here; `MIN_FREE_DISK` in `tools/workspace.py` keeps
+`doctor` warning below 20 GB of free space.
+
+After every successful `python3 tools/lab_build.py build` and `fetch`, the tool applies
+this retention:
+
+- It keeps the 3 newest promoted builds under `work/builds/`, by version, plus the
+  build that `.last-build` names. It keeps the 5 newest failed attempts.
+- It moves the product run into the build instead of copying it, and deletes the
+  product runs beyond the 5 newest under `work/product-build/out/runs/`.
+- It hardlinks identical files across the kept builds: the same squashfs appears in
+  `run/` and in `release/` of one build, and identical files repeat across versions.
+
+`python3 tools/lab_build.py prune` lists what it would remove; `--apply` removes it. It
+waits for a running build instead of touching the builds it holds.
+
+`python3 tools/workspace.py init` ends by removing the inputs no build reads:
+
+- `onnxruntime-source` and the source Piper voices. A later build fetches them again
+  when the neural closure or the TTS voices must be rebuilt; the build ships the derived
+  voices.
+- Archives kept beside the unpacked tree they produced.
+- The Arm GNU toolchain under `work/inputs/arm-gnu-toolchain/`, archive and unpacked
+  tree. `brom-payload` and `boot-chain` fetch it again when they run, and the removal
+  after those steps frees it again.
+- Stale directories from older workspace layouts.
+
+The OpenThread Border Router input is staged only while the Platform worktree carries
+its `SOURCE.lock`.
 
 The environment for the product build step (build roots, toolchain variables,
 the signing key paths, the OpenThread Border Router source) is the

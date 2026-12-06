@@ -486,7 +486,7 @@ class ContainerTest(unittest.TestCase):
 
 
 class PruneAttemptsTest(unittest.TestCase):
-    """prune_attempts keeps recent builds and live staging trees only."""
+    """prune_plan keeps recent builds and live staging trees only."""
 
     def setUp(self) -> None:
         self.lab_build = lab_build
@@ -500,10 +500,15 @@ class PruneAttemptsTest(unittest.TestCase):
         path.mkdir()
         return path
 
+    def prune(self, keep: int = lab_build.ATTEMPT_KEEP,
+              current: Path | None = None) -> list[Path]:
+        return [path for path, _size in self.lab_build.remove_paths(
+            self.lab_build.prune_plan(self.builds, current=current, keep=keep))]
+
     def test_keeps_the_newest_attempts(self) -> None:
         attempts = [self.attempt(f'2026112{index}-000000', f'{index:016x}')
                     for index in range(1, 8)]
-        self.lab_build.prune_attempts(self.builds, keep=5)
+        self.prune(keep=5)
         self.assertEqual(sorted(path.name for path in self.builds.iterdir()),
                          sorted(path.name for path in attempts[-5:]))
 
@@ -511,7 +516,7 @@ class PruneAttemptsTest(unittest.TestCase):
         oldest = self.attempt('20261120-000000', '0' * 16)
         for index in range(1, 7):
             self.attempt(f'2026112{index}-000000', f'{index:016x}')
-        self.lab_build.prune_attempts(self.builds, keep=2, current=oldest)
+        self.prune(keep=2, current=oldest)
         self.assertTrue(oldest.is_dir())
 
     def test_live_staging_tree_is_kept_and_dead_one_removed(self) -> None:
@@ -523,7 +528,7 @@ class PruneAttemptsTest(unittest.TestCase):
         dead.mkdir()
         superseded = self.builds / 'v0.2.1.superseded-20261120'
         superseded.mkdir()
-        self.lab_build.prune_attempts(self.builds, keep=5)
+        self.prune(keep=5)
         self.assertTrue(live.is_dir())
         self.assertFalse(dead.exists())
         self.assertFalse(superseded.exists())
@@ -537,10 +542,152 @@ class PruneAttemptsTest(unittest.TestCase):
         lock.write_text('lock\n', encoding='utf-8')
         last = self.builds / '.last-build'
         last.write_text('work/builds/v0.2.1\n', encoding='utf-8')
-        self.lab_build.prune_attempts(self.builds, keep=1, current=current)
+        self.prune(keep=1, current=current)
         self.assertTrue(current.is_dir())
         self.assertEqual(lock.read_text(encoding='utf-8'), 'lock\n')
         self.assertEqual(last.read_text(encoding='utf-8'), 'work/builds/v0.2.1\n')
+
+    def test_keeps_the_newest_promoted_builds_and_the_last_build_target(self) -> None:
+        builds = [self.builds / f'v0.2.{patch}' for patch in range(1, 7)]
+        for build in builds:
+            build.mkdir()
+        (self.builds / '.last-build').write_text(
+            f'{builds[0]}\n', encoding='utf-8')
+        removed = self.prune()
+        self.assertEqual(sorted(path.name for path in removed),
+                         ['v0.2.2', 'v0.2.3'])
+        self.assertTrue(builds[0].is_dir())
+        self.assertEqual(sorted(path.name for path in self.builds.iterdir()
+                                if path.name.startswith('v')),
+                         ['v0.2.1', 'v0.2.4', 'v0.2.5', 'v0.2.6'])
+
+
+class ProductRunPruneTest(unittest.TestCase):
+    """Failed product runs beyond the newest five under out/runs are deleted."""
+
+    def setUp(self) -> None:
+        self.lab_build = lab_build
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        patcher = mock.patch.object(self.lab_build, 'ROOT', self.root)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.runs = self.root / 'work/product-build/out/runs'
+        self.runs.mkdir(parents=True)
+
+    def make_run(self, index: int) -> Path:
+        path = self.runs / f'run-{index}'
+        path.mkdir()
+        stamp = 1_700_000_000_000_000_000 + index * 1_000_000
+        os.utime(path, ns=(stamp, stamp))
+        return path
+
+    def test_only_the_newest_five_runs_remain(self) -> None:
+        runs = [self.make_run(index) for index in range(1, 9)]
+        plan = self.lab_build.product_runs_plan()
+        self.assertEqual(plan, runs[:3])
+        self.lab_build.remove_paths(plan)
+        self.assertEqual(sorted(path.name for path in self.runs.iterdir()),
+                         ['run-4', 'run-5', 'run-6', 'run-7', 'run-8'])
+
+
+class CollectRunTest(unittest.TestCase):
+    """A successful product run is moved into the build, not copied."""
+
+    def test_run_is_moved_into_the_build_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            run = root / 'out/runs/run-1'
+            run.mkdir(parents=True)
+            (run / 'boot.img').write_bytes(b'boot')
+            build = root / 'build'
+            build.mkdir()
+            destination = lab_build.collect_run(run, build)
+            self.assertEqual(destination, build / 'run')
+            self.assertFalse(run.exists())
+            self.assertEqual((destination / 'boot.img').read_bytes(), b'boot')
+
+
+class HardlinkDuplicatesTest(unittest.TestCase):
+    """Recorded duplicate files share one inode; a lying digest links nothing."""
+
+    def setUp(self) -> None:
+        self.lab_build = lab_build
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.builds = Path(self.temporary.name)
+
+    def build(self, name: str, rel: str, data: bytes,
+              digest: str | None = None) -> Path:
+        root = self.builds / name
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        write_json(root / 'provenance.json',
+                   {'outputs': {rel: digest or sha256(path)}})
+        return path
+
+    def test_identical_bytes_end_on_one_inode(self) -> None:
+        newest = self.build('v0.2.2', 'run/boot.img', b'same')
+        older = self.build('v0.2.1', 'run/boot.img', b'same')
+        saved, linked = self.lab_build.hardlink_duplicates(self.builds, apply=True)
+        self.assertEqual((saved, linked), (4, 1))
+        self.assertEqual(os.stat(newest).st_ino, os.stat(older).st_ino)
+        # Idempotent: the pair already shares an inode.
+        self.assertEqual(self.lab_build.hardlink_duplicates(self.builds, apply=True),
+                         (0, 0))
+
+    def test_matching_recorded_digest_with_different_bytes_is_not_linked(self) -> None:
+        canonical = self.build('v0.2.2', 'run/boot.img', b'same')
+        different = self.build('v0.2.1', 'run/boot.img', b'diff',
+                               digest=sha256(canonical))
+        saved, linked = self.lab_build.hardlink_duplicates(self.builds, apply=True)
+        self.assertEqual((saved, linked), (0, 0))
+        self.assertNotEqual(os.stat(canonical).st_ino,
+                            os.stat(different).st_ino)
+        self.assertEqual(different.read_bytes(), b'diff')
+
+
+class PruneCommandTest(unittest.TestCase):
+    """`prune` without --apply lists the redundant paths and deletes nothing."""
+
+    def setUp(self) -> None:
+        self.lab_build = lab_build
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        patcher = mock.patch.object(self.lab_build, 'ROOT', self.root)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        inputs = mock.patch.object(self.lab_build.workspace, 'prune_inputs',
+                                   return_value=[])
+        inputs.start()
+        self.addCleanup(inputs.stop)
+        write_json(self.root / 'tools/lab-build.json',
+                   {'schema_version': 1, 'builds_dir': 'work/builds'})
+        self.builds = self.root / 'work/builds'
+        self.builds.mkdir(parents=True)
+        self.old = self.builds / 'v0.2.1'
+        for patch in range(1, 5):
+            build = self.builds / f'v0.2.{patch}'
+            build.mkdir()
+            (build / 'boot.img').write_bytes(b'x' * patch)
+
+    def test_dry_run_removes_nothing(self) -> None:
+        stdout = io.StringIO()
+        with mock.patch('sys.stdout', stdout):
+            self.assertEqual(
+                self.lab_build.cmd_prune(SimpleNamespace(apply=False)), 0)
+        self.assertTrue(self.old.is_dir())
+        self.assertIn('would remove', stdout.getvalue())
+        self.assertIn('would be freed', stdout.getvalue())
+
+    def test_apply_removes_the_old_promoted_build(self) -> None:
+        self.assertEqual(
+            self.lab_build.cmd_prune(SimpleNamespace(apply=True)), 0)
+        self.assertFalse(self.old.exists())
+        self.assertTrue((self.builds / 'v0.2.4').is_dir())
 
 
 class BuildCommandTest(unittest.TestCase):
@@ -668,6 +815,10 @@ class BuildCommandTest(unittest.TestCase):
                                       ('libreecho', 'LibreEcho'))}
         self.sources = sources
         self.lab_build.load_sources = mock.Mock(return_value=sources)
+        inputs = mock.patch.object(self.lab_build.workspace, 'prune_inputs',
+                                   return_value=[])
+        inputs.start()
+        self.addCleanup(inputs.stop)
 
     def run_build(self, rebuild: bool = False) -> int:
         original_run = self.log.run
@@ -1041,6 +1192,10 @@ class FetchTest(unittest.TestCase):
         self.patch = mock.patch.object(self.lab_build, 'ROOT', self.root)
         self.patch.start()
         self.addCleanup(self.patch.stop)
+        inputs = mock.patch.object(self.lab_build.workspace, 'prune_inputs',
+                                   return_value=[])
+        inputs.start()
+        self.addCleanup(inputs.stop)
 
     def publish(self, sums: str | None = None) -> None:
         # CI uploads the whole build directory: the deploy closure plus records.
@@ -1113,6 +1268,10 @@ class BootChainTest(unittest.TestCase):
         self.root_patch = mock.patch.object(self.lab_build, 'ROOT', self.root)
         self.root_patch.start()
         self.addCleanup(self.root_patch.stop)
+        inputs = mock.patch.object(self.lab_build.workspace, 'prune_inputs',
+                                   return_value=[])
+        inputs.start()
+        self.addCleanup(inputs.stop)
         self.backup = self.tmp / 'backup'
         self.backup.mkdir()
         (self.backup / 'lk_a.bin').write_bytes(b'stock lk')

@@ -71,7 +71,8 @@ From a fresh clone:
    `release/` asset set the one-shot installer reads, so a first install needs no public
    release; no supported public release has shipped yet. The version defaults to the highest
    existing build plus one patch; pass `--version X.Y.Z` for the first build. The step is
-   host-only and never touches a device.
+   host-only and never touches a device. Each build ends by pruning old builds, runs and
+   inputs; see [Disk use](docs/agents/integration-and-builds.md#disk-use).
 
 5. **Build the chain images (optional).**
 
@@ -134,7 +135,9 @@ The build image provides the compilers, the cross toolchains and python3.11. The
 - `python3` and `python3.11`. The pinned mbedTLS wheel closure targets CPython 3.11.
 - `git`, `curl`, `make`, `dpkg-deb` and `rsync`. `workspace.py doctor` checks each one.
 - `podman`. The build runs rootless in the image.
-- About 20 GB of free disk for the image, the inputs and the build output.
+- About 20 GB of free disk for the image, the inputs and the build output. The
+  workspace cleans itself up; see
+  [Disk use](docs/agents/integration-and-builds.md#disk-use).
 - `adb` over Wi-Fi for `deploy`.
 
 Network access is needed for the first `init`: it clones the forks and fetches the inputs by
@@ -233,7 +236,8 @@ The build copies the Kaeru and Koboreru integration worktrees to a scratch direc
 `work/` and builds there, so it leaves no files in `work/integration/`. By default it runs
 in the pinned build image. The Arm GNU Toolchain releases for `arm-none-eabi` and
 `arm-none-linux-gnueabihf` are fetched into `work/inputs/` by URL and sha256, like the other
-public inputs. The Python packages, with `liblk` pinned to a commit, go into a venv under
+public inputs, and removed again once the chain build finishes
+(see [Disk use](#disk-use)). The Python packages, with `liblk` pinned to a commit, go into a venv under
 `work/`. `--no-container` uses the host toolchains and Python packages instead;
 the host Python packages are `pyserial` and `pyusb`, as
 [What you need](docs/install-new-lidar.md#what-you-need) in the install guide

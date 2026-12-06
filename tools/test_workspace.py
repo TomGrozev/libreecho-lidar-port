@@ -5,9 +5,11 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -304,6 +306,8 @@ class NeuralDepsTest(unittest.TestCase):
                       "ci/build-public-neural-deps.sh")
             script.parent.mkdir(parents=True)
             script.write_text("#!/bin/sh\n", encoding="utf-8")
+            (ws / workspace.PUBLIC_DEPS_REL /
+             workspace.ONNXRUNTIME_SOURCE).mkdir(parents=True)
             neural = ws / workspace.NEURAL_REL
 
             def fake_run(command, env=None):
@@ -326,6 +330,244 @@ class NeuralDepsTest(unittest.TestCase):
             ]))
 
 
+class PruneInputsTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ws = Path(self.tmp.name)
+        inputs = self.ws / workspace.INPUTS_REL
+        for name in workspace.INPUTS_STAGED:
+            (inputs / name).mkdir(parents=True)
+        deps = inputs / "public-deps"
+        (deps / "flite-source").mkdir()
+        (deps / "flite-source/keep.txt").write_bytes(b"keep")
+        (deps / workspace.ONNXRUNTIME_SOURCE / "lib").mkdir(parents=True)
+        (deps / workspace.ONNXRUNTIME_SOURCE / "lib/x").write_bytes(b"abc")
+        for name in workspace.PUBLIC_DEPS_PRUNE:
+            if (deps / name).exists():
+                continue
+            (deps / name).write_bytes(b"12")
+        (deps / "SHA256SUMS").write_text("", encoding="utf-8")
+        for name in ("tflm-src", "mww-models-src", "kernel-uapi-out",
+                     "arm-gnu-toolchain"):
+            (inputs / name / "junk").mkdir(parents=True)
+            (inputs / name / "junk/f").write_bytes(b"x")
+        (inputs / "otbr/deps").mkdir(parents=True)
+        (inputs / "otbr/deps/lib.a").write_bytes(b"y")
+        (inputs / "qemu-arm/bin").mkdir()
+        (inputs / "qemu-arm/bin/qemu-arm-static").write_bytes(b"q")
+        (inputs / "qemu-arm/archives").mkdir()
+        (inputs / "qemu-arm/archives/qemu.deb").write_bytes(b"12345")
+
+    def stale_paths(self) -> set[Path]:
+        inputs = self.ws / workspace.INPUTS_REL
+        deps = inputs / "public-deps"
+        paths = {
+            inputs / name for name in
+            ("tflm-src", "mww-models-src", "kernel-uapi-out",
+             "arm-gnu-toolchain", "otbr")
+        }
+        paths.update(deps / name for name in workspace.PUBLIC_DEPS_PRUNE)
+        paths.add(inputs / "qemu-arm/archives/qemu.deb")
+        return paths
+
+    def test_dry_run_reports_every_stale_path_and_deletes_nothing(self) -> None:
+        with contextlib.redirect_stdout(io.StringIO()):
+            pruned = workspace.prune_inputs(self.ws, apply=False)
+        self.assertEqual({path for path, _ in pruned}, self.stale_paths())
+        self.assertTrue(all(path.exists() for path in self.stale_paths()))
+        sizes = dict(pruned)
+        self.assertEqual(sizes[self.ws / "work/inputs/qemu-arm/archives/qemu.deb"], 5)
+
+    def test_apply_removes_the_stale_paths_and_keeps_the_staged_ones(self) -> None:
+        with contextlib.redirect_stdout(io.StringIO()):
+            pruned = workspace.prune_inputs(self.ws, apply=True)
+        self.assertEqual({path for path, _ in pruned}, self.stale_paths())
+        self.assertTrue(all(not path.exists() for path in self.stale_paths()))
+        for name in workspace.INPUTS_STAGED:
+            self.assertTrue((self.ws / workspace.INPUTS_REL / name).is_dir())
+        deps = self.ws / workspace.PUBLIC_DEPS_REL
+        self.assertTrue((deps / "flite-source/keep.txt").is_file())
+        self.assertTrue((self.ws / "work/inputs/qemu-arm/bin/qemu-arm-static").is_file())
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(workspace.prune_inputs(self.ws, apply=True), [])
+
+    def test_otbr_is_kept_only_when_platform_pins_it(self) -> None:
+        write_manifest(self.ws, [
+            {"name": "LibreEcho-Platform", "role": "platform",
+             "base": "upstream/main", "topics": []},
+        ])
+        lock = (self.ws / "work/integration/LibreEcho-Platform" /
+                workspace.OTBR_LOCK_REL)
+        lock.parent.mkdir(parents=True)
+        # A Platform worktree without the OTBR lock still lets the whole
+        # otbr input go: nothing in the product build reads it.
+        with contextlib.redirect_stdout(io.StringIO()):
+            first = workspace.prune_inputs(self.ws, apply=True)
+        self.assertIn(self.ws / "work/inputs/otbr", {path for path, _ in first})
+        self.assertFalse((self.ws / "work/inputs/otbr").exists())
+
+        lock.write_text("{}\n", encoding="utf-8")
+        (self.ws / "work/inputs/otbr/deps").mkdir(parents=True)
+        (self.ws / "work/inputs/otbr/deps/lib.a").write_bytes(b"y")
+        with contextlib.redirect_stdout(io.StringIO()):
+            second = workspace.prune_inputs(self.ws, apply=True)
+        self.assertNotIn(self.ws / "work/inputs/otbr", {path for path, _ in second})
+        self.assertTrue((self.ws / "work/inputs/otbr/deps/lib.a").is_file())
+
+
+class SumsOkTest(unittest.TestCase):
+    def test_pruned_entries_are_ignored_but_a_kept_file_still_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "kept.txt").write_bytes(b"kept")
+            pruned = root / workspace.ONNXRUNTIME_SOURCE / "lib/x"
+            pruned.parent.mkdir(parents=True)
+            pruned.write_bytes(b"gone")
+            lines = [
+                f"{workspace.sha256_file(root / 'kept.txt')}  kept.txt",
+                f"{workspace.sha256_file(pruned)}  "
+                f"{workspace.ONNXRUNTIME_SOURCE}/lib/x",
+            ]
+            (root / "SHA256SUMS").write_text(
+                "\n".join(lines) + "\n", encoding="utf-8")
+            shutil.rmtree(root / workspace.ONNXRUNTIME_SOURCE)
+            self.assertTrue(workspace.sums_ok(root))
+            (root / "kept.txt").unlink()
+            self.assertFalse(workspace.sums_ok(root))
+            (root / "kept.txt").write_bytes(b"changed")
+            self.assertFalse(workspace.sums_ok(root))
+
+
+class PinnedArchiveTest(unittest.TestCase):
+    def test_the_toolchain_archive_is_deleted_and_refetched_on_demand(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            name = "toolchain-1"
+            archive = root / "archives" / f"{name}.tar.xz"
+            archive.parent.mkdir(parents=True)
+            data = b"tool"
+            with tarfile.open(archive, "w:xz") as tar:
+                info = tarfile.TarInfo(f"{name}/bin/tool")
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+            payload = archive.read_bytes()
+            dependency = {
+                "source_url": f"https://example.invalid/{name}.tar.xz",
+                "source_sha256": workspace.sha256_file(archive),
+            }
+            prefix = workspace.stage_pinned_toolchain(dependency, root)
+            self.assertTrue((prefix / "bin/tool").is_file())
+            self.assertEqual((prefix / ".source-sha256").read_text(
+                encoding="utf-8").strip(), dependency["source_sha256"])
+            self.assertFalse(archive.exists())
+            shutil.rmtree(prefix)
+
+            def fake_fetch(entry, archives):
+                (archives / f"{name}.tar.xz").write_bytes(payload)
+
+            with mock.patch.object(workspace, "fetch_pinned_archive",
+                                   side_effect=fake_fetch):
+                prefix = workspace.stage_pinned_toolchain(dependency, root)
+            self.assertTrue((prefix / "bin/tool").is_file())
+            self.assertFalse(archive.exists())
+
+    def test_the_qemu_deb_is_deleted_after_extraction(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            name = workspace.QEMU_USER_STATIC["source_url"].rsplit("/", 1)[-1]
+
+            def fake_fetch(entry, archives):
+                (archives / name).write_bytes(b"deb")
+
+            def fake_run(command, **kwargs):
+                unpacked = Path(command[command.index("-x") + 2])
+                (unpacked / "usr/bin").mkdir(parents=True)
+                (unpacked / "usr/bin/qemu-arm-static").write_bytes(b"bin")
+                return 0
+
+            with mock.patch.object(workspace, "fetch_pinned_archive",
+                                   side_effect=fake_fetch), \
+                    mock.patch.object(workspace, "run", side_effect=fake_run), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                bin_dir = workspace.stage_qemu_arm(ws)
+            self.assertEqual(bin_dir, ws / workspace.QEMU_ARM_REL / "bin")
+            self.assertTrue((bin_dir / "qemu-arm-static").is_file())
+            self.assertFalse((ws / workspace.QEMU_ARM_REL / "archives" / name).exists())
+
+
+class RefetchOnDemandTest(unittest.TestCase):
+    def libreecho(self) -> Path:
+        ws = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, ws)
+        write_manifest(ws, [
+            {"name": "LibreEcho", "role": "libreecho",
+             "base": "upstream/main", "topics": []},
+        ])
+        return ws
+
+    def test_missing_onnxruntime_source_refetches_before_the_neural_build(self) -> None:
+        ws = self.libreecho()
+        build = ws / "work/integration/LibreEcho" / workspace.PRODUCT_BUILD_SUFFIX
+        script = build / "ci/build-public-neural-deps.sh"
+        script.parent.mkdir(parents=True)
+        script.write_text("#!/bin/sh\n", encoding="utf-8")
+        neural = ws / workspace.NEURAL_REL
+        calls = []
+
+        def fake_refetch(workspace_root, reason):
+            calls.append(reason)
+
+        def fake_run(command, env=None):
+            for relative in workspace.NEURAL_REQUIRED:
+                path = neural / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("x", encoding="utf-8")
+            (neural / workspace.NEURAL_MANIFEST).write_text("x\n", encoding="utf-8")
+            return 0
+
+        with mock.patch.object(workspace, "refetch_public_deps",
+                               side_effect=fake_refetch), \
+                mock.patch.object(workspace, "run", side_effect=fake_run), \
+                contextlib.redirect_stdout(io.StringIO()):
+            workspace.stage_neural_deps(ws)
+        self.assertEqual(len(calls), 1)
+        self.assertIn(workspace.ONNXRUNTIME_SOURCE, calls[0])
+
+    def test_missing_source_voice_refetches_before_deriving(self) -> None:
+        ws = self.libreecho()
+        build = ws / "work/integration/LibreEcho" / workspace.PRODUCT_BUILD_SUFFIX
+        (build / "inputs").mkdir(parents=True)
+        spec = {"voices": {"voice": {
+            "upstream_file": "piper-source.onnx",
+            "output_file": "voice.derived.onnx",
+            "reviewed_sha256": hashlib.sha256(b"derived").hexdigest(),
+        }}}
+        (build / "inputs/tts-voice-metadata.json").write_text(
+            json.dumps(spec), encoding="utf-8")
+        script = build / "ci/derive-tts-model.py"
+        script.parent.mkdir(parents=True)
+        script.write_text("#\n", encoding="utf-8")
+        calls = []
+
+        def fake_refetch(workspace_root, reason):
+            calls.append(reason)
+
+        def fake_run(command, **kwargs):
+            output = (ws / workspace.PUBLIC_DEPS_REL / "voice.derived.onnx")
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_bytes(b"derived")
+            return 0
+
+        with mock.patch.object(workspace, "refetch_public_deps",
+                               side_effect=fake_refetch), \
+                mock.patch.object(workspace, "run", side_effect=fake_run), \
+                contextlib.redirect_stdout(io.StringIO()):
+            workspace.stage_tts_models(ws)
+        self.assertEqual(len(calls), 1)
+        self.assertIn("Piper", calls[0])
+
+
 class DoctorTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -339,15 +581,36 @@ class DoctorTest(unittest.TestCase):
         self.assertIn("work/integration/integration.lock.json", problems)
         self.assertIn("public-deps/SHA256SUMS", problems)
 
-    def test_reports_missing_otbr_source_deps_and_kernel_uapi(self) -> None:
+    def test_reports_missing_kernel_uapi_and_airplay(self) -> None:
         problems = "\n".join(workspace.collect_problems(self.ws))
-        self.assertIn(f"{workspace.OTBR_SOURCE_REL}: missing (OTBR source)", problems)
-        self.assertIn(f"{workspace.OTBR_DEPS_REL}: missing (OTBR deps)", problems)
         self.assertIn(
             f"{workspace.KERNEL_UAPI_REL}/include/linux: missing "
             "(Linux UAPI headers)", problems)
         self.assertIn(f"{workspace.AIRPLAY_SYSROOT_REL}: missing or unverified "
                       "(AirPlay sysroot)", problems)
+        # Without a Platform SOURCE.lock the Thread radio is not in the tree, so
+        # nothing OTBR-related is required, and no pruned path is required.
+        for absent in (workspace.OTBR_SOURCE_REL, workspace.OTBR_DEPS_REL,
+                       "onnxruntime-source", "arm-gnu-toolchain",
+                       "kernel-uapi-out", "tflm-src", "mww-models-src"):
+            self.assertNotIn(absent, problems)
+
+    def test_reports_otbr_only_when_platform_pins_it(self) -> None:
+        write_manifest(self.ws, [
+            {"name": "LibreEcho-Platform", "role": "platform",
+             "base": "upstream/main", "topics": []},
+        ])
+        lock = (self.ws / "work/integration/LibreEcho-Platform" /
+                workspace.OTBR_LOCK_REL)
+        lock.parent.mkdir(parents=True)
+        lock.write_text("{}\n", encoding="utf-8")
+        problems = "\n".join(workspace.collect_problems(self.ws))
+        self.assertIn(f"{workspace.OTBR_SOURCE_REL}: missing (OTBR source)", problems)
+        self.assertIn(f"{workspace.OTBR_DEPS_REL}: missing (OTBR deps)", problems)
+        lock.unlink()
+        problems = "\n".join(workspace.collect_problems(self.ws))
+        self.assertNotIn(workspace.OTBR_SOURCE_REL, problems)
+        self.assertNotIn(workspace.OTBR_DEPS_REL, problems)
 
     def test_airplay_sysroot_ready_checks_the_closure_and_usrmerge(self) -> None:
         root = self.ws / workspace.AIRPLAY_SYSROOT_REL

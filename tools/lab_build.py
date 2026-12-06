@@ -10,8 +10,9 @@ the product's own Lidar build from the integrated LibreEcho checkout:
 
 The product build is the only Lidar build; this tool supplies its environment
 from `work/inputs`, `work/product-build` and the paths in `private/local.json`,
-then copies the immutable product run into `work/builds/v<version>/` with
-`SHA256SUMS` and `provenance.json`.
+then moves the immutable product run into `work/builds/v<version>/` with
+`SHA256SUMS` and `provenance.json`, so `work/product-build/out/runs` keeps no
+copy of a successful run.
 
 `deploy` installs a finished build over Wi-Fi.  It writes the device's inactive
 boot slot and reboots the device; it therefore needs --yes and an explicit host
@@ -37,6 +38,7 @@ usage:
   tools/lab_build.py push [--force] [--version X.Y.Z] [--workspace DIR]
   tools/lab_build.py fetch [RUN-ID|latest] [--workspace DIR]
   tools/lab_build.py deploy VERSION --host HOST --yes [--workspace DIR]
+  tools/lab_build.py prune [--apply] [--workspace DIR]
   tools/lab_build.py brom-payload [--no-container] [--workspace DIR]
   tools/lab_build.py boot-chain --backup-dir DIR --out DIR
                                 [--no-container] [--workspace DIR]
@@ -46,8 +48,16 @@ The version defaults to the highest successful build under work/builds plus one
 patch, so a failed attempt's version is used again; the first build on an empty
 cache needs `--version` (the workflow asks for it too). A successful attempt
 whose source id matches the lock is reused
-unless `--rebuild` is passed; failed attempts stay under work/builds for
-inspection and the five newest are kept.
+unless `--rebuild` is passed. `prune` and every successful `build` keep the
+newest three promoted builds (`vX.Y.Z` by version), the build `.last-build`
+points at, and the five newest failed attempts; older promoted builds and
+abandoned staging/superseded trees are deleted. Failed product runs under
+`work/product-build/out/runs` are kept newest five. Identical files across the
+kept builds are hardlinked by their recorded sha256, and `work/inputs` drops
+the inputs no build reads (fetched again when a step needs them). `prune`
+without `--apply` only lists what it would remove; it waits for a running
+build instead of failing. `brom-payload` and `boot-chain` drop the arm-gnu
+toolchains once they finish.
 
 `brom-payload` builds the Amonet BROM payload in work/integration/amonet with
 the pinned arm-none-eabi toolchain; `workspace.py init` runs it. `boot-chain`
@@ -67,6 +77,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import fcntl
+import filecmp
 import hashlib
 import json
 import os
@@ -116,6 +127,9 @@ DEFAULT_IMAGE_NAME = 'ghcr.io/tomgrozev/libreecho-build'
 LOCAL_IMAGE = 'libreecho-build:local'
 SOURCE_ID_RE = re.compile(r'^[0-9a-f]{16}$')
 ATTEMPT_KEEP = 5
+# Promoted builds (`vX.Y.Z`) are the ones a deploy picks by version; older ones
+# only hold duplicate bytes. `.last-build` is kept in addition to these.
+PROMOTED_KEEP = 3
 
 # Manifest roles the product build needs; the manifest names each repo.
 BUILD_ROLES = ('platform', 'ui', 'linux', 'libreecho')
@@ -575,7 +589,6 @@ def product_env(local: dict, version: str, tag: str,
         'LIBREECHO_TTS_FEMALE_MODEL': str(deps / 'southern-female.derived.onnx'),
         'LIBREECHO_TTS_TOKENS': str(deps / 'tts-tokens.txt'),
         'LIBREECHO_STT_MODEL_ROOT': str(deps),
-        'LIBREECHO_WAKE_ORT_SOURCE': str(deps / 'onnxruntime-source'),
         'LIBREECHO_WAKE_TFLM_SOURCE': str(deps / 'tflite-micro-source'),
         'LIBREECHO_WAKE_TFLM_FLATBUFFERS_SOURCE': str(deps / 'flatbuffers-source'),
         'LIBREECHO_WAKE_TFLM_KISSFFT_SOURCE': str(deps / 'kissfft-source'),
@@ -600,10 +613,6 @@ def product_env(local: dict, version: str, tag: str,
             str(deps / 'airplay-sysroot/usr/share/doc/libasound2-data/copyright'),
         'LIBREECHO_AIRPLAY_ALSA_UCM_COPYRIGHT':
             str(deps / 'airplay-sysroot/usr/share/doc/alsa-ucm-conf/copyright'),
-
-        'LIBREECHO_OTBR_SOURCE': _pick('LIBREECHO_OTBR_SOURCE',
-                                       inputs_root() / 'otbr/ot-br-posix'),
-        'LIBREECHO_OTBR_DEPS': _pick('LIBREECHO_OTBR_DEPS', inputs_root() / 'otbr/deps'),
     })
     # The staged crosses and host tools link against host libraries the build
     # machine does not ship (the -armhf/-arm64 libbfd and libopcodes, libfdt);
@@ -656,11 +665,13 @@ def run_dir_from_log(log_path: Path) -> Path:
 
 
 def collect_run(run_dir: Path, build_dir: Path) -> Path:
-    """Copy the immutable product run into the versioned build directory."""
+    """Move the immutable product run into the versioned build directory."""
     destination = build_dir / 'run'
     if destination.exists():
         shutil.rmtree(destination)
-    shutil.copytree(run_dir, destination, symlinks=True)
+    # A move keeps work/product-build/out/runs from holding a second copy of
+    # every successful run; shutil falls back to copy+delete across mounts.
+    shutil.move(str(run_dir), str(destination))
     return destination
 
 
@@ -757,31 +768,221 @@ def pid_alive(pid: int) -> bool:
     return True
 
 
-def prune_attempts(builds_dir: Path, keep: int = ATTEMPT_KEEP,
-                   current: Path | None = None) -> None:
-    """Keep the newest attempts and drop abandoned staging and superseded trees.
+def du_size(path: Path) -> int:
+    """Bytes on disk below `path`, like `du`, without following symlinks."""
+    if path.is_symlink():
+        return 0
+    if path.is_file():
+        try:
+            return path.stat().st_size
+        except OSError:
+            return 0
+    total = 0
+    for root, _dirs, files in os.walk(path, followlinks=False):
+        for name in files:
+            try:
+                total += (Path(root) / name).lstat().st_size
+            except OSError:
+                continue
+    return total
+
+
+def last_build_target(builds_dir: Path) -> Path | None:
+    """The build `.last-build` names, or None when there is no marker."""
+    try:
+        value = (builds_dir / '.last-build').read_text(encoding='utf-8').strip()
+    except OSError:
+        return None
+    if not value:
+        return None
+    path = Path(value)
+    if not path.is_absolute():
+        path = ROOT / path
+    return path.resolve()
+
+
+def promoted_builds(builds_dir: Path) -> list[Path]:
+    """The `vX.Y.Z` builds, oldest version first."""
+    found: list[tuple[tuple[int, int, int], Path]] = []
+    if not builds_dir.is_dir():
+        return []
+    for entry in builds_dir.iterdir():
+        match = PROMOTED_RE.fullmatch(entry.name)
+        if match and entry.is_dir() and not entry.is_symlink():
+            version = (int(match.group(1)), int(match.group(2)),
+                       int(match.group(3)))
+            found.append((version, entry))
+    found.sort(key=lambda item: (item[0], item[1].name))
+    return [entry for _, entry in found]
+
+
+def kept_builds(builds_dir: Path, current: Path | None = None,
+                keep: int = ATTEMPT_KEEP) -> list[Path]:
+    """The promoted builds and attempts that pruning leaves in place."""
+    promoted = promoted_builds(builds_dir)
+    protected = set(promoted[-PROMOTED_KEEP:])
+    last = last_build_target(builds_dir)
+    if last is not None:
+        protected.add(last)
+    if current is not None:
+        protected.add(current)
+    kept = [entry for entry in promoted if entry in protected]
+    if not builds_dir.is_dir():
+        return kept
+    attempts = sorted((entry for entry in builds_dir.iterdir()
+                       if entry.is_dir() and not entry.is_symlink()
+                       and ATTEMPT_RE.fullmatch(entry.name)),
+                      key=lambda path: path.name)
+    protected_attempts = set(attempts[-keep:]) if keep else set()
+    if current is not None:
+        protected_attempts.add(current)
+    kept.extend(entry for entry in attempts if entry in protected_attempts)
+    return kept
+
+
+def prune_plan(builds_dir: Path, current: Path | None = None,
+               keep: int = ATTEMPT_KEEP) -> list[Path]:
+    """The build-tree entries pruning deletes, by name.
 
     A staging directory belongs to a live build while its pid runs, so it is
-    kept; a dead pid's half-written tree is removed. The current promoted build
-    and the lock/marker files are never candidates.
+    kept; a dead pid's half-written tree, a superseded tree, a promoted build
+    beyond the newest `PROMOTED_KEEP`, and an attempt beyond the newest `keep`
+    are deleted. `.last-build`'s target and `current` always survive.
     """
-    entries = [entry for entry in builds_dir.iterdir() if entry.is_dir()]
-    attempts = sorted((entry for entry in entries
-                       if ATTEMPT_RE.fullmatch(entry.name)),
-                      key=lambda path: path.name)
-    for old in attempts[:-keep] if keep else attempts:
-        if current is not None and old == current:
+    kept = set(kept_builds(builds_dir, current, keep))
+    if not builds_dir.is_dir():
+        return []
+    doomed = []
+    for entry in builds_dir.iterdir():
+        if entry.is_symlink() or not entry.is_dir():
             continue
-        shutil.rmtree(old, ignore_errors=True)
-    for entry in entries:
         if entry.name in PRUNE_IGNORED or entry == current:
             continue
+        if PROMOTED_RE.fullmatch(entry.name) or ATTEMPT_RE.fullmatch(entry.name):
+            if entry not in kept:
+                doomed.append(entry)
+            continue
         if SUPERSEDED_RE.search(entry.name):
-            shutil.rmtree(entry, ignore_errors=True)
+            doomed.append(entry)
             continue
         match = STAGING_RE.fullmatch(entry.name)
         if match and not pid_alive(int(match.group(1))):
-            shutil.rmtree(entry, ignore_errors=True)
+            doomed.append(entry)
+    return sorted(doomed, key=lambda path: path.name)
+
+
+def product_runs_plan(keep: int = ATTEMPT_KEEP) -> list[Path]:
+    """Failed product runs to delete, oldest first; the newest `keep` stay."""
+    runs_dir = build_root() / 'out/runs'
+    if not runs_dir.is_dir():
+        return []
+    runs = []
+    for entry in runs_dir.iterdir():
+        if entry.is_symlink() or not entry.is_dir():
+            continue
+        try:
+            stamp = entry.stat().st_mtime_ns
+        except OSError:
+            continue
+        runs.append((stamp, entry.name, entry))
+    runs.sort(key=lambda item: (item[0], item[1]))
+    entries = [entry for _, _, entry in runs]
+    return entries[:-keep] if keep else entries
+
+
+def prune_plan_paths(builds_dir: Path, current: Path | None = None,
+                     keep: int = ATTEMPT_KEEP) -> list[Path]:
+    """Every build-tree and product-run path pruning deletes."""
+    return [*prune_plan(builds_dir, current, keep),
+            *product_runs_plan(keep)]
+
+
+def remove_paths(paths: list[Path]) -> list[tuple[Path, int]]:
+    """Delete `paths` and return each with the bytes it held."""
+    removed = []
+    for path in paths:
+        size = du_size(path)
+        shutil.rmtree(path, ignore_errors=True)
+        removed.append((path, size))
+    return removed
+
+
+def hardlink_duplicates(builds_dir: Path, current: Path | None = None,
+                        apply: bool = True,
+                        keep: int = ATTEMPT_KEEP) -> tuple[int, int]:
+    """Replace duplicate files across the kept builds with hardlinks.
+
+    Files are grouped by the sha256 each build recorded; a pair whose bytes
+    differ from that claim is left alone. Returns (bytes saved, links made).
+    """
+    groups: dict[str, list[Path]] = {}
+    for build in kept_builds(builds_dir, current, keep):
+        try:
+            outputs = read_json(build / 'provenance.json').get('outputs') or {}
+        except Fail:
+            continue
+        for rel, digest in outputs.items():
+            path = build / rel
+            if path.is_symlink() or not path.is_file():
+                continue
+            groups.setdefault(str(digest), []).append(path)
+    saved = 0
+    linked = 0
+    for paths in groups.values():
+        if len(paths) < 2:
+            continue
+        canonical = paths[0]
+        try:
+            canonical_stat = canonical.stat()
+        except OSError:
+            continue
+        for path in paths[1:]:
+            try:
+                info = path.stat()
+            except OSError:
+                continue
+            if (info.st_dev, info.st_ino) == (canonical_stat.st_dev,
+                                              canonical_stat.st_ino):
+                continue
+            if info.st_size != canonical_stat.st_size:
+                continue
+            if not filecmp.cmp(canonical, path, shallow=False):
+                continue
+            if apply:
+                # Link beside the target so os.replace is atomic and stays on
+                # one filesystem; a cross-mount link simply is not made.
+                temporary = path.with_name(f'.link-{os.getpid()}-{path.name}')
+                try:
+                    os.link(canonical, temporary)
+                    os.replace(temporary, path)
+                except OSError:
+                    try:
+                        temporary.unlink()
+                    except OSError:
+                        pass
+                    continue
+            saved += info.st_size
+            linked += 1
+    return saved, linked
+
+
+def prune_workspace_inputs(apply: bool) -> list[tuple[Path, int]]:
+    """Prune the inputs no build reads; a failure warns instead of failing."""
+    try:
+        return workspace.prune_inputs(ROOT, apply)
+    except (OSError, workspace.Fail) as exc:
+        print(f'WARN input prune: {exc}')
+        return []
+
+
+def auto_prune(builds_dir: Path, current: Path | None = None) -> None:
+    """Prune builds, product runs and inputs, then link the kept duplicates."""
+    removed = remove_paths(prune_plan_paths(builds_dir, current))
+    freed = sum(size for _, size in removed)
+    print(f'INFO pruned {len(removed)} old build(s)/run(s), {freed} bytes')
+    saved, linked = hardlink_duplicates(builds_dir, current, apply=True)
+    print(f'INFO hardlinked {linked} duplicate file(s), {saved} bytes saved')
+    prune_workspace_inputs(True)
 
 
 def new_attempt(builds_dir: Path, version: str, sid: str) -> Path:
@@ -991,24 +1192,32 @@ def ensure_ota_gate_python() -> Path | None:
     return ota_gate_python()
 
 
-def open_build_lock():
-    """Claim the workspace for this build with a non-blocking flock.
+def open_build_lock(wait: bool = False):
+    """Claim the workspace for this build with an flock.
 
     Two builds share work/integration and work/product-build, so a second one
     corrupts the first: files change under a running compiler and it fails in
     ways that vanish on a rerun. flock ties the lock to the open file, so a
-    killed build can never leave a stale lock behind.
+    killed build can never leave a stale lock behind. `wait` blocks until the
+    running build releases it; the default fails at once.
     """
     build_lock().parent.mkdir(parents=True, exist_ok=True)
     handle = open(build_lock(), 'a+', encoding='utf-8')
-    try:
-        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
+    if wait:
         handle.seek(0)
-        pid = handle.read().strip() or '?'
-        handle.close()
-        raise Fail(f'another lab build is running (pid {pid}); '
-                   'wait for it to finish or stop it') from None
+        pid = handle.read().strip()
+        if pid:
+            print(f'INFO waiting for the build lock held by pid {pid}')
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+    else:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            handle.seek(0)
+            pid = handle.read().strip() or '?'
+            handle.close()
+            raise Fail(f'another lab build is running (pid {pid}); '
+                       'wait for it to finish or stop it') from None
     handle.seek(0)
     handle.truncate()
     handle.write(f'{os.getpid()}\n')
@@ -1210,16 +1419,44 @@ def run_build(args) -> int:
         log.line('INFO', f'build {rel_to_ws(out_dir)}')
         outputs = write_build_identity(attempt, provenance)
         attempt.rename(out_dir)
-        prune_attempts(builds_dir, current=out_dir)
         record_last_build(ROOT / LAST_BUILD_REL, out_dir)
+        auto_prune(builds_dir, current=out_dir)
         print(f'{len(outputs)} files recorded in SHA256SUMS and provenance.json')
         return 0
     finally:
         log.close()
 
 
-# --------------------------------------------------------------------------
-# boot chain: Amonet BROM payload, Kaeru, Koboreru
+def cmd_prune(args) -> int:
+    """List, or with --apply delete, the redundant builds, runs and inputs.
+
+    Waits for a running build instead of failing: deleting a build it deploys
+    from or an input it compiles with would corrupt it.
+    """
+    config = read_json(ROOT / CONFIG_REL)
+    builds_dir = workspace_path(config['builds_dir'])
+    builds_dir.mkdir(parents=True, exist_ok=True)
+    handle = open_build_lock(wait=True)
+    try:
+        verb = 'removed' if args.apply else 'would remove'
+        freed = 0
+        for path in prune_plan_paths(builds_dir):
+            size = du_size(path)
+            print(f'INFO {verb} {rel_to_ws(path)} ({size} bytes)')
+            if args.apply:
+                shutil.rmtree(path, ignore_errors=True)
+            freed += size
+        for _path, size in prune_workspace_inputs(args.apply):
+            freed += size
+        saved, linked = hardlink_duplicates(builds_dir, apply=args.apply)
+        print(f'INFO {"hardlinked" if args.apply else "would hardlink"} '
+              f'{linked} duplicate file(s), {saved} bytes saved')
+        freed += saved
+        print(f'INFO total {freed} bytes '
+              f'{"freed" if args.apply else "would be freed"}')
+        return 0
+    finally:
+        close_build_lock(handle)
 
 
 def stage_arm_toolchains(triplets) -> None:
@@ -1287,6 +1524,7 @@ def cmd_brom_payload(args) -> int:
     if not payload.is_file():
         raise Fail(f'{rel_to_ws(payload)} was not produced')
     print(f'PASS BROM payload {rel_to_ws(payload)} sha256 {sha256_file(payload)}')
+    prune_workspace_inputs(True)
     return 0
 
 
@@ -1611,6 +1849,7 @@ def cmd_boot_chain(args) -> int:
         outputs = collect_boot_chain(out, provenance, sources[AMONET_REPO].path,
                                      preloader, preloader_record)
         clear_boot_chain_scratch()
+        prune_workspace_inputs(True)
     finally:
         close_build_lock(handle)
     print(f'{len(outputs)} files recorded in {out}/SHA256SUMS and provenance.json')
@@ -1873,6 +2112,7 @@ def cmd_fetch(args) -> int:
         finally:
             if staging.exists():
                 shutil.rmtree(staging, ignore_errors=True)
+        auto_prune(builds_dir, current=destination)
         print(f'fetched run {spec}: build v{version} at {rel_to_ws(destination)} '
               f'({count} files verified)')
         return 0
@@ -2220,6 +2460,12 @@ def main(argv=None) -> int:
     fetch.add_argument('run', nargs='?', default='latest',
                        help='workflow run id (default: the latest successful run)')
     fetch.add_argument('--workspace', help='workspace root (default: this checkout)')
+    prune = sub.add_parser('prune',
+                           help='list or delete old builds, runs and unused inputs',
+                           allow_abbrev=False)
+    prune.add_argument('--apply', action='store_true',
+                       help='delete the listed paths instead of only listing them')
+    prune.add_argument('--workspace', help='workspace root (default: this checkout)')
     brom = sub.add_parser('brom-payload', help='build the Amonet BROM payload',
                           allow_abbrev=False)
     brom.add_argument('--no-container', action='store_true',
@@ -2249,6 +2495,8 @@ def main(argv=None) -> int:
             return cmd_push(args)
         if args.command == 'fetch':
             return cmd_fetch(args)
+        if args.command == 'prune':
+            return cmd_prune(args)
         if args.command == 'brom-payload':
             return cmd_brom_payload(args)
         if args.command == 'boot-chain':

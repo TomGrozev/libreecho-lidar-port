@@ -11,7 +11,10 @@ Commands:
   init [--no-integrate] [--no-inputs] [--no-image]
                            install the versioned git hooks, clone missing forks,
                            rebuild integration, fetch the public build inputs into
-                           work/inputs/, build the Amonet BROM payload
+                           work/inputs/, build the Amonet BROM payload, then drop
+                           the work/inputs entries no build reads (stale layout
+                           leftovers, source checkouts and archives a step
+                           re-fetches on demand)
   keygen                   create the ed25519 OTA signing key pair named by
                            private/local.json
   doctor                   report what a build still needs; exits 1 when
@@ -72,6 +75,19 @@ UPSTREAM_REMOTE = "upstream"
 LOCAL_JSON = "private/local.json"
 LOCAL_EXAMPLE = "tools/local.example.json"
 INPUTS_REL = "work/inputs"
+# The only top-level work/inputs entries a build reads. Everything else there is
+# left over from an older layout or a one-off step, so `prune_inputs` drops it.
+INPUTS_STAGED = (
+    "aarch64-debs",
+    "aarch64-root",
+    "armhf-debs",
+    "armhf-root",
+    "kernel-uapi",
+    "public-deps",
+    "qemu-arm",
+    "toolchain",
+    "tmp",
+)
 PRODUCT_BUILD_SUFFIX = "build"
 CONTAINERFILE_SUFFIX = "build/container/Containerfile"
 INPUTS_DIGEST_SUFFIX = "build/container/inputs-digest.sh"
@@ -96,6 +112,30 @@ LOCAL_BUILD_IMAGE = "libreecho-build:local"
 MIN_FREE_DISK = 20 * 1024 ** 3
 
 PUBLIC_DEPS_REL = "work/inputs/public-deps"
+ONNXRUNTIME_SOURCE = "onnxruntime-source"
+# public-deps entries no build reads: the neural builder's checkout, the source
+# Piper voices behind the derived models, the archives whose extracted tree
+# sits beside them, and older musl-toolchain tarballs. `stage_neural_deps` and
+# `stage_tts_models` re-fetch the tree when a step needs one of them again.
+PUBLIC_DEPS_PRUNE = (
+    ONNXRUNTIME_SOURCE,
+    "piper-en_GB-northern_english_male-medium.onnx",
+    "piper-en_GB-southern_english_female-low.onnx",
+    "flite-source.archive",
+    "sendspin-arduinojson.archive",
+    "sendspin-ixwebsocket.archive",
+    "sendspin-micro-flac.archive",
+    "sendspin-micro-flac.submodule.archive",
+    "sendspin-noise-c.archive",
+    "sendspin-protocol-spec.archive",
+    "sendspin-sdk.archive",
+    "sendspin-server-oracle.archive",
+    "flatbuffers-source.archive",
+    "kissfft-source.archive",
+    "eyalroz-printf-source.archive",
+    "pmaports-v25.12.tar.gz",
+    "pmbootstrap-3.8.0.tar.gz",
+)
 AIRPLAY_SYSROOT_REL = "work/inputs/public-deps/airplay-sysroot"
 AIRPLAY_MANIFEST_REL = "tools/airplay-sysroot.json"
 AIRPLAY_RECEIPT = ".airplay-sysroot-receipt.json"
@@ -398,6 +438,12 @@ def sync_fork_branches(path, entry, force):
                   f"(init --sync-forks resets an unchecked branch)", file=sys.stderr)
 
 
+def public_deps_pruned(name):
+    """True when a SHA256SUMS entry names a path `prune_inputs` drops."""
+    return any(name == rel or name.startswith(rel + "/")
+               for rel in PUBLIC_DEPS_PRUNE)
+
+
 def sums_ok(root):
     sums = root / "SHA256SUMS"
     if not sums.is_file():
@@ -406,19 +452,23 @@ def sums_ok(root):
         digest, sep, name = line.partition("  ")
         if not sep or not name:
             return False
+        # A pruned entry is absent by design; hashing it would fail the whole
+        # tree and trigger the full re-fetch prune_inputs exists to avoid.
+        if public_deps_pruned(name):
+            continue
         path = root / name
         if not path.is_file() or sha256_file(path) != digest:
             return False
     return True
 
 
-def stage_public_deps(ws, ci, inputs, deps, lock, patches):
+def stage_public_deps(ws, ci, inputs, deps, lock, patches, force=False):
     for required in (inputs / "public-inputs.json", lock):
         if not required.is_file():
             raise Fail(f"missing public input descriptor: {rel_to_ws(ws, required)}")
     if not patches.is_dir():
         raise Fail(f"missing Platform sendspin patch directory: {rel_to_ws(ws, patches)}")
-    if sums_ok(deps):
+    if not force and sums_ok(deps):
         print("inputs: public deps present and verified")
         return
     if deps.exists():
@@ -611,11 +661,16 @@ def stage_pinned_toolchain(dependency, root):
     if prefix.exists():
         shutil.rmtree(prefix)
     print(f"inputs: unpacking {prefix.name}")
-    with tarfile.open(archives / dependency["source_url"].rsplit("/", 1)[-1]) as archive:
+    archive_name = dependency["source_url"].rsplit("/", 1)[-1]
+    archive_path = archives / archive_name
+    with tarfile.open(archive_path) as archive:
         archive.extractall(root, filter="tar")
     if not (prefix / "bin").is_dir():
         raise Fail(f"{prefix.name}: the archive has no {prefix.name}/bin")
     receipt.write_text(expected + "\n", encoding="utf-8")
+    # The unpacked tree carries its own receipt; keeping the tarball beside it
+    # only doubles the 1 GB-ish input, and a lost tree re-fetches it.
+    archive_path.unlink(missing_ok=True)
     return prefix
 
 
@@ -627,20 +682,23 @@ def stage_qemu_arm(ws):
     expected = QEMU_USER_STATIC["source_sha256"]
     if (binary.is_file() and receipt.is_file()
             and receipt.read_text(encoding="utf-8").strip() == expected):
+        (root / "archives" / QEMU_USER_STATIC["source_url"].rsplit("/", 1)[-1]) \
+            .unlink(missing_ok=True)
         return binary.parent
     archives = root / "archives"
     archives.mkdir(parents=True, exist_ok=True)
     fetch_pinned_archive(QEMU_USER_STATIC, archives)
+    archive_path = archives / QEMU_USER_STATIC["source_url"].rsplit("/", 1)[-1]
     unpacked = root / "deb"
     if unpacked.exists():
         shutil.rmtree(unpacked)
-    run(["dpkg-deb", "-x",
-         archives / QEMU_USER_STATIC["source_url"].rsplit("/", 1)[-1], unpacked])
+    run(["dpkg-deb", "-x", archive_path, unpacked])
     binary.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(unpacked / "usr/bin/qemu-arm-static", binary)
     binary.chmod(0o755)
     shutil.rmtree(unpacked)
     receipt.write_text(expected + "\n", encoding="utf-8")
+    archive_path.unlink(missing_ok=True)
     print("inputs: qemu-arm-static staged")
     return binary.parent
 
@@ -710,6 +768,101 @@ def stage_kernel_uapi(ws):
     for tree in KERNEL_UAPI_TREES:
         if not (include / tree).is_dir():
             raise Fail(f"kernel UAPI export is missing include/{tree}")
+    # headers_install leaves its object tree behind; the installed include/ is
+    # the only output a build reads.
+    shutil.rmtree(out, ignore_errors=True)
+
+
+def public_deps_location(ws):
+    """The arguments `stage_public_deps` takes for this workspace."""
+    build = repo_path(ws, "libreecho", PRODUCT_BUILD_SUFFIX)
+    sendspin = repo_path(ws, "platform") / PLATFORM_SENDSPIN_SUFFIX
+    return (
+        build / "ci",
+        build / "inputs",
+        ws / PUBLIC_DEPS_REL,
+        sendspin / "SOURCE.lock",
+        sendspin / "patches",
+    )
+
+
+def refetch_public_deps(ws, reason):
+    """Re-fetch the whole public-deps tree because `reason` needs a pruned entry."""
+    print(f"WARN: {reason}; re-fetching the public deps tree")
+    stage_public_deps(ws, *public_deps_location(ws), force=True)
+
+
+def platform_otbr_lock(ws):
+    """The Platform OTBR SOURCE.lock, or None when the platform carries no OTBR."""
+    try:
+        manifest = load_manifest(ws)
+    except Fail:
+        return None
+    entry = repo_by_role(manifest, "platform")
+    if entry is None:
+        return None
+    lock = integration_path(ws, entry) / OTBR_LOCK_REL
+    return lock if lock.is_file() else None
+
+
+def path_size(path):
+    """Bytes under `path`, counting symlinks as links and never following them."""
+    if path.is_symlink() or not path.is_dir():
+        try:
+            return path.lstat().st_size
+        except FileNotFoundError:
+            return 0
+    total = 0
+    for root, dirs, files in os.walk(path, followlinks=False):
+        for name in files:
+            try:
+                total += (Path(root) / name).lstat().st_size
+            except FileNotFoundError:
+                pass
+        for name in dirs:
+            child = Path(root) / name
+            if child.is_symlink():
+                total += child.lstat().st_size
+    return total
+
+
+def prune_inputs(ws, apply):
+    """Drop the work/inputs entries no build reads; return (path, bytes) pruned.
+
+    With `apply` false the paths are only reported. Every path is independent,
+    so a second call on the same tree reports nothing.
+    """
+    inputs = ws / INPUTS_REL
+    if not inputs.is_dir():
+        return []
+    keep = set(INPUTS_STAGED)
+    if platform_otbr_lock(ws) is not None:
+        keep.add("otbr")
+    targets = []
+    for entry in sorted(inputs.iterdir()):
+        if entry.name not in keep:
+            targets.append(entry)
+        elif entry.name == "public-deps":
+            targets.extend(
+                entry / rel for rel in PUBLIC_DEPS_PRUNE
+                if (entry / rel).exists() or (entry / rel).is_symlink()
+            )
+        elif entry.name == "qemu-arm":
+            archives = entry / "archives"
+            if archives.is_dir():
+                targets.extend(sorted(archives.iterdir()))
+    pruned = []
+    for path in targets:
+        size = path_size(path)
+        if apply:
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
+            else:
+                path.unlink(missing_ok=True)
+        print(f"INFO: {'removed' if apply else 'would remove'} "
+              f"{rel_to_ws(ws, path)} ({size} bytes)")
+        pruned.append((path, size))
+    return pruned
 
 
 def stage_neural_deps(ws):
@@ -723,6 +876,8 @@ def stage_neural_deps(ws):
                        "ci/build-public-neural-deps.sh")
     if not script.is_file():
         raise Fail(f"neural dependency builder is missing: {rel_to_ws(ws, script)}")
+    if not (deps / ONNXRUNTIME_SOURCE).is_dir():
+        refetch_public_deps(ws, f"{ONNXRUNTIME_SOURCE} is missing")
     tmp = ws / INPUTS_REL / "tmp/neural"
     tmp.mkdir(parents=True, exist_ok=True)
     cross = ws / ARMHF_ROOT_REL / "usr/bin/arm-linux-gnueabihf-"
@@ -771,6 +926,10 @@ def stage_tts_models(ws):
     script = repo_path(ws, "libreecho", TTS_DERIVE_SUFFIX)
     if not script.is_file():
         raise Fail(f"TTS derivation script is missing: {rel_to_ws(ws, script)}")
+    spec = load_json(repo_path(ws, "libreecho", TTS_SPEC_SUFFIX))
+    sources = [voice["upstream_file"] for voice in spec.get("voices", {}).values()]
+    if any(not (ws / PUBLIC_DEPS_REL / name).is_file() for name in sources):
+        refetch_public_deps(ws, "the source Piper voices are missing")
     print("inputs: deriving reviewed TTS voice models")
     run([sys.executable, script, "--deps-root", ws / PUBLIC_DEPS_REL])
     if not tts_ready(ws):
@@ -1253,13 +1412,7 @@ def fetch_inputs(ws):
     ci = build / "ci"
     inputs = build / "inputs"
     platform = repo_path(ws, "platform")
-    platform_sendspin = platform / PLATFORM_SENDSPIN_SUFFIX
-    deps = ws / PUBLIC_DEPS_REL
-    stage_public_deps(
-        ws, ci, inputs, deps,
-        platform_sendspin / "SOURCE.lock",
-        platform_sendspin / "patches",
-    )
+    stage_public_deps(ws, *public_deps_location(ws))
     stage_toolchain(
         ci / "aarch64_toolchain.py", inputs / "aarch64-cross-toolchain.lock.json",
         ws / AARCH64_DEBS_REL, ws / AARCH64_ROOT_REL, AARCH64_RECEIPT,
@@ -1272,8 +1425,13 @@ def fetch_inputs(ws):
     )
     stage_musl(ws, ci / "build-public-toolchain.sh", ws / MUSL_ROOT_REL)
     stage_airplay_sysroot(ws)
-    stage_otbr_source(ws, platform)
-    stage_otbr_deps(ws, platform)
+    # The Thread radio left the manifest, so Platform no longer carries the
+    # OTBR source lock; without it there is nothing to stage or build.
+    if (platform / OTBR_LOCK_REL).is_file():
+        stage_otbr_source(ws, platform)
+        stage_otbr_deps(ws, platform)
+    else:
+        print(f"inputs: OTBR inputs skipped ({OTBR_LOCK_REL} is missing)")
     stage_kernel_uapi(ws)
     stage_neural_deps(ws)
     stage_qemu_arm(ws)
@@ -1321,6 +1479,9 @@ def cmd_init(ws, args):
         print("skip: public inputs (--no-inputs)")
     else:
         fetch_inputs(ws)
+    # The BROM payload step is done with the pinned toolchains, so the stale
+    # and one-off inputs can go before the workspace is left alone.
+    prune_inputs(ws, apply=True)
     return 0
 
 
@@ -1508,14 +1669,16 @@ def collect_problems(ws):
     if not tts_ready(ws):
         problems.append(f"{PUBLIC_DEPS_REL}: missing reviewed TTS voice models")
 
-    source = ws / OTBR_SOURCE_REL
-    if not is_git_repo(source):
-        problems.append(f"{OTBR_SOURCE_REL}: missing (OTBR source)")
-    elif not otbr_source_ready(source):
-        problems.append(f"{OTBR_SOURCE_REL}: third_party submodules not initialized")
-    elif manifest is not None and repo_by_role(manifest, "platform") is not None:
+    lock_path = None
+    if manifest is not None and repo_by_role(manifest, "platform") is not None:
         lock_path = repo_path(ws, "platform", OTBR_LOCK_REL, manifest=manifest)
-        if lock_path.is_file():
+    if lock_path is not None and lock_path.is_file():
+        source = ws / OTBR_SOURCE_REL
+        if not is_git_repo(source):
+            problems.append(f"{OTBR_SOURCE_REL}: missing (OTBR source)")
+        elif not otbr_source_ready(source):
+            problems.append(f"{OTBR_SOURCE_REL}: third_party submodules not initialized")
+        else:
             try:
                 pinned = (load_json(lock_path).get("commit") or "")
             except Fail as exc:
@@ -1525,9 +1688,9 @@ def collect_problems(ws):
                     problems.append(
                         f"{OTBR_SOURCE_REL}: HEAD is not the SOURCE.lock commit "
                         f"{pinned[:12]}")
-    deps = ws / OTBR_DEPS_REL
-    if not all((deps / "lib" / lib).is_file() for lib in OTBR_DEPS_LIBS):
-        problems.append(f"{OTBR_DEPS_REL}: missing (OTBR deps)")
+        deps = ws / OTBR_DEPS_REL
+        if not all((deps / "lib" / lib).is_file() for lib in OTBR_DEPS_LIBS):
+            problems.append(f"{OTBR_DEPS_REL}: missing (OTBR deps)")
     for tree in KERNEL_UAPI_TREES:
         if not (ws / KERNEL_UAPI_REL / "include" / tree).is_dir():
             problems.append(
