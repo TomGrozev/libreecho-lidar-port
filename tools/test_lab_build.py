@@ -1257,6 +1257,37 @@ def sha256_bytes(data: bytes) -> str:
 
 
 
+class AssetOnDeviceTest(unittest.TestCase):
+    """A deploy pushes only the assets the device cannot assemble from."""
+
+    ITEM = {'feature_id': 'tts', 'kind': 'payload', 'name': 'tts.payload.squashfs',
+            'sha256': 'a' * 64, 'size': 160210944}
+
+    def device(self, files: dict) -> SimpleNamespace:
+        def shell(command, timeout=120, step_log=None):
+            path = command.split()[-2] if command.startswith('stat') else command.split()[1]
+            if path not in files:
+                return ''
+            size, digest = files[path]
+            return str(size) if command.startswith('stat') else f'{digest}  {path}'
+        return SimpleNamespace(shell=shell)
+
+    def test_skips_an_asset_in_the_current_generation(self) -> None:
+        adb = self.device({'/data/libreecho/generations/txn-1/features/tts/payload.squashfs':
+                           (160210944, 'a' * 64)})
+        self.assertTrue(lab_build.asset_on_device(adb, 'txn-1', self.ITEM))
+
+    def test_pushes_when_the_current_generation_holds_other_bytes(self) -> None:
+        adb = self.device({'/data/libreecho/generations/txn-1/features/tts/payload.squashfs':
+                           (160210944, 'b' * 64)})
+        self.assertFalse(lab_build.asset_on_device(adb, 'txn-1', self.ITEM))
+
+    def test_falls_back_to_a_complete_cached_part(self) -> None:
+        adb = self.device({f'/data/libreecho/update/asset-cache/{"a" * 64}.part':
+                           (160210944, 'a' * 64)})
+        self.assertTrue(lab_build.asset_on_device(adb, '', self.ITEM))
+
+
 class WorkflowPinTest(unittest.TestCase):
     """The workflow's container image and the tool's pin cannot drift apart."""
 

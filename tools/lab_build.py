@@ -1982,6 +1982,23 @@ def asset_cached(adb: Adb, remote: str, sha256: str, size: int) -> bool:
     return bool(digest) and digest[0] == sha256
 
 
+def asset_on_device(adb: Adb, current: str, item: dict) -> bool:
+    """True when the device needs no push of `item` from feature-assets.json.
+
+    Assembly hard-links an unchanged asset from the current generation and moves
+    a cached .part into the new one, so after any deploy the bytes live under
+    generations/<current>/, not in the cache.
+    """
+    sha256, size = item['sha256'], item['size']
+    if re.fullmatch(r'[A-Za-z0-9_-]+', current or ''):
+        file = 'payload.squashfs' if item['kind'] == 'payload' else 'manifest.json'
+        if asset_cached(adb, f'/data/libreecho/generations/{current}/features/'
+                             f'{item["feature_id"]}/{file}', sha256, size):
+            return True
+    return asset_cached(adb, f'/data/libreecho/update/asset-cache/{sha256}.part',
+                        sha256, size)
+
+
 def cmd_deploy(args) -> int:
     config = read_json(ROOT / CONFIG_REL)
     version = args.version
@@ -2056,12 +2073,14 @@ def cmd_deploy(args) -> int:
                  '/data/libreecho/incoming/local-manifest/manifest')
         adb.push(incoming / 'manifest.sig',
                  '/data/libreecho/incoming/local-manifest/manifest.sig')
+        current = adb.shell('cat /data/libreecho/update/current 2>/dev/null',
+                            timeout=20).strip()
         for item in inventory:
-            remote = f'/data/libreecho/update/asset-cache/{item["sha256"]}.part'
-            if asset_cached(adb, remote, item['sha256'], item['size']):
-                log.line('INFO', f'cached {item["name"]}')
+            if asset_on_device(adb, current, item):
+                log.line('INFO', f'on device {item["name"]}')
                 continue
-            adb.push(run / 'ota-assets' / item['name'], remote)
+            adb.push(run / 'ota-assets' / item['name'],
+                     f'/data/libreecho/update/asset-cache/{item["sha256"]}.part')
         assemble = adb.shell(
             '/usr/local/sbin/libreecho-update-fetch assemble-generation '
             '/data/libreecho/incoming/local-manifest/manifest '
