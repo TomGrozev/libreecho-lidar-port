@@ -31,6 +31,7 @@ import argparse
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -1061,6 +1062,14 @@ def write_image_pin(ws, name, digest, inputs):
     image["digest"] = digest
     image["inputs"] = inputs
     path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    # The CI job names its container image statically, so it carries the pin too.
+    workflow = ws / ".github/workflows/lab-build.yml"
+    if workflow.is_file():
+        text = workflow.read_text(encoding="utf-8")
+        updated = re.sub(r"(?m)^([ \t]*image:[ \t]*)\S+@sha256:[0-9a-f]{64}[ \t]*$",
+                         lambda m: f"{m.group(1)}{name}@{digest}", text)
+        if updated != text:
+            workflow.write_text(updated, encoding="utf-8")
     return previous
 
 

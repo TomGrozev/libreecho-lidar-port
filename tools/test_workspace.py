@@ -579,6 +579,24 @@ class ImagePinFileTest(unittest.TestCase):
             self.assertEqual(path.read_text(encoding="utf-8"),
                              json.dumps(rewritten, indent=2) + "\n")
 
+    def test_rewrite_moves_the_ci_container_image(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            config = ws / workspace.LAB_BUILD_CONFIG_REL
+            config.parent.mkdir(parents=True)
+            config.write_text('{"build_image": {}}\n', encoding="utf-8")
+            workflow = ws / ".github/workflows/lab-build.yml"
+            workflow.parent.mkdir(parents=True)
+            workflow.write_text(
+                "    container:\n"
+                f"      image: ghcr.io/owner/repo@sha256:{'0' * 64}\n"
+                "    steps: []\n", encoding="utf-8")
+            workspace.write_image_pin(ws, "ghcr.io/owner/repo", "sha256:" + "1" * 64, None)
+            self.assertEqual(workflow.read_text(encoding="utf-8"),
+                             "    container:\n"
+                             f"      image: ghcr.io/owner/repo@sha256:{'1' * 64}\n"
+                             "    steps: []\n")
+
 
 class ImagePinDoctorTest(unittest.TestCase):
     def setUp(self) -> None:
