@@ -9,15 +9,12 @@ import io
 import json
 import os
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import workspace  # noqa: E402
+import workspace
 
 # The sandbox git shim asks a grant server for every commit; tests run real git
 # with signing pinned off, so drop the shim from PATH for child processes.
@@ -82,21 +79,21 @@ def source_repo(root: Path, name: str, branches: list[str],
 
 def write_manifest(ws: Path, repos: list[dict]) -> None:
     (ws / "integration.json").write_text(
-        json.dumps({"schema_version": 1, "history_since": "2020-01-01",
-                    "integration_branch": "integration", "repos": repos}),
+        json.dumps({"schema_version": 2, "history_since": "2020-01-01",
+                    "repos": repos}),
         encoding="utf-8",
     )
 
 
 def entry(name: str, fork: Path, upstream: Path, base: str, topics: list[str],
-          upstream_prs: list[int] | None = None) -> dict:
+          upstream_prs: list[int] | None = None,
+          role: str = "libreecho") -> dict:
     record = {
         "name": name,
+        "role": role,
         # Git only honours shallow options over a URL, not a plain local path.
         "fork_url": fork.as_uri(),
         "upstream_url": upstream.as_uri(),
-        "path": f"work/forks/{name}",
-        "integration_path": f"work/integration/{name}",
         "base": base,
         "topics": [{"branch": branch} for branch in topics],
     }
@@ -125,7 +122,8 @@ class InitTest(unittest.TestCase):
         write_manifest(self.ws, [
             entry("alpha", self.fork, self.upstream, "upstream/main",
                   ["feature/one", "feature/two"]),
-            entry("beta", self.fork, self.upstream, "upstream/main", ["feature/one"]),
+            entry("beta", self.fork, self.upstream, "upstream/main", ["feature/one"],
+                  role="platform"),
         ])
         self.assertEqual(self.init(), 0)
         alpha = self.ws / "work/forks/alpha"
@@ -141,7 +139,7 @@ class InitTest(unittest.TestCase):
     def test_a_base_without_a_remote_prefix_is_a_fork_branch(self) -> None:
         write_manifest(self.ws, [
             entry("linux", self.fork, self.upstream, "feature/one",
-                  ["feature/two"]),
+                  ["feature/two"], role="linux"),
         ])
         self.assertEqual(self.init(), 0)
         alpha = self.ws / "work/forks/linux"
@@ -175,7 +173,8 @@ class InitTest(unittest.TestCase):
         upstream = source_repo(root / "shallow", "gamma-upstream", [],
                                base_date="2026-06-01T00:00:00Z")
         write_manifest(self.ws, [
-            entry("gamma", fork, upstream, "upstream/main", ["feature/one"])
+            entry("gamma", fork, upstream, "upstream/main", ["feature/one"],
+                  role="ui")
             | {"history_since": "2026-03-01"},
         ])
         self.assertEqual(self.init(), 0)
@@ -293,7 +292,14 @@ class NeuralDepsTest(unittest.TestCase):
     def test_the_staged_armhf_libraries_lead_the_neural_loader_path(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
-            script = (ws / workspace.PRODUCT_BUILD_REL /
+            write_manifest(ws, [{
+                "name": "LibreEcho",
+                "role": "libreecho",
+                "base": "upstream/main",
+                "topics": [],
+            }])
+            script = (ws / "work/integration/LibreEcho" /
+                      workspace.PRODUCT_BUILD_SUFFIX /
                       "ci/build-public-neural-deps.sh")
             script.parent.mkdir(parents=True)
             script.write_text("#!/bin/sh\n", encoding="utf-8")

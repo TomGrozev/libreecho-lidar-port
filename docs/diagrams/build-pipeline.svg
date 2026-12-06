@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="build-pipeline-title build-pipeline-desc" id="build-pipeline-root">
         <title id="build-pipeline-title">LibreEcho build pipeline</title>
-        <desc id="build-pipeline-desc">Integration lock, fetched public inputs and private inputs feed lab-build.py build, which writes a signed OTA bundle that lab-build.py deploy installs on the device only after approval.</desc>
+        <desc id="build-pipeline-desc">Integration lock, fetched public inputs and private inputs feed lab_build.py build, which writes a signed OTA bundle that lab_build.py deploy installs on the device only after approval.</desc>
         <defs>
       <style>#build-pipeline-root { --color-paper:   #ECEFF4;
       --color-ink:     #2E3440;
@@ -77,7 +77,7 @@
         <rect x="368" y="180" width="232" height="152" rx="6" fill="#8c2f3c" stroke="#8C2F3C" stroke-width="1" fill-opacity="0.08"/>
         <rect x="376" y="186" width="36" height="12" rx="2" fill="none" stroke="#8c2f3c" stroke-width="0.8" stroke-opacity="0.50"/>
         <text x="394" y="195" fill="#8C2F3C" font-size="7" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">BUILD</text>
-        <text x="484" y="232" fill="#2E3440" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">lab-build.py build</text>
+        <text x="484" y="232" fill="#2E3440" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">lab_build.py build</text>
         <text x="484" y="252" fill="#434C5E" font-size="9" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle">build/build.sh --target lidar</text>
         <text x="484" y="266" fill="#434C5E" font-size="9" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle">--profile ota --no-publish</text>
         <line x1="392" y1="286" x2="576" y2="286" stroke="#2e3440" stroke-width="0.8" stroke-opacity="0.12"/>
@@ -97,7 +97,7 @@
         <rect x="656" y="376" width="248" height="112" rx="6" fill="#2e3440" stroke="#2e3440" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.45"/>
         <rect x="664" y="382" width="40" height="12" rx="2" fill="none" stroke="#2e3440" stroke-width="0.8" stroke-opacity="0.30"/>
         <text x="684" y="391" fill="#55637D" font-size="7" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">DEVICE</text>
-        <text x="780" y="428" fill="#2E3440" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">lab-build.py deploy --yes</text>
+        <text x="780" y="428" fill="#2E3440" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">lab_build.py deploy --yes</text>
         <text x="780" y="448" fill="#434C5E" font-size="9" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle">inactive slot over Wi-Fi adb</text>
         <text x="780" y="462" fill="#434C5E" font-size="9" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" text-anchor="middle">reboot · poll for generation</text>
 

@@ -56,6 +56,9 @@ these are locations in that private workspace, not directories in this repositor
   private-workspace path). Its text is corrupted by flipped bits throughout, so pattern
   scans could not clear it reliably, and fragments of the unlock token and a partition GUID
   were still readable. No note cites it.
+- Four superseded investigation logs: the build-host archive-versus-snapshot note and
+  three Phase 7 scratch notes on the missing fixes and the Amonet shape review. The kept
+  phase notes carry their outcome.
 - Per-version build and deploy records. This covers the single-version build and deploy
   logs (`build-v0.2.42.log`, `lab-build-v0.2.38.log`, `deploy-v0.2.45.log`,
   `build-thread-announce.log`), the deploy attempts `deploy-v0.2.40/`, `deploy-v0.2.42/` and

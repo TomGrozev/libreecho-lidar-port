@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import importlib.util
 import io
 import json
 import tempfile
@@ -12,19 +11,12 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-TOOLS = Path(__file__).resolve().parent
-
-
-def load_check():
-    spec = importlib.util.spec_from_file_location('check', TOOLS / 'check.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+import check
 
 
 class LinkCheckTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.check = load_check()
+        self.check = check
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
@@ -60,14 +52,20 @@ class LinkCheckTest(unittest.TestCase):
 
 class ManifestDocCheckTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.check = load_check()
+        self.check = check
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         (self.root / 'docs/agents').mkdir(parents=True)
         (self.root / 'integration.json').write_text(json.dumps({
-            'schema_version': 1,
-            'repos': [{'name': 'alpha'}, {'name': 'beta'}],
+            'schema_version': 2,
+            'history_since': '2020-01-01',
+            'repos': [
+                {'name': 'alpha', 'role': 'libreecho',
+                 'base': 'upstream/main', 'topics': []},
+                {'name': 'beta', 'role': 'platform',
+                 'base': 'upstream/main', 'topics': []},
+            ],
         }), encoding='utf-8')
 
     def write_doc(self, text: str) -> None:
@@ -92,7 +90,6 @@ class ManifestDocCheckTest(unittest.TestCase):
 
 class JsonGlobTest(unittest.TestCase):
     def test_json_outside_work_and_private_is_parsed(self) -> None:
-        check = load_check()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'good.json').write_text('{"a": 1}\n', encoding='utf-8')

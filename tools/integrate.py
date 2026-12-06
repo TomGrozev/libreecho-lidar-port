@@ -22,6 +22,8 @@ Commands:
   capture-resolution        record a conflict resolution from a worktree with a
                             merge in progress, then commit the merge
   check-lock                verify the lock matches the worktrees on disk
+  prune-resolutions         list (or with --apply delete) stored resolutions
+                            that no current manifest merge replays
 
 Paths are resolved against the workspace root (the parent of tools/). Override
 with --workspace or LIBREECHO_WORKSPACE.
@@ -40,77 +42,33 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
-SCHEMA_VERSION = 1
-LOCK_REL = "work/integration/integration.lock.json"
+from repo import (
+    INTEGRATION_BRANCH,
+    LOCK_REL,
+    Fail,
+    fork_path,
+    git,
+    git_out,
+    integration_path,
+    is_git_repo,
+    load_json,
+    load_manifest,
+    read_lock,
+    rel_to_ws,
+    rev,
+    sha256_file,
+    workspace_from,
+)
+
+# The lock format is independent of the manifest schema; it stays version 1.
+LOCK_SCHEMA_VERSION = 1
 RESOLUTIONS_REL = "integration/resolutions"
 RESOLUTION_SCHEMA_VERSION = 1
-INTEGRATION_TARGET = "integration"
 
 
 def upstream_pr_ref(number):
     """The local ref upstream PR `number` is fetched into."""
     return f"refs/heads/upstream-pr/{number}"
-
-
-class Fail(Exception):
-    """A repo-scoped failure: report it, keep going with other repos."""
-
-
-def workspace_from(args):
-    ws = getattr(args, "workspace", None) or os.environ.get("LIBREECHO_WORKSPACE")
-    if ws:
-        return Path(ws).expanduser().resolve()
-    return Path(__file__).resolve().parent.parent
-
-
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def load_json(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return json.load(fh)
-    except FileNotFoundError:
-        raise Fail(f"missing file: {path}") from None
-    except json.JSONDecodeError as exc:
-        raise Fail(f"invalid JSON in {path}: {exc}") from exc
-
-
-def git(repo, *args, check=True):
-    """Run git in `repo`; raise Fail with stderr when check is set."""
-    # The only commits made here are generated integration merges of already-signed
-    # topic commits; they are never pushed, so they are not signed.
-    proc = subprocess.run(
-        ["git", "-c", "commit.gpgsign=false", "-C", str(repo), *args],
-        text=True,
-        capture_output=True,
-    )
-    if check and proc.returncode != 0:
-        detail = proc.stderr.strip() or proc.stdout.strip() or f"exit {proc.returncode}"
-        raise Fail(f"git {' '.join(args)}: {detail}")
-    return proc
-
-
-def git_out(repo, *args):
-    return git(repo, *args).stdout.strip()
-
-
-def is_git_repo(path):
-    if not path.is_dir():
-        return False
-    return git(path, "rev-parse", "--git-dir", check=False).returncode == 0
-
-
-def rel_to_ws(ws, path):
-    try:
-        return str(Path(path).resolve().relative_to(ws))
-    except ValueError:
-        return str(path)
 
 
 def base_remote(repo_dir, base):
@@ -130,11 +88,6 @@ def base_remote(repo_dir, base):
     proc = git(repo_dir, "remote", check=False)
     remotes = proc.stdout.split() if proc.returncode == 0 else []
     return remote if remote in remotes else None
-
-
-def rev(repo, revish):
-    proc = git(repo, "rev-parse", "--verify", "--quiet", revish, check=False)
-    return proc.stdout.strip() if proc.returncode == 0 else None
 
 
 def branch_exists(repo, branch):
@@ -216,48 +169,6 @@ def require_merge_base(repo_dir, repo, older, newer, label):
         f"\"history_since\" override in integration.json to a date before the "
         f"merge base and refetch."
     )
-
-
-def load_manifest(ws):
-    path = ws / "integration.json"
-    doc = load_json(path)
-    if doc.get("schema_version") != SCHEMA_VERSION:
-        raise Fail(f"{path}: unsupported schema_version {doc.get('schema_version')!r}")
-    default_since = doc.get("history_since")
-    if not isinstance(default_since, str) or not default_since:
-        raise Fail(f"{path}: missing top-level \"history_since\" date")
-    try:
-        datetime.date.fromisoformat(default_since)
-    except ValueError:
-        raise Fail(f"{path}: history_since {default_since!r} is not YYYY-MM-DD") from None
-    seen = set()
-    for repo in doc.get("repos", []):
-        for key in ("name", "path", "integration_path", "base", "topics"):
-            if key not in repo:
-                raise Fail(f"{path}: repo entry missing {key!r}: {repo}")
-        if repo["name"] in seen:
-            raise Fail(f"{path}: duplicate repo {repo['name']!r}")
-        seen.add(repo["name"])
-        since = repo.setdefault("history_since", default_since)
-        try:
-            datetime.date.fromisoformat(since)
-        except (TypeError, ValueError):
-            raise Fail(
-                f"{path}: {repo['name']}: history_since {since!r} is not YYYY-MM-DD"
-            ) from None
-        if not isinstance(repo["topics"], list):
-            raise Fail(f"{path}: {repo['name']}: topics must be a list")
-        for topic in repo["topics"]:
-            if "branch" not in topic:
-                raise Fail(f"{path}: {repo['name']}: topic missing 'branch'")
-        prs = repo.get("upstream_prs", [])
-        if not isinstance(prs, list) or any(
-                not isinstance(number, int) or isinstance(number, bool) or number <= 0
-                for number in prs):
-            raise Fail(f"{path}: {repo['name']}: upstream_prs must be positive integers")
-        if len(set(prs)) != len(prs):
-            raise Fail(f"{path}: {repo['name']}: upstream_prs repeats a number")
-    return doc
 
 
 def select_repos(manifest, names):
@@ -390,10 +301,10 @@ def cmd_status(ws, manifest, names, strict=False):
     problems = []
     for repo in repos:
         name = repo["name"]
-        repo_dir = ws / repo["path"]
-        print(f"== {name} ({repo['path']})")
+        repo_dir = fork_path(ws, repo)
+        print(f"== {name} ({rel_to_ws(ws, repo_dir)})")
         if not is_git_repo(repo_dir):
-            print(f"   ERROR: not a git repository: {repo['path']}")
+            print(f"   ERROR: not a git repository: {rel_to_ws(ws, repo_dir)}")
             continue
 
         base = repo["base"]
@@ -412,22 +323,22 @@ def cmd_status(ws, manifest, names, strict=False):
         else:
             print(f"   base {base}{kind}: MISSING (fetch tags?)")
 
-        ip = ws / repo["integration_path"]
+        ip = integration_path(ws, repo)
         wts = worktrees(repo_dir)
         integ = next((w for w in wts if Path(w["worktree"]).resolve() == ip.resolve()), None)
         if integ is None:
-            print(f"   integration {repo['integration_path']}: no worktree")
+            print(f"   integration {rel_to_ws(ws, ip)}: no worktree")
         else:
             head = rev(ip, "HEAD")
             changed = dirty_paths(ip) or []
             state = "dirty" if changed else "clean"
             print(
-                f"   integration {repo['integration_path']}: branch {integ.get('branch', 'detached')}"
+                f"   integration {rel_to_ws(ws, ip)}: branch {integ.get('branch', 'detached')}"
                 f" @ {(head or '')[:10]}, {state}"
             )
             if changed:
                 problems.append(
-                    f"{name}: integration worktree {repo['integration_path']} is dirty"
+                    f"{name}: integration worktree {rel_to_ws(ws, ip)} is dirty"
                 )
 
         file_sets = {}
@@ -507,9 +418,9 @@ def cmd_status(ws, manifest, names, strict=False):
 
 def audit_repo(ws, repo):
     """Return the audit problems for one repo; read-only."""
-    repo_dir = ws / repo["path"]
+    repo_dir = fork_path(ws, repo)
     if not is_git_repo(repo_dir):
-        return [f"not a git repository: {repo['path']}"]
+        return [f"not a git repository: {rel_to_ws(ws, repo_dir)}"]
     base = repo["base"]
     base_sha = rev(repo_dir, f"{base}^{{commit}}")
     if not base_sha:
@@ -591,7 +502,7 @@ def cmd_audit(ws, manifest, names):
     repos = select_repos(manifest, names)
     bad = 0
     for repo in repos:
-        print(f"== {repo['name']} ({repo['path']})")
+        print(f"== {repo['name']} ({rel_to_ws(ws, fork_path(ws, repo))})")
         problems = audit_repo(ws, repo)
         if problems:
             bad += 1
@@ -685,13 +596,28 @@ def resolution_context(repo_name, target, part):
     return {"repo": repo_name, "target": target, "part": part}
 
 
-def resolution_dir(ws, ctx):
-    """`integration/resolutions/<repo>/integration/<part>` or
-    `integration/resolutions/<repo>/base/<base>/<part>`."""
-    root = ws / RESOLUTIONS_REL / resolution_slug(ctx["repo"])
-    if ctx["target"] == INTEGRATION_TARGET:
-        return root / INTEGRATION_TARGET / resolution_slug(ctx["part"])
-    return root / "base" / resolution_slug(ctx["target"]) / resolution_slug(ctx["part"])
+def resolution_key(stages):
+    """Content address for one merge's conflict set.
+
+    `stages` maps every conflicted path to its `[[mode, blob, stage], ...]`
+    entries, with a virtual stage 1 already removed. The digest covers the
+    sorted paths and each entry, so the same conflict in a generated base and
+    in `integration` maps to one store entry, while a changed input maps to a
+    different key instead of leaving a stale entry behind.
+    """
+    digest = hashlib.sha256()
+    for path in sorted(stages):
+        digest.update(path.encode("utf-8"))
+        digest.update(b"\0")
+        for mode, blob, stage in stages[path]:
+            digest.update(f"{mode} {blob} {stage}\n".encode())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def resolution_dir(ws, repo_name, key):
+    """`integration/resolutions/<repo>/<content digest>`."""
+    return ws / RESOLUTIONS_REL / resolution_slug(repo_name) / key
 
 
 def safe_store_path(path):
@@ -702,9 +628,9 @@ def safe_store_path(path):
     return path
 
 
-def load_resolution(ws, ctx):
-    """The stored resolution document for `ctx`, or None when there is none."""
-    index_path = resolution_dir(ws, ctx) / "index.json"
+def load_resolution(ws, repo_name, key):
+    """The stored resolution document at `key`, or None when there is none."""
+    index_path = resolution_dir(ws, repo_name, key) / "index.json"
     if not index_path.is_file():
         return None
     doc = load_json(index_path)
@@ -722,38 +648,45 @@ def load_resolution(ws, ctx):
     return doc
 
 
-def apply_resolution(ws, ip, ctx, conflicts, label):
-    """Replay the stored resolution for `ctx` into the conflicted worktree.
+def normalized_stages(ip, stages_by_path):
+    """Drop a virtual stage 1, whose blob git mints afresh on every run.
 
-    Returns True when the whole conflict matched and the files were staged.
-    Raises Fail when the store is missing, incomplete or stale: a mismatch is
-    never papered over, because a stale entry would silently rewrite a file.
+    Stages 2 and 3 still pin the inputs of such a conflict.
     """
-    doc = load_resolution(ws, ctx)
+    result = {}
+    for path, entries in stages_by_path.items():
+        if has_virtual_base(ip, entries):
+            entries = [entry for entry in entries if entry[2] != "1"]
+        result[path] = entries
+    return result
+
+
+def apply_resolution(ws, ip, repo_name, stages, label):
+    """Replay the stored resolution keyed by `stages` into the worktree.
+
+    Returns the store key when the whole conflict matched and the files were
+    staged, None when no entry exists. Raises Fail when an entry exists but
+    does not match exactly: a stale entry must never silently rewrite a file.
+    """
+    key = resolution_key(stages)
+    doc = load_resolution(ws, repo_name, key)
     if doc is None:
-        return False
+        return None
     stored = doc["paths"]
-    missing = [path for path in conflicts if path not in stored]
-    extra = [path for path in stored if path not in conflicts]
-    if missing or extra:
-        detail = []
-        if missing:
-            detail.append("no entry for " + ", ".join(missing))
-        if extra:
-            detail.append("entry for " + ", ".join(extra) + " which no longer conflicts")
-        raise Fail(f"stored resolution for {label} is stale: " + "; ".join(detail))
+    conflicts = sorted(stages)
+    if sorted(stored) != conflicts:
+        raise Fail(
+            f"stored resolution for {label} is corrupt: it names "
+            f"{', '.join(sorted(stored))} but the conflict is "
+            f"{', '.join(conflicts)}"
+        )
     for path in conflicts:
-        live = index_stages(ip, path)
-        recorded = stored[path]["stages"]
-        if has_virtual_base(ip, live):
-            live = [entry for entry in live if entry[2] != "1"]
-            recorded = [entry for entry in recorded if entry[2] != "1"]
-        if live != recorded:
+        if stored[path]["stages"] != stages[path]:
             raise Fail(
                 f"stored resolution for {label} is stale: {path} has different "
                 "merge inputs than the recorded resolution"
             )
-    files_root = resolution_dir(ws, ctx) / "files"
+    files_root = resolution_dir(ws, repo_name, key) / "files"
     for path in conflicts:
         entry = stored[path]
         target = files_root / path
@@ -769,7 +702,7 @@ def apply_resolution(ws, ip, ctx, conflicts, label):
         mode = entry.get("mode", "100644")
         os.chmod(destination, 0o755 if mode == "100755" else 0o644)
         git(ip, "add", "--", path)
-    return True
+    return key
 
 
 def has_conflict_markers(data):
@@ -780,9 +713,9 @@ def has_conflict_markers(data):
     return False
 
 
-def write_resolution(ws, ctx, stages, contents, modes):
-    """Write the reviewed resolution for `ctx` into the store."""
-    directory = resolution_dir(ws, ctx)
+def write_resolution(ws, ctx, key, stages, contents, modes):
+    """Write the reviewed resolution for `key` into the store."""
+    directory = resolution_dir(ws, ctx["repo"], key)
     files = directory / "files"
     if files.exists():
         shutil.rmtree(files)
@@ -819,7 +752,7 @@ def cmd_capture_resolution(ws, manifest, repo_name, worktree, target, part):
     repo = next((r for r in manifest["repos"] if r["name"] == repo_name), None)
     if repo is None:
         raise Fail(f"unknown repo {repo_name!r}")
-    ip = Path(worktree).expanduser().resolve() if worktree else (ws / repo["integration_path"]).resolve()
+    ip = Path(worktree).expanduser().resolve() if worktree else (integration_path(ws, repo)).resolve()
     if not is_git_repo(ip):
         raise Fail(f"not a git worktree: {rel_to_ws(ws, ip)}")
     if not merge_in_progress(ip):
@@ -885,7 +818,9 @@ def cmd_capture_resolution(ws, manifest, repo_name, worktree, target, part):
         modes[path] = mode
 
     ctx = resolution_context(repo_name, target, part)
-    directory = write_resolution(ws, ctx, stages, contents, modes)
+    stages = normalized_stages(ip, stages)
+    key = resolution_key(stages)
+    directory = write_resolution(ws, ctx, key, stages, contents, modes)
     commit = git(ip, "commit", "--no-edit", check=False)
     if commit.returncode != 0:
         raise Fail(
@@ -940,22 +875,22 @@ def merge_into_integration(ws, repo_name, ip, ref, subject, label, hint_path, ct
     if not conflicts or not merge_in_progress(ip):
         raise Fail(f"merge conflict while merging {label} (left in progress)")
 
-    missing = False
+    stages = normalized_stages(
+        ip, {path: index_stages(ip, path) for path in conflicts}
+    )
     try:
-        applied = apply_resolution(ws, ip, ctx, conflicts, label)
+        key = apply_resolution(ws, ip, repo_name, stages, label)
     except Fail as exc:
         print(f"   {exc}", file=sys.stderr)
         print(capture_hint(repo_name, ctx, hint_path), file=sys.stderr)
         raise Fail(f"{exc} (left in progress)") from exc
-    if not applied:
-        missing = True
+    if key is None:
         print(
             f"   no stored resolution for {label} under "
-            f"{resolution_dir(ws, ctx).relative_to(ws)}",
+            f"{resolution_dir(ws, repo_name, resolution_key(stages)).relative_to(ws)}",
             file=sys.stderr,
         )
         print(capture_hint(repo_name, ctx, hint_path), file=sys.stderr)
-    if missing:
         raise Fail(f"merge conflict while merging {label} (left in progress)")
 
     commit = git(ip, "commit", "--no-edit", check=False)
@@ -965,17 +900,22 @@ def merge_into_integration(ws, repo_name, ip, ref, subject, label, hint_path, ct
             f"{commit.stderr.strip()}"
         )
     print(f"   merged {label} (conflict resolved from the store)")
+    return key
 
 
-def generate_bases(ws, repo_dir, repo, do_fetch):
+def generate_bases(ws, repo_dir, repo, do_fetch, previous=None):
     """Materialize fork-held base branches declared in the manifest.
 
     A base is a merge of fix branches and upstream PR heads that a Lidar topic
     stacks on. It is a local build artifact, never pushed: anyone running
     `rebuild` regenerates it from this declaration. Returns the map of base
-    branch name to head sha.
+    branch name to head sha and, per base, the resolution keys generation
+    replayed. A base that is already current replays nothing, so it carries
+    its previous record forward instead of looking unused.
     """
     result = {}
+    records = {}
+    previous_records = (previous or {}).get("base_resolutions", {})
     for name, spec in repo.get("bases", {}).items():
         parts = []
         for number in spec.get("upstream_prs", []):
@@ -999,6 +939,7 @@ def generate_bases(ws, repo_dir, repo, do_fetch):
             # Regenerating would mint new merge commits and strand the topics
             # (and any signed rewrite of the base) that stack on this one.
             result[name] = old
+            records[name] = list(previous_records.get(name, []))
             print(f"   base {name} @ {old[:10]} is current")
             continue
         tmp = repo_dir.parent / (repo_dir.name + "-basegen")
@@ -1014,21 +955,25 @@ def generate_bases(ws, repo_dir, repo, do_fetch):
         if proc.returncode != 0:
             raise Fail(f"base {name}: cannot create temp worktree: {proc.stderr.strip()}")
         keep = False
+        base_used = set()
         try:
             # Stay detached: the branch ref is updated from the main repo, so it
             # must not be checked out in the temporary worktree.
             for label, part, ref in parts:
                 ctx = resolution_context(repo["name"], name, part)
-                merge_into_integration(
+                key = merge_into_integration(
                     ws, repo["name"], tmp, ref, f"Merge {label} into {name}",
                     label, str(tmp), ctx,
                 )
+                if key:
+                    base_used.add(key)
             head = rev(tmp, "HEAD")
             if old:
                 git(repo_dir, "update-ref", f"refs/heads/{name}", head, old)
             else:
                 git(repo_dir, "update-ref", f"refs/heads/{name}", head)
             result[name] = head
+            records[name] = sorted(base_used)
             print(f"   generated base {name} @ {head[:10]}")
         except Fail:
             # The merge is left in progress in the temp worktree. Removing it
@@ -1044,7 +989,7 @@ def generate_bases(ws, repo_dir, repo, do_fetch):
         finally:
             if not keep:
                 git(repo_dir, "worktree", "remove", "--force", str(tmp), check=False)
-    return result
+    return result, records
 
 
 def base_is_current(repo_dir, head, start_sha, refs):
@@ -1057,13 +1002,13 @@ def base_is_current(repo_dir, head, start_sha, refs):
     return not extra.strip()
 
 
-def rebuild_repo(ws, repo, do_fetch):
-    repo_dir = ws / repo["path"]
+def rebuild_repo(ws, repo, do_fetch, previous=None):
+    repo_dir = fork_path(ws, repo)
     base = repo["base"]
     remote = base_remote(repo_dir, base)
 
     if not is_git_repo(repo_dir):
-        raise Fail(f"not a git repository: {repo['path']}")
+        raise Fail(f"not a git repository: {rel_to_ws(ws, repo_dir)}")
 
     # A conflict must never be committed from rerere's local cache: the only
     # resolutions a rebuild replays are the reviewed ones in
@@ -1095,8 +1040,7 @@ def rebuild_repo(ws, repo, do_fetch):
         fetch_shallow(repo_dir, repo, default,
                       [f"+refs/tags/{tag}:refs/tags/{tag}"])
 
-    generate_bases(ws, repo_dir, repo, do_fetch)
-
+    _, base_records = generate_bases(ws, repo_dir, repo, do_fetch, previous)
     base_sha = rev(repo_dir, f"{base}^{{commit}}")
     if not base_sha:
         raise Fail(f"base {base} does not resolve (fetch {remote}?)")
@@ -1126,12 +1070,12 @@ def rebuild_repo(ws, repo, do_fetch):
         require_merge_base(repo_dir, repo, base_sha, f"refs/heads/{branch}",
                            f"{repo['name']}: {branch}")
 
-    ip = ws / repo["integration_path"]
+    ip = integration_path(ws, repo)
     registered = any(Path(w["worktree"]).resolve() == ip.resolve() for w in worktrees(repo_dir))
     if registered:
         changed = dirty_paths(ip)
         if changed is None:
-            raise Fail(f"integration worktree unreadable: {repo['integration_path']}")
+            raise Fail(f"integration worktree unreadable: {rel_to_ws(ws, ip)}")
         # A product build leaves untracked files behind (its build lock, for
         # one), and rebuild replaces the branch anyway, so drop those
         # instead of failing. Tracked changes stay an error: they mean a
@@ -1139,7 +1083,7 @@ def rebuild_repo(ws, repo, do_fetch):
         tracked = [ln for ln in changed if not ln.startswith("??")]
         if tracked:
             raise Fail(
-                f"integration worktree is dirty ({repo['integration_path']}): "
+                f"integration worktree is dirty ({rel_to_ws(ws, ip)}): "
                 + ", ".join(tracked[:10])
                 + (" ..." if len(tracked) > 10 else "")
             )
@@ -1153,39 +1097,49 @@ def rebuild_repo(ws, repo, do_fetch):
             raise Fail(f"git checkout -B integration: {proc.stderr.strip()}")
     else:
         if ip.exists():
-            raise Fail(f"{repo['integration_path']} exists but is not a worktree of {repo['path']}")
+            raise Fail(
+                f"{rel_to_ws(ws, ip)} exists but is not a worktree of "
+                f"{rel_to_ws(ws, repo_dir)}"
+            )
         ip.parent.mkdir(parents=True, exist_ok=True)
         proc = git(repo_dir, "worktree", "add", "-B", "integration", str(ip), base, check=False)
         if proc.returncode != 0:
             raise Fail(f"git worktree add: {proc.stderr.strip()}")
 
     print(f"   integration @ {base_sha[:10]} ({base})")
+    used = set()
     for number, sha in pr_heads:
         part = f"upstream-pr/{number}"
-        merge_into_integration(
+        key = merge_into_integration(
             ws, repo["name"], ip, upstream_pr_ref(number),
             f"Merge upstream PR #{number} into integration",
-            f"upstream PR #{number}", repo["integration_path"],
-            resolution_context(repo["name"], INTEGRATION_TARGET, part),
+            f"upstream PR #{number}", rel_to_ws(ws, ip),
+            resolution_context(repo["name"], INTEGRATION_BRANCH, part),
         )
+        if key:
+            used.add(key)
         print(f"   merged upstream PR #{number} @ {sha[:10]}")
     for topic in repo["topics"]:
         branch = topic["branch"]
-        merge_into_integration(
+        key = merge_into_integration(
             ws, repo["name"], ip, f"refs/heads/{branch}",
-            f"Merge {branch} into integration", branch, repo["integration_path"],
-            resolution_context(repo["name"], INTEGRATION_TARGET, branch),
+            f"Merge {branch} into integration", branch, rel_to_ws(ws, ip),
+            resolution_context(repo["name"], INTEGRATION_BRANCH, branch),
         )
+        if key:
+            used.add(key)
         print(f"   merged {branch}")
 
     head = rev(ip, "HEAD")
     return {
-        "integration_path": repo["integration_path"],
+        "integration_path": rel_to_ws(ws, ip),
         "base_ref": base,
         "base_sha": base_sha,
         "upstream_prs": [{"number": number, "sha": sha} for number, sha in pr_heads],
         "topics": [{"branch": b, "sha": rev(repo_dir, f"refs/heads/{b}")} for b in branches],
         "head": head,
+        "resolutions": sorted(used),
+        "base_resolutions": base_records,
     }
 
 
@@ -1194,7 +1148,7 @@ def write_lock(ws, manifest, rebuilt, manifest_path):
     old = {}
     if lock_path.exists():
         try:
-            old = load_json(lock_path).get("repos", {})
+            old = read_lock(ws).get("repos", {})
         except Fail:
             print(f"warning: ignoring unreadable lock {LOCK_REL}", file=sys.stderr)
             old = {}
@@ -1204,6 +1158,10 @@ def write_lock(ws, manifest, rebuilt, manifest_path):
     for name, entry in rebuilt.items():
         if entry is not None:
             entries[name] = entry
+        elif name in old:
+            # A failed rebuild leaves a possibly half-merged worktree, but the
+            # last valid lock entry still describes the last good build.
+            entries[name] = old[name]
 
     for name, repo in by_name.items():
         if name in rebuilt:
@@ -1211,20 +1169,26 @@ def write_lock(ws, manifest, rebuilt, manifest_path):
         prev = old.get(name)
         if not prev:
             continue
-        ip = ws / repo["integration_path"]
+        ip = integration_path(ws, repo)
         head = rev(ip, "HEAD") if ip.is_dir() else None
         if head and head == prev.get("head"):
             entries[name] = prev
 
+    # A resolution change in one repo must not invalidate every other repo's
+    # lock, so the digest is per repo and covers only the entries it replayed.
+    for name, entry in entries.items():
+        if name in rebuilt and rebuilt[name] is not None:
+            entry["resolutions_sha256"] = resolutions_digest(
+                ws, name, entry_resolution_keys(entry))
+
     ordered = {name: entries[name] for name in by_name if name in entries}
     doc = {
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": LOCK_SCHEMA_VERSION,
         "generated": datetime.datetime.now(datetime.UTC)
         .replace(microsecond=0)
         .isoformat()
         .replace("+00:00", "Z"),
         "manifest_sha256": sha256_file(manifest_path),
-        "resolutions_sha256": resolutions_digest(ws),
         "repos": ordered,
     }
     lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1262,19 +1226,79 @@ def build_in_progress(ws):
         os.close(fd)
 
 
-def resolutions_digest(ws):
-    """A digest over the store's relative paths and bytes, in sorted order."""
+def resolutions_digest(ws, repo_name, keys):
+    """A digest over one repo's replayed entries, keyed by content digest."""
     root = ws / RESOLUTIONS_REL
+    repo_root = root / resolution_slug(repo_name)
     digest = hashlib.sha256()
-    if not root.is_dir():
-        return digest.hexdigest()
-    files = sorted(path for path in root.rglob("*") if path.is_file())
-    for path in files:
-        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
-        digest.update(b"\0")
-        digest.update(path.read_bytes())
-        digest.update(b"\0")
+    for key in sorted(keys):
+        digest.update(f"{resolution_slug(repo_name)}/{key}\n".encode())
+        entry = repo_root / key
+        if not entry.is_dir():
+            digest.update(b"missing\n")
+            continue
+        for path in sorted(path for path in entry.rglob("*") if path.is_file()):
+            digest.update(path.relative_to(entry).as_posix().encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(path.read_bytes())
+            digest.update(b"\0")
     return digest.hexdigest()
+
+
+def resolution_entries(ws):
+    """Yield (repo slug, key, directory) for every stored resolution entry."""
+    root = ws / RESOLUTIONS_REL
+    if not root.is_dir():
+        return
+    for repo_dir in sorted(path for path in root.iterdir() if path.is_dir()):
+        for entry in sorted(path for path in repo_dir.iterdir() if path.is_dir()):
+            if (entry / "index.json").is_file():
+                yield repo_dir.name, entry.name, entry
+
+
+def resolution_entry_label(directory):
+    """The recorded target/part for an entry, for human-readable reports."""
+    try:
+        doc = json.loads((directory / "index.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return "?"
+    return f"{doc.get('target', '?')}/{doc.get('part', '?')}"
+
+
+def entry_resolution_keys(entry):
+    """Every resolution key a repo lock entry says its build replayed."""
+    keys = set(entry.get("resolutions", []))
+    for recorded in entry.get("base_resolutions", {}).values():
+        keys.update(recorded)
+    return keys
+
+
+def used_resolutions(lock, manifest):
+    """The (repo slug, key) pairs the lock records as replayed."""
+    used = set()
+    for repo in manifest["repos"]:
+        entry = lock.get("repos", {}).get(repo["name"])
+        if not isinstance(entry, dict):
+            continue
+        used.update((resolution_slug(repo["name"]), key)
+                    for key in entry_resolution_keys(entry))
+    return used
+
+
+def unused_resolutions(ws, used):
+    """Stored entries the lock does not record as replayed by the manifest."""
+    return [(repo, key, directory) for repo, key, directory
+            in resolution_entries(ws) if (repo, key) not in used]
+
+
+def report_unused_resolutions(ws, lock, manifest, stream=sys.stderr):
+    """Warn about entries no current merge replays, so they cannot pile up."""
+    orphans = unused_resolutions(ws, used_resolutions(lock, manifest))
+    for repo, key, directory in orphans:
+        print(f"warning: unused resolution {repo}/{key} "
+              f"({resolution_entry_label(directory)}); run prune-resolutions",
+              file=stream)
+    return len(orphans)
 
 
 def resolutions_dirty(ws):
@@ -1322,17 +1346,70 @@ def cmd_rebuild(ws, manifest, names, do_fetch, only_in_ota=False,
             print("note: no repo selected has in_ota: true", file=sys.stderr)
     rebuilt = {}
     failures = 0
+    old_repos = {}
+    lock_path = ws / LOCK_REL
+    if lock_path.exists():
+        try:
+            old_repos = read_lock(ws).get("repos", {})
+        except Fail:
+            old_repos = {}
     for repo in repos:
         print(f"== {repo['name']}")
         try:
-            rebuilt[repo["name"]] = rebuild_repo(ws, repo, do_fetch)
+            rebuilt[repo["name"]] = rebuild_repo(
+                ws, repo, do_fetch, old_repos.get(repo["name"]))
             print(f"   ok: {repo['name']} @ {rebuilt[repo['name']]['head'][:10]}")
         except Fail as exc:
             failures += 1
             rebuilt[repo["name"]] = None
             print(f"   FAIL {repo['name']}: {exc}", file=sys.stderr)
     write_lock(ws, manifest, rebuilt, ws / "integration.json")
+    if (ws / LOCK_REL).is_file():
+        report_unused_resolutions(ws, read_lock(ws), manifest)
     return 1 if failures else 0
+
+
+def cmd_prune_resolutions(ws, manifest, apply=False):
+    """Remove store entries no current manifest merge replays.
+
+    The lock records, per repo, the content keys `rebuild` replayed. An entry
+    outside that union is an orphan: its branch or generated base is gone, or
+    the conflict inputs changed. Dry-run by default.
+    """
+    manifest_path = ws / "integration.json"
+    lock = read_lock(ws)
+    if lock.get("manifest_sha256") != sha256_file(manifest_path):
+        raise Fail("the lock is stale for integration.json; run rebuild first")
+    for repo in manifest["repos"]:
+        entry = lock.get("repos", {}).get(repo["name"])
+        if not isinstance(entry, dict) or "resolutions" not in entry:
+            raise Fail(
+                f"the lock has no replayed-resolution record for {repo['name']}; "
+                "run rebuild first"
+            )
+    orphans = unused_resolutions(ws, used_resolutions(lock, manifest))
+    if not orphans:
+        print("no unused resolution entries")
+        return 0
+    for repo, key, directory in orphans:
+        verb = "removed" if apply else "would remove"
+        print(f"{verb} {repo}/{key} ({resolution_entry_label(directory)})")
+        if apply:
+            shutil.rmtree(directory)
+    if apply:
+        root = ws / RESOLUTIONS_REL
+        for repo_dir in sorted(path for path in root.iterdir() if path.is_dir()):
+            for directory in sorted((path for path in repo_dir.rglob("*")
+                                     if path.is_dir()),
+                                    key=lambda path: len(path.parts), reverse=True):
+                if not any(directory.iterdir()):
+                    directory.rmdir()
+            if not any(repo_dir.iterdir()):
+                repo_dir.rmdir()
+        print(f"removed {len(orphans)} unused resolution entry(ies)")
+    else:
+        print(f"{len(orphans)} unused resolution entry(ies); rerun with --apply to delete")
+    return 0
 
 
 # --------------------------------------------------------------------------
@@ -1341,9 +1418,8 @@ def cmd_rebuild(ws, manifest, names, do_fetch, only_in_ota=False,
 
 def cmd_check_lock(ws):
     manifest_path = ws / "integration.json"
-    lock_path = ws / LOCK_REL
     try:
-        lock = load_json(lock_path)
+        lock = read_lock(ws)
     except Fail as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 2
@@ -1361,21 +1437,25 @@ def cmd_check_lock(ws):
     else:
         print(f"PASS manifest_sha256 {want}")
 
-    want_store = resolutions_digest(ws)
-    if lock.get("resolutions_sha256") != want_store:
-        print("FAIL resolutions_sha256: lock "
-              f"{lock.get('resolutions_sha256')} != store {want_store}")
-        ok = False
-    else:
-        print(f"PASS resolutions_sha256 {want_store}")
-
     by_name = {repo["name"]: repo for repo in manifest["repos"]}
     for name, entry in lock.get("repos", {}).items():
-        ip = ws / entry.get("integration_path", "")
         repo = by_name.get(name)
-        repo_dir = ws / repo["path"] if repo else None
+        repo_dir = fork_path(ws, repo) if repo else None
+        ip = integration_path(ws, repo) if repo else None
         problems = []
-        if not ip.is_dir() or not is_git_repo(ip):
+        if repo_dir is not None:
+            recorded = sorted(entry_resolution_keys(entry))
+            want_store = resolutions_digest(ws, name, recorded)
+            if entry.get("resolutions_sha256") != want_store:
+                problems.append(
+                    f"resolutions_sha256: lock "
+                    f"{entry.get('resolutions_sha256')} != store {want_store}"
+                )
+            missing = [key for key in recorded
+                       if not (ws / RESOLUTIONS_REL / resolution_slug(name) / key).is_dir()]
+            if missing:
+                problems.append("resolution entry missing: " + ", ".join(missing))
+        if ip is None or not ip.is_dir() or not is_git_repo(ip):
             problems.append("worktree missing")
         else:
             head = rev(ip, "HEAD")
@@ -1422,6 +1502,7 @@ def cmd_check_lock(ws):
         print(f"note: {missing} has no lock entry (not rebuilt yet)", file=sys.stderr)
     for gone in sorted(set(lock.get("repos", {})) - manifest_names):
         print(f"note: lock entry {gone} is not in the manifest", file=sys.stderr)
+    report_unused_resolutions(ws, lock, manifest)
     return 0 if ok else 1
 
 
@@ -1479,7 +1560,7 @@ def main(argv=None):
         help="worktree holding the merge (default: the repo's integration worktree)",
     )
     p_capture.add_argument(
-        "--target", default=INTEGRATION_TARGET,
+        "--target", default=INTEGRATION_BRANCH,
         help="integration, or the generated base branch name the merge belongs to",
     )
     p_capture.add_argument(
@@ -1488,6 +1569,15 @@ def main(argv=None):
     )
 
     sub.add_parser("check-lock", parents=[common], help="verify the lock against the worktrees")
+
+    p_prune = sub.add_parser(
+        "prune-resolutions", parents=[common],
+        help="remove resolution entries no current manifest merge replays",
+    )
+    p_prune.add_argument(
+        "--apply", action="store_true",
+        help="delete the entries (default: list them and exit 0)",
+    )
 
     args = parser.parse_args(argv)
     ws = workspace_from(args)
@@ -1505,6 +1595,8 @@ def main(argv=None):
                                           args.target, args.part)
         if args.cmd == "check-lock":
             return cmd_check_lock(ws)
+        if args.cmd == "prune-resolutions":
+            return cmd_prune_resolutions(ws, manifest, args.apply)
     except Fail as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

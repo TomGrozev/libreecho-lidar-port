@@ -4,13 +4,13 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-TOOLS = Path(__file__).resolve().parent
+import lab_release
+
 KEY = 'ab' * 32
 TAG = 'radar-puffin-build-aaaaaaa-0123456789abcdef-0123456789abcdef'
 PREFIX = 'libreecho-lidar-build-aaaaaaa-0123456789abcdef-0123456789abcdef'
@@ -80,16 +80,9 @@ def verification_contract(target="radar_puffin"):
 '''
 
 
-def load_lab_release():
-    spec = importlib.util.spec_from_file_location('lab_release', TOOLS / 'lab_release.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 class AssemblyTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.release = load_lab_release()
+        self.release = lab_release
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)

@@ -42,8 +42,9 @@ relates to the boot chain.
 | [docs/plan.md](docs/plan.md) | The phase plan and gates. A frozen record, not a work queue. |
 | [docs/boot-chain-safety.md](docs/boot-chain-safety.md) | The rules for every boot-chain write. |
 | `lab-notes/` | The generated phase records. Do not edit by hand. |
-| `tools/` | The workspace, integration, lab-build and lab-install tools. |
-| [integration.json](integration.json) | The forks, their bases and their topic branches in merge order. |
+| `tools/` | The workspace, integration and lab tools; shared helpers live in `tools/repo.py`. |
+| [integration.json](integration.json) | The forks, their bases, their unique `role` values and their topic branches in merge order. |
+| `integration/resolutions/` | The committed, content-addressed conflict resolutions that `capture-resolution` writes and a rebuild replays. |
 | `work/` | Gitignored, regenerable: fork clones, integration worktrees, inputs, build output. |
 | `private/` | Gitignored, maintainer-only: the stock backup, signing keys and raw lab records. |
 
@@ -104,3 +105,26 @@ Python standard library only; Markdown and JSON for the documentation and manife
 the JSON manifests. `ruff check tools` enforces the style in `ruff.toml`.
 `.github/workflows/checks.yml` runs both on pushes to `main` and on pull requests. The
 pre-commit hook runs `tools/check.py` after its private-tree guard.
+
+### Code and records
+
+These rules apply to the published tree. `docs/plan.md` holds the phase gates, so they are
+not repeated here.
+
+- Keep `tools/` on the Python 3 standard library. A new dependency needs a written decision
+  in the change description.
+- Give each tool one file. Put its commands, inputs and outputs in the module docstring, and
+  expose the commands as argparse subcommands.
+- Emit one `PASS`, `FAIL`, `INFO` or `WARN` line per step, so the written log is the report.
+- Pin every external build input in JSON by workspace-relative path and sha256, and verify
+  it before use.
+- Cite evidence as `path:line`. Mark a conclusion that no direct capture proves with
+  `[INFERENCE]`.
+- Close each experiment record with `## Unverified`, listing what was not run or could not
+  be measured.
+
+The two tools differ in these places. Treat this list as work for a later change, not as a
+rule: a fatal error prints `error: <message>` and exits 2 in `tools/integrate.py`, and
+`ERROR: <message>` and exits 1 in `tools/lab_build.py`; the JSON read helpers are `load_json`
+and `read_json`; `tools/integrate.py` uses double quotes and `tools/lab_build.py` uses
+single quotes.

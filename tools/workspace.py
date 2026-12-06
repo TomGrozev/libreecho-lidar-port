@@ -31,17 +31,28 @@ import tarfile
 from pathlib import Path
 
 from integrate import (
-    Fail,
     base_branch,
     branch_refspec,
     fetch_shallow,
+    pr_refspec,
+    require_merge_base,
+    upstream_pr_ref,
+)
+from repo import (
+    LOCK_REL,
+    Fail,
+    fork_path,
+    git,
+    git_out,
+    integration_path,
     is_git_repo,
     load_json,
     load_manifest,
-    pr_refspec,
-    require_merge_base,
+    read_lock,
+    rel_to_ws,
+    repo_by_role,
+    rev,
     sha256_file,
-    upstream_pr_ref,
     workspace_from,
 )
 
@@ -49,14 +60,12 @@ FORK_REMOTE = "fork"
 UPSTREAM_REMOTE = "upstream"
 LOCAL_JSON = "private/local.json"
 LOCAL_EXAMPLE = "tools/local.example.json"
-LOCK_REL = "work/integration/integration.lock.json"
 INPUTS_REL = "work/inputs"
-PRODUCT_REL = "work/integration/LibreEcho"
-PRODUCT_BUILD_REL = "work/integration/LibreEcho/build"
-PLATFORM_REL = "work/integration/LibreEcho-Platform"
+PRODUCT_BUILD_SUFFIX = "build"
+CONTAINERFILE_SUFFIX = "build/container/Containerfile"
+PLATFORM_SENDSPIN_SUFFIX = "tools/mt8163-arm32/sendspin"
 
 LAB_BUILD_CONFIG_REL = "tools/lab-build.json"
-CONTAINERFILE_REL = "work/integration/LibreEcho/build/container/Containerfile"
 BUILD_IMAGE_NAME = "ghcr.io/tomgrozev/libreecho-build"
 LOCAL_BUILD_IMAGE = "libreecho-build:local"
 MIN_FREE_DISK = 20 * 1024 ** 3
@@ -104,7 +113,7 @@ QEMU_USER_STATIC = {
 }
 KEYGEN_VENV_REL = "work/tools/keygen-venv"
 
-# Paths `tools/lab-build.py:product_env` hands to the product build.
+# Paths `tools/lab_build.py:product_env` hands to the product build.
 OTBR_LOCK_REL = "tools/mt8163-arm32/otbr/SOURCE.lock"
 OTBR_ARCHIVES_REL = "work/inputs/otbr/archives"
 OTBR_SOURCE_REL = "work/inputs/otbr/ot-br-posix"
@@ -115,9 +124,8 @@ OTBR_DEPS_LIBS = ("libexpat.a", "libdaemon.a", "libdbus-1.a",
 KERNEL_UAPI_REL = "work/inputs/kernel-uapi"
 KERNEL_UAPI_OUT_REL = "work/inputs/kernel-uapi-out"
 KERNEL_UAPI_TREES = ("linux", "asm", "asm-generic")
-LINUX_REL = "work/integration/LibreEcho-Linux"
 # `modules/lidar_brom.py` in the Amonet fork loads this payload by default.
-BROM_PAYLOAD_REL = "work/integration/amonet/brom-payload/build/mt8167/payload.bin"
+BROM_PAYLOAD_SUFFIX = "brom-payload/build/mt8167/payload.bin"
 
 NEURAL_REL = "work/inputs/public-deps/neural"
 NEURAL_MANIFEST = "NEURAL_DEPENDENCY_MANIFEST"
@@ -134,8 +142,9 @@ NEURAL_REQUIRED = (
     "espeak-ng-data/phontab",
     "espeak-ng-data/phonindex",
 )
-TTS_SPEC_REL = "work/integration/LibreEcho/build/inputs/tts-voice-metadata.json"
-TTS_DERIVE_REL = "work/integration/LibreEcho/build/ci/derive-tts-model.py"
+TTS_SPEC_SUFFIX = "build/inputs/tts-voice-metadata.json"
+TTS_DERIVE_SUFFIX = "build/ci/derive-tts-model.py"
+WHEELHOUSE_SUFFIX = "build/inputs/reviewed/python-wheels"
 
 AARCH64_RECEIPT = ".libreecho-aarch64-toolchain-receipt.json"
 ARMHF_RECEIPT = ".libreecho-armhf-toolchain-receipt.json"
@@ -171,11 +180,14 @@ write(sys.argv[2], key.verify_key.encode().hex() + "\\n", 0o644)
 """
 
 
-def rel(ws, path):
-    try:
-        return str(Path(path).relative_to(ws))
-    except ValueError:
-        return str(path)
+def repo_path(ws, role, *suffix, manifest=None):
+    """The integration worktree of the manifest repo with `role`, plus `suffix`."""
+    if manifest is None:
+        manifest = load_manifest(ws)
+    entry = repo_by_role(manifest, role)
+    if entry is None:
+        raise Fail(f"integration.json: no repo with role {role!r}")
+    return integration_path(ws, entry).joinpath(*suffix)
 
 
 def run(cmd, env=None, capture=False, cwd=None):
@@ -191,24 +203,6 @@ def run(cmd, env=None, capture=False, cwd=None):
         command = " ".join(str(part) for part in cmd)
         raise Fail(f"{command[:160]}: {detail or f'exit {proc.returncode}'}")
     return proc
-
-
-def git_out(repo, *args):
-    proc = subprocess.run(
-        ["git", "-C", str(repo), *args], text=True, capture_output=True
-    )
-    if proc.returncode != 0:
-        raise Fail(f"git {' '.join(args)}: {proc.stderr.strip() or 'failed'}")
-    return proc.stdout.strip()
-
-
-def rev(repo, revish):
-    proc = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "--verify", "--quiet", revish],
-        text=True,
-        capture_output=True,
-    )
-    return proc.stdout.strip() if proc.returncode == 0 else None
 
 
 def remotes(repo):
@@ -281,10 +275,10 @@ def ensure_tracking_branch(path, entry, branch):
 
 
 def clone_fork(ws, entry):
-    path = ws / entry["path"]
+    path = fork_path(ws, entry)
     if path.exists():
-        raise Fail(f"{entry['path']} exists but is not a git repository")
-    print(f"clone {entry['name']} -> {entry['path']}")
+        raise Fail(f"{rel_to_ws(ws, path)} exists but is not a git repository")
+    print(f"clone {entry['name']} -> {rel_to_ws(ws, path)}")
     path.parent.mkdir(parents=True, exist_ok=True)
     # `git init` + narrow shallow fetches, not `git clone`: a clone would first
     # fetch the remote's default branch, which the manifest does not name.
@@ -300,12 +294,12 @@ def clone_fork(ws, entry):
 
 
 def ensure_remotes(ws, entry):
-    path = ws / entry["path"]
+    path = fork_path(ws, entry)
     for name, url, refspecs in (
             (FORK_REMOTE, entry["fork_url"], fork_refspecs(entry)),
             (UPSTREAM_REMOTE, entry["upstream_url"], upstream_refspecs(entry))):
         if add_remote_if_missing(path, name, url, refspecs):
-            print(f"{entry['path']}: added remote {name}")
+            print(f"{rel_to_ws(ws, path)}: added remote {name}")
 
 
 def checked_out_branches(path):
@@ -319,11 +313,8 @@ def checked_out_branches(path):
 
 
 def is_ancestor(path, older, newer):
-    proc = subprocess.run(
-        ["git", "-C", str(path), "merge-base", "--is-ancestor", older, newer],
-        capture_output=True,
-    )
-    return proc.returncode == 0
+    return git(path, "merge-base", "--is-ancestor", older, newer,
+               check=False).returncode == 0
 
 
 def sync_fork_branches(path, entry, force):
@@ -338,10 +329,7 @@ def sync_fork_branches(path, entry, force):
     fetch_shallow(path, entry, FORK_REMOTE,
                   [branch_refspec(FORK_REMOTE, branch) for branch in branches])
     checked = checked_out_branches(path)
-    head = subprocess.run(
-        ["git", "-C", str(path), "rev-parse", "--abbrev-ref", "HEAD"],
-        text=True, capture_output=True,
-    )
+    head = git(path, "rev-parse", "--abbrev-ref", "HEAD", check=False)
     # A fresh `git init` has an unborn HEAD until a branch is checked out.
     head_branch = head.stdout.strip() if head.returncode == 0 else None
     for branch in branches:
@@ -364,7 +352,7 @@ def sync_fork_branches(path, entry, force):
         elif is_ancestor(path, local, remote):
             if branch == head_branch and branch in checked:
                 if git_out(path, "status", "--porcelain"):
-                    raise Fail(f"{branch} is checked out and dirty in {entry['path']}")
+                    raise Fail(f"{entry['name']}: {branch} is checked out and dirty")
                 run(["git", "-C", path, "merge", "--ff-only", remote])
             elif branch in checked:
                 print(f"   warning: {branch} is checked out in a linked worktree; "
@@ -402,9 +390,9 @@ def sums_ok(root):
 def stage_public_deps(ws, ci, inputs, deps, lock, patches):
     for required in (inputs / "public-inputs.json", lock):
         if not required.is_file():
-            raise Fail(f"missing public input descriptor: {rel(ws, required)}")
+            raise Fail(f"missing public input descriptor: {rel_to_ws(ws, required)}")
     if not patches.is_dir():
-        raise Fail(f"missing Platform sendspin patch directory: {rel(ws, patches)}")
+        raise Fail(f"missing Platform sendspin patch directory: {rel_to_ws(ws, patches)}")
     if sums_ok(deps):
         print("inputs: public deps present and verified")
         return
@@ -526,10 +514,7 @@ def otbr_source_ready(source):
     """
     if not is_git_repo(source):
         return False
-    proc = subprocess.run(
-        ["git", "-C", str(source), "submodule", "status", "--recursive"],
-        text=True, capture_output=True,
-    )
+    proc = git(source, "submodule", "status", "--recursive", check=False)
     if proc.returncode != 0:
         return False
     # Uninitialized submodules are listed with a leading '-'.
@@ -684,9 +669,10 @@ def stage_kernel_uapi(ws):
     if all((include / tree).is_dir() for tree in KERNEL_UAPI_TREES):
         print("inputs: kernel UAPI headers present")
         return
-    source = ws / LINUX_REL
+    source = repo_path(ws, "linux")
     if not (source / "Makefile").is_file():
-        raise Fail(f"{LINUX_REL} is missing; run `tools/integrate.py rebuild` first")
+        raise Fail(f"{rel_to_ws(ws, source)} is missing; run "
+                   "`tools/integrate.py rebuild` first")
     out = ws / KERNEL_UAPI_OUT_REL
     for path in (root, out):
         if path.exists():
@@ -708,9 +694,10 @@ def stage_neural_deps(ws):
     if manifest.is_file() and all((neural / path).exists() for path in NEURAL_REQUIRED):
         print("inputs: public neural deps present and verified")
         return
-    script = ws / PRODUCT_BUILD_REL / "ci/build-public-neural-deps.sh"
+    script = repo_path(ws, "libreecho", PRODUCT_BUILD_SUFFIX,
+                       "ci/build-public-neural-deps.sh")
     if not script.is_file():
-        raise Fail(f"neural dependency builder is missing: {rel(ws, script)}")
+        raise Fail(f"neural dependency builder is missing: {rel_to_ws(ws, script)}")
     tmp = ws / INPUTS_REL / "tmp/neural"
     tmp.mkdir(parents=True, exist_ok=True)
     cross = ws / ARMHF_ROOT_REL / "usr/bin/arm-linux-gnueabihf-"
@@ -737,8 +724,11 @@ def stage_neural_deps(ws):
     print("inputs: public neural deps built and verified")
 
 
-def tts_ready(ws):
-    spec_path = ws / TTS_SPEC_REL
+def tts_ready(ws, manifest=None):
+    try:
+        spec_path = repo_path(ws, "libreecho", TTS_SPEC_SUFFIX, manifest=manifest)
+    except Fail:
+        return False
     if not spec_path.is_file():
         return False
     spec = load_json(spec_path)
@@ -753,9 +743,9 @@ def stage_tts_models(ws):
     if tts_ready(ws):
         print("inputs: reviewed TTS voice models present and verified")
         return
-    script = ws / TTS_DERIVE_REL
+    script = repo_path(ws, "libreecho", TTS_DERIVE_SUFFIX)
     if not script.is_file():
-        raise Fail(f"TTS derivation script is missing: {rel(ws, script)}")
+        raise Fail(f"TTS derivation script is missing: {rel_to_ws(ws, script)}")
     print("inputs: deriving reviewed TTS voice models")
     run([sys.executable, script, "--deps-root", ws / PUBLIC_DEPS_REL])
     if not tts_ready(ws):
@@ -790,13 +780,15 @@ def ensure_build_image(ws, build):
         raise Fail("podman is required to prepare the build image")
     name, digest = build_image_config(ws)
     if build or not digest:
-        containerfile = ws / CONTAINERFILE_REL
+        product = repo_path(ws, "libreecho")
+        containerfile = product / CONTAINERFILE_SUFFIX
         if not containerfile.is_file():
-            raise Fail(
-                f"{CONTAINERFILE_REL} is missing; run `tools/integrate.py rebuild` first")
-        print(f"image: building {LOCAL_BUILD_IMAGE} from {CONTAINERFILE_REL}")
+            raise Fail(f"{rel_to_ws(ws, containerfile)} is missing; run "
+                       "`tools/integrate.py rebuild` first")
+        print(f"image: building {LOCAL_BUILD_IMAGE} from "
+              f"{rel_to_ws(ws, containerfile)}")
         run(["podman", "build", "--network=host", "-f", containerfile,
-             "-t", LOCAL_BUILD_IMAGE, ws / PRODUCT_REL])
+             "-t", LOCAL_BUILD_IMAGE, product])
     else:
         ref = pinned_image_ref(name, digest)
         print(f"image: pulling {ref}")
@@ -903,14 +895,15 @@ def stage_airplay_sysroot(ws):
 
 
 def fetch_inputs(ws):
-    build = ws / PRODUCT_BUILD_REL
+    build = repo_path(ws, "libreecho", PRODUCT_BUILD_SUFFIX)
     if not build.is_dir():
         raise Fail(
-            f"{PRODUCT_BUILD_REL} is missing; run `tools/integrate.py rebuild` first"
+            f"{rel_to_ws(ws, build)} is missing; run `tools/integrate.py rebuild` first"
         )
     ci = build / "ci"
     inputs = build / "inputs"
-    platform_sendspin = ws / PLATFORM_REL / "tools/mt8163-arm32/sendspin"
+    platform = repo_path(ws, "platform")
+    platform_sendspin = platform / PLATFORM_SENDSPIN_SUFFIX
     deps = ws / PUBLIC_DEPS_REL
     stage_public_deps(
         ws, ci, inputs, deps,
@@ -929,7 +922,6 @@ def fetch_inputs(ws):
     )
     stage_musl(ws, ci / "build-public-toolchain.sh", ws / MUSL_ROOT_REL)
     stage_airplay_sysroot(ws)
-    platform = ws / PLATFORM_REL
     stage_otbr_source(ws, platform)
     stage_otbr_deps(ws, platform)
     stage_kernel_uapi(ws)
@@ -940,11 +932,7 @@ def fetch_inputs(ws):
 
 def install_hooks(ws):
     """Point the port repo at the versioned hooks; skip outside a git checkout."""
-    proc = subprocess.run(
-        ["git", "-C", str(ws), "rev-parse", "--git-dir"],
-        text=True, capture_output=True,
-    )
-    if proc.returncode != 0:
+    if not is_git_repo(ws):
         print("skip: git hooks (workspace is not a git repository)")
         return
     run(["git", "-C", str(ws), "config", "core.hooksPath", ".githooks"])
@@ -954,10 +942,10 @@ def cmd_init(ws, args):
     install_hooks(ws)
     manifest = load_manifest(ws)
     for entry in manifest["repos"]:
-        path = ws / entry["path"]
+        path = fork_path(ws, entry)
         if path.exists():
             if not is_git_repo(path):
-                raise Fail(f"{entry['path']} exists but is not a git repository")
+                raise Fail(f"{rel_to_ws(ws, path)} exists but is not a git repository")
             ensure_remotes(ws, entry)
             sync_fork_branches(path, entry, args.sync_forks)
             ensure_upstream_pr_refs(path, entry)
@@ -977,7 +965,7 @@ def cmd_init(ws, args):
     else:
         # The payload needs only the integrated Amonet tree, no device data.
         # Without the image it builds with the host's cross compiler.
-        run([sys.executable, ws / "tools" / "lab-build.py", "brom-payload",
+        run([sys.executable, ws / "tools" / "lab_build.py", "brom-payload",
              "--workspace", ws, *(["--no-container"] if args.no_image else [])])
     if args.no_inputs:
         print("skip: public inputs (--no-inputs)")
@@ -1022,10 +1010,12 @@ def nacl_importable(python):
 
 
 def wheelhouse_dir(ws):
-    for candidate in (
-        ws / PUBLIC_DEPS_REL / "python-wheels",
-        ws / PRODUCT_BUILD_REL / "inputs" / "reviewed" / "python-wheels",
-    ):
+    candidates = [ws / PUBLIC_DEPS_REL / "python-wheels"]
+    try:
+        candidates.append(repo_path(ws, "libreecho", WHEELHOUSE_SUFFIX))
+    except Fail:
+        pass
+    for candidate in candidates:
         if (candidate / "requirements.txt").is_file():
             return candidate
     raise Fail("reviewed Python wheelhouse not found; run `workspace.py init` first")
@@ -1063,12 +1053,12 @@ def cmd_keygen(ws):
     public = resolve_local_path(ws, doc, "ota_public_key", DEFAULT_PUBLIC_KEY)
     for path in (seed, public):
         if path.exists():
-            raise Fail(f"refusing to overwrite {rel(ws, path)}; move it aside first")
+            raise Fail(f"refusing to overwrite {rel_to_ws(ws, path)}; move it aside first")
     python = python_with_nacl(ws)
     seed.parent.mkdir(parents=True, exist_ok=True)
     public.parent.mkdir(parents=True, exist_ok=True)
     run([python, "-c", KEYGEN_SOURCE, seed, public])
-    print(f"wrote {rel(ws, seed)} (mode 600) and {rel(ws, public)}")
+    print(f"wrote {rel_to_ws(ws, seed)} (mode 600) and {rel_to_ws(ws, public)}")
     return 0
 
 
@@ -1111,44 +1101,40 @@ def collect_problems(ws):
         problems.append(str(exc))
     if manifest is not None:
         for entry in manifest["repos"]:
-            path = ws / entry["path"]
+            path = fork_path(ws, entry)
+            display = rel_to_ws(ws, path)
             if not is_git_repo(path):
-                problems.append(f"{entry['path']}: clone missing")
+                problems.append(f"{display}: clone missing")
                 continue
             names = remotes(path)
             if FORK_REMOTE not in names:
-                problems.append(f"{entry['path']}: remote {FORK_REMOTE!r} missing")
+                problems.append(f"{display}: remote {FORK_REMOTE!r} missing")
             if UPSTREAM_REMOTE not in names:
-                problems.append(f"{entry['path']}: remote {UPSTREAM_REMOTE!r} missing")
+                problems.append(f"{display}: remote {UPSTREAM_REMOTE!r} missing")
             for topic in entry["topics"]:
                 if rev(path, f"refs/heads/{topic['branch']}") is None:
-                    problems.append(f"{entry['path']}: branch {topic['branch']} missing")
+                    problems.append(f"{display}: branch {topic['branch']} missing")
             for number in entry.get("upstream_prs", []):
                 if rev(path, upstream_pr_ref(number)) is None:
                     problems.append(
-                        f"{entry['path']}: upstream PR #{number} ref missing "
+                        f"{display}: upstream PR #{number} ref missing "
                         "(run `workspace.py init`)")
             if base_is_fork_branch(entry) and \
                     rev(path, f"refs/heads/{entry['base']}") is None:
                 problems.append(
-                    f"{entry['path']}: base branch {entry['base']} missing")
+                    f"{display}: base branch {entry['base']} missing")
 
-    lock_path = ws / LOCK_REL
-    if not lock_path.is_file():
-        problems.append(f"{LOCK_REL}: missing (run `workspace.py init`)")
+    try:
+        lock = read_lock(ws, f"{LOCK_REL}: missing (run `workspace.py init`)")
+    except Fail as exc:
+        problems.append(str(exc))
     else:
-        try:
-            lock = load_json(lock_path)
-        except Fail as exc:
-            problems.append(str(exc))
-        else:
-            entries = lock.get("repos") if isinstance(lock, dict) else None
-            for name, entry in (entries or {}).items():
-                ip = ws / entry.get("integration_path", "")
-                if not ip.is_dir():
-                    problems.append(
-                        f"{name}: integration worktree missing ({entry.get('integration_path')})"
-                    )
+        entries = lock.get("repos") if isinstance(lock, dict) else None
+        for name in (entries or {}):
+            ip = integration_path(ws, {"name": name})
+            if not ip.is_dir():
+                problems.append(
+                    f"{name}: integration worktree missing ({rel_to_ws(ws, ip)})")
 
     deps = ws / PUBLIC_DEPS_REL
     if not (deps / "SHA256SUMS").is_file():
@@ -1177,8 +1163,8 @@ def collect_problems(ws):
         problems.append(f"{OTBR_SOURCE_REL}: missing (OTBR source)")
     elif not otbr_source_ready(source):
         problems.append(f"{OTBR_SOURCE_REL}: third_party submodules not initialized")
-    else:
-        lock_path = ws / PLATFORM_REL / OTBR_LOCK_REL
+    elif manifest is not None and repo_by_role(manifest, "platform") is not None:
+        lock_path = repo_path(ws, "platform", OTBR_LOCK_REL, manifest=manifest)
         if lock_path.is_file():
             try:
                 pinned = (load_json(lock_path).get("commit") or "")
@@ -1196,10 +1182,12 @@ def collect_problems(ws):
         if not (ws / KERNEL_UAPI_REL / "include" / tree).is_dir():
             problems.append(
                 f"{KERNEL_UAPI_REL}/include/{tree}: missing (Linux UAPI headers)")
-    if not (ws / BROM_PAYLOAD_REL).is_file():
-        problems.append(
-            f"{BROM_PAYLOAD_REL}: missing (Amonet BROM payload; run "
-            "`python3 tools/lab-build.py brom-payload`)")
+    if manifest is not None and repo_by_role(manifest, "amonet") is not None:
+        payload = repo_path(ws, "amonet", BROM_PAYLOAD_SUFFIX, manifest=manifest)
+        if not payload.is_file():
+            problems.append(
+                f"{rel_to_ws(ws, payload)}: missing (Amonet BROM payload; run "
+                "`python3 tools/lab_build.py brom-payload`)")
 
     for tool in HOST_TOOLS:
         if shutil.which(tool) is None:

@@ -42,7 +42,7 @@ jobs:
           fetch-depth: 1
 
       - name: Use the persistent work tree
-        run: python3 tools/lab-build.py ci-setup --work-root /lab-cache
+        run: python3 tools/lab_build.py ci-setup --work-root /lab-cache
 
       - name: Check the runner mounts
         run: |
@@ -82,13 +82,13 @@ jobs:
           if [ -n "$VERSION" ]; then
             args+=(--version "$VERSION")
           fi
-          python3 tools/lab-build.py "${args[@]}"
+          python3 tools/lab_build.py "${args[@]}"
 
       - name: Locate the build
         id: build
         run: |
           dir=$(cat work/builds/.last-build)
-          test -n "$dir" || { echo "::error::lab-build.py recorded no build"; exit 1; }
+          test -n "$dir" || { echo "::error::lab_build.py recorded no build"; exit 1; }
           version=$(basename "$dir"); version=${version#v}
           recorded=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
             "$dir/provenance.json")

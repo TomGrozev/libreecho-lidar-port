@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
 import re
@@ -37,6 +36,9 @@ import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+
+import lab_build
+import repo
 
 SECTOR_BYTES = 512
 FLASH_BYTES = 0x1C8000000  # 7650410496 bytes
@@ -65,7 +67,7 @@ class BackupArea:
 
 
 # boot0 is boot area 1 and boot1 is boot area 2.  ``lk_a`` is the stock LK
-# donor that ``tools/lab-build.py boot-chain`` patches; the rest are the
+# donor that ``tools/lab_build.py boot-chain`` patches; the rest are the
 # boot-chain state the drill rewrites and the installer checks.
 BACKUP_SET = (
     BackupArea("boot0", BOOT_AREA_BYTES),
@@ -100,14 +102,6 @@ class Refusal(LabError):
 # --------------------------------------------------------------------- utils
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def write_bytes_atomic(path: Path, data: bytes) -> None:
@@ -461,7 +455,7 @@ def verify_backup(backup_dir: Path, manifest_path: Path) -> dict[str, dict]:
                 f"{area.name}: {record['file']} is {stat.st_size} bytes, "
                 f"expected {record['size']}")
             continue
-        actual = sha256_file(path)
+        actual = repo.sha256_file(path)
         if actual != record["sha256"]:
             findings.append(
                 f"{area.name}: {record['file']} is {actual}, manifest pins "
@@ -469,25 +463,6 @@ def verify_backup(backup_dir: Path, manifest_path: Path) -> dict[str, dict]:
     if findings:
         raise Refusal("backup set is not usable: " + "; ".join(findings))
     return files
-
-
-def build_tool():
-    """The sibling ``tools/lab-build.py`` module, loaded once.
-
-    It owns the pinned 2019 preloader digest and the donor-table parser, so the
-    lab gate reads the same pins the chain build does instead of copying them.
-    """
-    global _BUILD_TOOL
-    if _BUILD_TOOL is None:
-        path = Path(__file__).resolve().with_name("lab-build.py")
-        spec = importlib.util.spec_from_file_location("lidar_lab_build_tool", path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        _BUILD_TOOL = module
-    return _BUILD_TOOL
-
-
-_BUILD_TOOL = None
 
 
 def stage_check(backup_dir: Path, manifest_path: Path, donor_table: Path,
@@ -498,7 +473,9 @@ def stage_check(backup_dir: Path, manifest_path: Path, donor_table: Path,
     ``lk_a``/``tee1`` donor.  A unit that fails here is unsupported, and the
     restore drill never runs.
     """
-    tool = build_tool()
+    # lab_build owns the pinned 2019 preloader digest and the donor-table parser,
+    # so the lab gate reads the same pins the chain build does.
+    tool = lab_build
     pin = tool.PRELOADER_SHA256
     if dry_run:
         print(f"DRY-RUN check: require boot0 sha256 {pin} and lk_a/tee1 in "
@@ -509,7 +486,7 @@ def stage_check(backup_dir: Path, manifest_path: Path, donor_table: Path,
 
     files = verify_backup(backup_dir, manifest_path)
     boot0 = Path(backup_dir) / files["boot0"]["file"]
-    digest = sha256_file(boot0)
+    digest = repo.sha256_file(boot0)
     if digest != pin:
         raise Refusal(
             f"BOOT0 sha256 {digest} is not the pinned 2019 preloader {pin}; this port "
@@ -609,7 +586,7 @@ def stage_backup(adapter: Amonet, log: JsonlLog, backup_dir: Path,
     write_json_atomic(manifest_path, manifest)
     verify_backup(backup_dir, manifest_path)
     log.event("backup", "manifest", path=str(manifest_path),
-              sha256=sha256_file(manifest_path))
+              sha256=repo.sha256_file(manifest_path))
     return manifest_path
 
 
@@ -680,7 +657,7 @@ def stage_drill(adapter: Amonet, log: JsonlLog, backup_dir: Path,
     report = {
         "schema": SCHEMA_DRILL,
         "ok": True,
-        "manifest_sha256": sha256_file(manifest_path),
+        "manifest_sha256": repo.sha256_file(manifest_path),
         "areas": list(DRILL_ORDER),
         "boot1": "verified-unchanged",
     }

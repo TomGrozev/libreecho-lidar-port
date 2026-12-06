@@ -51,7 +51,7 @@ LibreEcho fork, which holds the Lidar sections until it merges upstream.
   - **Kaeru and Koboreru** are built from source at pinned commits from the unit's
     own `lk_a` and `tee1`, which the lab backup reads over BROM. The product
     installer's `--build-lidar-chain` route does this after its own backup;
-    [tools/lab-build.py](../tools/lab-build.py) `boot-chain` builds the same images
+    [tools/lab_build.py](../tools/lab_build.py) `boot-chain` builds the same images
     separately for lab inspection and records.
   - **The 2019 preloader** (`preloader.img`, BOOT0 area 1) comes from the unit's own
     BOOT0, or from a file the owner supplies with `--lidar-preloader`. Both routes refuse
@@ -65,7 +65,7 @@ LibreEcho fork, which holds the Lidar sections until it merges upstream.
     its own BOOT0 and `lk_a`/`tee1` matching a reviewed donor, or an owner-supplied
     preloader that matches the pin.
 
-`tools/lab-build.py boot-chain` and the product installer refuse a stock `lk_a` or `tee1`
+`tools/lab_build.py boot-chain` and the product installer refuse a stock `lk_a` or `tee1`
 whose sha256 is not in the reviewed donor table `release/lidar-donors.json` (the product
 fork carries the table, and the product installer embeds the same digests as
 `LIDAR_DONORS`).
@@ -155,27 +155,23 @@ has the detail.
 This path builds LibreEcho from this repository's integration worktrees and runs
 extra safety gates before the installer: a full stock backup, a restore drill that
 rewrites the stock bytes and checks them, and a check that the unit still boots
-stock firmware. [tools/lab-install.py](../tools/lab-install.py) runs the gates
+stock firmware. [tools/lab_install.py](../tools/lab_install.py) runs the gates
 (from [tools/lidar_lab.py](../tools/lidar_lab.py)) and then the same one-shot
 installer as above.
 
 ### 1. Prepare the workspace
 
-The lab OTA builds in a pinned container. The install handoff builds the boot chain on
+Follow the fresh-clone quickstart in [BUILDING.md](../BUILDING.md) (`workspace.py init`,
+`keygen`, `doctor`, then the build). The install handoff builds the boot chain on
 the host with `--build-lidar-chain`, so the Arm GNU Toolchain from
-[What you need](#what-you-need) must be on `PATH`. The workspace also needs `podman`,
-`python3.11`, `rsync` and about 20 GB of free disk (see
-[BUILDING.md, "Host prerequisites"](../BUILDING.md#host-prerequisites)).
-
-```sh
-git clone https://github.com/TomGrozev/libreecho-lidar-port && cd libreecho-lidar-port
-python3 tools/workspace.py init
-```
+[What you need](#what-you-need) must be on `PATH`. The build itself runs in a pinned
+container; [BUILDING.md, "Host prerequisites"](../BUILDING.md#host-prerequisites)
+lists what the host needs.
 
 Run every command below from the repository root. Keep one session directory per
 unit under `private/` (gitignored), for example `private/unit1`; it holds the
 reports and log.
-[tools/lab-install.py](../tools/lab-install.py) accepts a session directory only
+[tools/lab_install.py](../tools/lab_install.py) accepts a session directory only
 under `private/`; it refuses any other path, because the session holds Amazon
 firmware read from the unit and never publishes. The stock backup is taken
 outside the checkout instead, under
@@ -188,7 +184,7 @@ share the `.bin` and `.img` files.
 
 ```sh
 python3 tools/workspace.py keygen
-python3 tools/lab-build.py build --version <X.Y.Z>
+python3 tools/lab_build.py build --version <X.Y.Z>
 ```
 
 The signed build lands in `work/builds/v<X.Y.Z>/`; `release/` inside it is the
@@ -201,10 +197,10 @@ has the detail.
 [Enter BROM](#enter-brom) again, then do a dry run, and then the real run:
 
 ```sh
-python3 tools/lab-install.py private/unit1 \
+python3 tools/lab_install.py private/unit1 \
     --release-dir work/builds/v<X.Y.Z>/release --release-tag <tag> --dry-run
 
-python3 tools/lab-install.py private/unit1 \
+python3 tools/lab_install.py private/unit1 \
     --release-dir work/builds/v<X.Y.Z>/release --release-tag <tag> --yes
 ```
 

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Linux",
+  "target": "integration",
+  "part": "feature/lidar-support",
+  "paths": {
+    "libreecho/run_contract_tests.py": {
+      "mode": "100644",
+      "stages": [
+        [
+          "100644",
+          "220628a20c7ab00a4cc48dd68f52195444ee58d2",
+          "1"
+        ],
+        [
+          "100644",
+          "8db3204fad2cbf033074dc966b8b271074c13464",
+          "2"
+        ],
+        [
+          "100644",
+          "8455eac1872da2dd3eb35be96ee67bdf3b1ab7db",
+          "3"
+        ]
+      ]
+    }
+  }
+}

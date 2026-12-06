@@ -38,14 +38,14 @@ statements below.
 | UI and control API | Web setup page, bootstrap and authenticated API pass; the LibreEcho feature sweep passed with classified gaps. The sweep predates microWakeWord, and Spotify Connect stays absent. microWakeWord ran on the device and works (owner report, 2026-11-29); it ships as a separate topic, not in the Lidar target. | [step13-ui](../lab-notes/phase-06/hw-20261121/step13-ui/), [step29-features](../lab-notes/phase-06/hw-20261121/step29-features/) |
 | OTA, A/B updates | True A/B with LK tries fallback; install, health confirm and forced rollback pass, including over Wi-Fi without USB. v0.2.73 was installed and booted on 2026-11-29 (owner report). | [phase-05](../lab-notes/phase-05/), [wifi-dev-updates](../lab-notes/phase-06/wifi-dev-updates/) |
 | Voice | Wake word and speech-to-text run on the device. Home Assistant voice commands were confirmed on the device at v0.2.23 (corrected phase record; the 2026-11-21 session note said otherwise). microWakeWord is a separate topic; it ran on the device (separate owner report, 2026-11-29). The two were not tested together. The online assistant reply needs internet and was not tested. | [step24-voice](../lab-notes/phase-06/hw-20261121/step24-voice/), [step29-features](../lab-notes/phase-06/hw-20261121/step29-features/) |
-| EFR32 radio (Zigbee/Thread) | Experimental. The Gecko bootloader answered, and the OpenThread RCP and stock Zigbee NCP each ran. The Thread service is packaged in v0.2.68 (image evidence only) and has never run on the device; the work moved to the separate `feat/lidar-radio` topic. | [step25-efr32](../lab-notes/phase-06/hw-20261121/step25-efr32/) |
+| EFR32 radio (Zigbee/Thread) | Experimental. The Gecko bootloader answered, and the OpenThread RCP and stock Zigbee NCP each ran. The Thread service is packaged in v0.2.68 (image evidence only) and has never run on the device; the radio work stays on the `feat/lidar-radio` branches on the forks as draft pull requests and is not in the integration build. | [step25-efr32](../lab-notes/phase-06/hw-20261121/step25-efr32/) |
 
 ## What does not work, or is unproven
 
 - A second unit has not gone through the install guide end to end. An external tester runs
   [acceptance-test.md](acceptance-test.md) on it. The chain write from
   `--build-lidar-chain` has passed host tests only and has never run on a device; the lab
-  gates run from [tools/lab-install.py](../tools/lab-install.py) and passed dry runs only
+  gates run from [tools/lab_install.py](../tools/lab_install.py) and passed dry runs only
   ([prep-command](../lab-notes/phase-07/prep-command.md)).
 - The boot chain built from source is not hardware-proven. The earlier normal-boot failure was
   inconclusive ([phase-03 notes](../lab-notes/phase-03/notes.md), "Limitation").

@@ -64,7 +64,7 @@ Terms used in the plan and the experiment notes. Boot-chain terms describe the E
 - **Lidar**: Amazon's codename for the Echo Plus 2nd Gen, used as the target id.
 - **LK** (little kernel): The MT8167 third boot stage. The stock LK verifies and loads the
   kernel and DTBs, and applies the BCB slot decision. Kaeru replaces it.
-- **Lab gates**: The pre-install checks `tools/lab-install.py` runs from this repository
+- **Lab gates**: The pre-install checks `tools/lab_install.py` runs from this repository
   before the one-shot installer: `identify`, a full stock `backup`, a `check` of the pinned
   BOOT0 preloader and reviewed donors, the restore `drill` and the `stock-boot` check. They
   accept a session directory only under `private/`.

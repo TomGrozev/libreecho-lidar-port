@@ -59,16 +59,19 @@ if [ -f "$scanner" ]; then
             # Every manifest topic branch, diffed against its own base (the
             # topic's `base`, else the repo base). Scanning the fork checkout's
             # HEAD covers only whichever branch it happens to have checked out.
-            python3 - "$name" >"$tmp/topics" <<'PY'
-import json, sys
-manifest = json.load(open("integration.json"))
-for repo in manifest["repos"]:
-    if repo["name"] == sys.argv[1]:
-        for topic in repo.get("topics", []):
-            print(topic["branch"], topic.get("base") or repo["base"])
+            python3 - "$root" "$name" >"$tmp/topics" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1] + "/tools")
+import repo
+manifest = repo.load_manifest(sys.argv[1])
+for entry in manifest["repos"]:
+    if entry["name"] == sys.argv[2]:
+        for topic in entry["topics"]:
+            print(topic["branch"], topic.get("base") or entry["base"],
+                  entry["role"])
         break
 PY
-            while read -r branch base; do
+            while read -r branch base role; do
                 [ -n "$branch" ] || continue
                 git -C "$fork" rev-parse --verify --quiet "$branch" >/dev/null || continue
                 git -C "$fork" rev-parse --verify --quiet "$base" >/dev/null || continue
@@ -80,11 +83,11 @@ PY
                     [ -n "$p" ] || continue
                     # Upstream test fixtures use documentation MACs and RFC1918
                     # addresses as protocol placeholders, never real identities.
-                    case "$name:$p" in
-                        LibreEcho-UI:tests/test_networkd_health_integration.py|\
-                        LibreEcho-UI:tests/test_esphomed.py|\
-                        LibreEcho-UI:docs/API.md|\
-                        LibreEcho:tools/test_release_tools.py)
+                    case "$role:$p" in
+                        ui:tests/test_networkd_health_integration.py|\
+                        ui:tests/test_esphomed.py|\
+                        ui:docs/API.md|\
+                        libreecho:tools/test_release_tools.py)
                             continue ;;
                     esac
                     mkdir -p "$snapshot/$(dirname "$p")"

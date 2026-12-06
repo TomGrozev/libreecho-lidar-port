@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import fcntl
-import importlib.util
 import io
 import json
 import os
@@ -16,14 +15,8 @@ from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-TOOLS = Path(__file__).resolve().parent
-
-
-def load_integrate():
-    spec = importlib.util.spec_from_file_location('integrate', TOOLS / 'integrate.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+import integrate
+import repo
 
 
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
@@ -56,7 +49,7 @@ def commit_at(repo: Path, name: str, body: str, message: str, date: str) -> str:
 
 class AuditTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.integrate = load_integrate()
+        self.integrate = integrate
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.ws = Path(self.tmp.name)
@@ -71,7 +64,7 @@ class AuditTest(unittest.TestCase):
     def entry(self, *branches: str, prs: list[int] | None = None) -> dict:
         return {
             'name': 'alpha',
-            'path': 'work/forks/alpha',
+            'role': 'libreecho',
             'base': 'main',
             'upstream_prs': prs or [],
             'topics': [{'branch': branch} for branch in branches],
@@ -177,7 +170,7 @@ class UpstreamPrTest(unittest.TestCase):
     """The integration branch is base, then each upstream PR, then topics."""
 
     def setUp(self) -> None:
-        self.integrate = load_integrate()
+        self.integrate = integrate
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.ws = Path(self.tmp.name)
@@ -196,8 +189,7 @@ class UpstreamPrTest(unittest.TestCase):
     def entry(self, *branches: str, prs: list[int] | None = None) -> dict:
         return {
             'name': 'alpha',
-            'path': 'work/forks/alpha',
-            'integration_path': 'work/integration/alpha',
+            'role': 'libreecho',
             'base': 'main',
             'history_since': '2020-01-01',
             'upstream_prs': prs or [],
@@ -313,8 +305,7 @@ class UpstreamPrTest(unittest.TestCase):
             'refs/remotes/origin/feature/old')
         entry = {
             'name': 'shallow',
-            'path': 'work/forks/shallow',
-            'integration_path': 'work/integration/shallow',
+            'role': 'libreecho',
             'base': 'main',
             'history_since': '2026-03-01',
             'topics': [{'branch': 'feature/old'}],
@@ -324,7 +315,7 @@ class UpstreamPrTest(unittest.TestCase):
             self.integrate.rebuild_repo(self.ws, entry, do_fetch=False)
 
     def lock(self, entry: dict) -> dict:
-        manifest = {'schema_version': 1, 'history_since': '2020-01-01',
+        manifest = {'schema_version': 2, 'history_since': '2020-01-01',
                     'repos': [entry]}
         (self.ws / 'integration.json').write_text(json.dumps(manifest),
                                                    encoding='utf-8')
@@ -371,12 +362,32 @@ class UpstreamPrTest(unittest.TestCase):
             self.assertEqual(self.integrate.cmd_check_lock(self.ws), 1)
         self.assertIn('topic feature/a moved', out.getvalue())
 
+    def test_a_failed_rebuild_keeps_the_previous_lock_entry(self) -> None:
+        self.pr(7)
+        git(self.repo, 'switch', '-q', '-c', 'feature/a', 'upstream-pr/7')
+        commit(self.repo, 'topic.txt', 'topic\n', 'topic change')
+        lock = self.lock(self.entry('feature/a', prs=[7]))
+        head = lock['repos']['alpha']['head']
+
+        bad = self.entry('feature/missing')
+        manifest = {'schema_version': 2, 'history_since': '2020-01-01',
+                    'repos': [bad]}
+        (self.ws / 'integration.json').write_text(json.dumps(manifest),
+                                                   encoding='utf-8')
+        with redirect_stdout(io.StringIO()), \
+                mock.patch.object(self.integrate.sys, 'stderr', io.StringIO()):
+            self.assertEqual(
+                self.integrate.cmd_rebuild(self.ws, manifest, [], False), 1)
+        after = json.loads((self.ws / self.integrate.LOCK_REL).read_text())
+        self.assertEqual(after['repos']['alpha']['head'], head)
+        self.assertIn('resolutions', after['repos']['alpha'])
+
 
 class ResolutionStoreTest(unittest.TestCase):
     """A conflict replays from integration/resolutions/, never from rerere."""
 
     def setUp(self) -> None:
-        self.integrate = load_integrate()
+        self.integrate = integrate
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.ws = Path(self.tmp.name)
@@ -391,8 +402,7 @@ class ResolutionStoreTest(unittest.TestCase):
     def entry(self, *branches: str, bases: dict | None = None) -> dict:
         return {
             'name': 'alpha',
-            'path': 'work/forks/alpha',
-            'integration_path': 'work/integration/alpha',
+            'role': 'libreecho',
             'base': 'main',
             'upstream_prs': [],
             'bases': bases or {},
@@ -400,7 +410,7 @@ class ResolutionStoreTest(unittest.TestCase):
         }
 
     def manifest(self, entry: dict) -> dict:
-        doc = {'schema_version': 1, 'history_since': '2020-01-01',
+        doc = {'schema_version': 2, 'history_since': '2020-01-01',
                'repos': [entry]}
         (self.ws / 'integration.json').write_text(json.dumps(doc), encoding='utf-8')
         return doc
@@ -411,8 +421,16 @@ class ResolutionStoreTest(unittest.TestCase):
         git(self.repo, 'switch', '-q', '-c', 'feature/b', 'main')
         commit(self.repo, 'shared.txt', 'one\nb\nthree\n', 'topic b')
 
-    def rebuild(self, entry: dict) -> dict:
-        return self.integrate.rebuild_repo(self.ws, entry, do_fetch=False)
+    def rebuild(self, entry: dict, previous: dict | None = None) -> dict:
+        return self.integrate.rebuild_repo(self.ws, entry, do_fetch=False,
+                                           previous=previous)
+
+    def entries(self, repo: str = 'alpha') -> list[Path]:
+        store = self.ws / self.integrate.RESOLUTIONS_REL / repo
+        if not store.is_dir():
+            return []
+        return sorted(path for path in store.iterdir()
+                      if path.is_dir() and (path / 'index.json').is_file())
 
     def capture(self, entry: dict, worktree: Path, target: str, part: str) -> None:
         self.integrate.cmd_capture_resolution(
@@ -436,11 +454,11 @@ class ResolutionStoreTest(unittest.TestCase):
         (ip / 'shared.txt').write_text('one\nresolved\nthree\n', encoding='utf-8')
         self.capture(entry, ip, 'integration', 'feature/b')
 
-        store = self.ws / self.integrate.RESOLUTIONS_REL
-        index = json.loads((store / 'alpha/integration/feature-b/index.json').read_text())
+        [entry_dir] = self.entries()
+        index = json.loads((entry_dir / 'index.json').read_text())
         self.assertEqual(list(index['paths']), ['shared.txt'])
         self.assertEqual(
-            (store / 'alpha/integration/feature-b/files/shared.txt').read_text(),
+            (entry_dir / 'files/shared.txt').read_text(),
             'one\nresolved\nthree\n',
         )
         captured_tree = git_out(ip, 'rev-parse', 'HEAD^{tree}')
@@ -482,7 +500,7 @@ class ResolutionStoreTest(unittest.TestCase):
         with self.assertRaisesRegex(self.integrate.Fail, 'outside the unmerged set'):
             self.capture(entry, ip, 'integration', 'feature/b')
 
-    def test_a_moved_topic_makes_the_stored_resolution_stale(self) -> None:
+    def test_a_moved_topic_is_not_replayed_from_the_old_resolution(self) -> None:
         self.conflict_topics()
         entry = self.entry('feature/a', 'feature/b')
         ip = self.ws / 'work/integration/alpha'
@@ -490,14 +508,17 @@ class ResolutionStoreTest(unittest.TestCase):
             self.rebuild(entry)
         (ip / 'shared.txt').write_text('one\nresolved\nthree\n', encoding='utf-8')
         self.capture(entry, ip, 'integration', 'feature/b')
+        [entry_dir] = self.entries()
 
         git(self.repo, 'switch', '-q', 'feature/b')
         commit(self.repo, 'shared.txt', 'one\nb-moved\nthree\n', 'move the topic')
         with self.assertRaises(self.integrate.Fail) as caught:
             self.rebuild(entry)
-        self.assertIn('stale', str(caught.exception))
-        self.assertIn('shared.txt', str(caught.exception))
+        # The new inputs hash to a different key, so the old entry cannot be
+        # replayed; the merge stays in progress for a fresh capture.
+        self.assertIn('left in progress', str(caught.exception))
         self.assertTrue(self.integrate.merge_in_progress(ip))
+        self.assertTrue(entry_dir.is_dir())
 
     def test_a_virtual_merge_base_does_not_make_the_resolution_stale(self) -> None:
         # A criss-cross history gives the topic merge two merge bases, so git
@@ -521,11 +542,12 @@ class ResolutionStoreTest(unittest.TestCase):
         (ip / 'shared.txt').write_text('resolved\n', encoding='utf-8')
         self.capture(entry, ip, 'integration', 'topic/y')
 
-        index_path = (self.ws / self.integrate.RESOLUTIONS_REL
-                      / 'alpha/integration/topic-y/index.json')
-        index = json.loads(index_path.read_text())
-        index['paths']['shared.txt']['stages'][0][1] = '0' * 40
-        index_path.write_text(json.dumps(index), encoding='utf-8')
+        [entry_dir] = self.entries()
+        index = json.loads((entry_dir / 'index.json').read_text())
+        self.assertEqual(
+            [entry[2] for entry in index['paths']['shared.txt']['stages']],
+            ['2', '3'],
+        )
         self.rebuild(entry)
         self.assertEqual((ip / 'shared.txt').read_text(), 'resolved\n')
 
@@ -549,6 +571,128 @@ class ResolutionStoreTest(unittest.TestCase):
         self.assertEqual(git_out(self.repo, 'show', 'base/fixes:shared.txt'),
                          'one\nbase-resolved\nthree')
 
+    def test_the_same_conflict_in_a_base_and_in_integration_is_stored_once(self) -> None:
+        git(self.repo, 'switch', '-q', '-c', 'fix/a', 'main')
+        commit(self.repo, 'shared.txt', 'one\nfix-a\nthree\n', 'fix a')
+        git(self.repo, 'switch', '-q', '-c', 'fix/b', 'main')
+        commit(self.repo, 'shared.txt', 'one\nfix-b\nthree\n', 'fix b')
+        entry = self.entry('fix/a', 'fix/b',
+                           bases={'base/fixes': {'branches': ['fix/a', 'fix/b']}})
+        self.manifest(entry)
+        with self.assertRaisesRegex(self.integrate.Fail, 'left in progress'):
+            self.rebuild(entry)
+        tmp = self.repo.parent / 'alpha-basegen'
+        (tmp / 'shared.txt').write_text('one\nshared\nthree\n', encoding='utf-8')
+        self.capture(entry, tmp, 'base/fixes', 'fix/b')
+        self.assertEqual(len(self.entries()), 1)
+
+        built = self.rebuild(entry)
+        self.assertEqual(len(self.entries()), 1)
+        self.assertEqual(len(built['resolutions']), 1)
+        self.assertEqual((tmp / 'shared.txt').exists(), False)
+        self.assertEqual(git_out(self.repo, 'show', 'base/fixes:shared.txt'),
+                         'one\nshared\nthree')
+        ip = self.ws / 'work/integration/alpha'
+        self.assertEqual((ip / 'shared.txt').read_text(), 'one\nshared\nthree\n')
+
+    def test_a_kept_base_carries_its_record_and_a_regenerated_one_refreshes_it(self) -> None:
+        git(self.repo, 'switch', '-q', '-c', 'fix/a', 'main')
+        commit(self.repo, 'shared.txt', 'one\nfix-a\nthree\n', 'fix a')
+        git(self.repo, 'switch', '-q', '-c', 'fix/b', 'main')
+        commit(self.repo, 'shared.txt', 'one\nfix-b\nthree\n', 'fix b')
+        entry = self.entry(bases={'base/fixes': {'branches': ['fix/a', 'fix/b']}})
+        manifest = self.manifest(entry)
+        tmp = self.repo.parent / 'alpha-basegen'
+
+        with self.assertRaisesRegex(self.integrate.Fail, 'left in progress'):
+            self.rebuild(entry)
+        (tmp / 'shared.txt').write_text('one\nshared\nthree\n', encoding='utf-8')
+        self.capture(entry, tmp, 'base/fixes', 'fix/b')
+        [old_dir] = self.entries()
+        old_key = old_dir.name
+        built = self.rebuild(entry)
+        self.assertEqual(built['resolutions'], [])
+        self.assertEqual(built['base_resolutions'], {'base/fixes': [old_key]})
+        self.integrate.write_lock(self.ws, manifest, {'alpha': built},
+                                  self.ws / 'integration.json')
+
+        # The base is current now, so it replays nothing; its previous record
+        # must still make the entry count as used.
+        lock = json.loads((self.ws / self.integrate.LOCK_REL).read_text())
+        kept = self.rebuild(entry, previous=lock['repos']['alpha'])
+        self.assertEqual(kept['base_resolutions'], {'base/fixes': [old_key]})
+        self.integrate.write_lock(self.ws, manifest, {'alpha': kept},
+                                  self.ws / 'integration.json')
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.integrate.cmd_prune_resolutions(self.ws, manifest, apply=False)
+        self.assertNotIn(old_key, out.getvalue())
+
+        # Moving an input forces regeneration: the record refreshes to the new
+        # key and the old entry becomes prunable.
+        git(self.repo, 'switch', '-q', 'fix/b')
+        commit(self.repo, 'shared.txt', 'one\nfix-b2\nthree\n', 'move fix b')
+        lock = json.loads((self.ws / self.integrate.LOCK_REL).read_text())
+        with self.assertRaisesRegex(self.integrate.Fail, 'left in progress'):
+            self.rebuild(entry, previous=lock['repos']['alpha'])
+        (tmp / 'shared.txt').write_text('one\nshared-2\nthree\n', encoding='utf-8')
+        self.capture(entry, tmp, 'base/fixes', 'fix/b')
+        rebuilt = self.rebuild(entry, previous=lock['repos']['alpha'])
+        new_key = next(directory.name for directory in self.entries()
+                       if directory.name != old_key)
+        self.assertEqual(rebuilt['base_resolutions'], {'base/fixes': [new_key]})
+        self.integrate.write_lock(self.ws, manifest, {'alpha': rebuilt},
+                                  self.ws / 'integration.json')
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.integrate.cmd_prune_resolutions(self.ws, manifest, apply=True)
+        self.assertIn(old_key, out.getvalue())
+        self.assertNotIn(new_key, out.getvalue())
+        self.assertEqual([directory.name for directory in self.entries()], [new_key])
+
+    def test_prune_dry_run_lists_then_apply_removes_an_unused_entry(self) -> None:
+        self.conflict_topics()
+        entry = self.entry('feature/a', 'feature/b')
+        manifest = self.manifest(entry)
+        ip = self.ws / 'work/integration/alpha'
+        with self.assertRaises(self.integrate.Fail):
+            self.rebuild(entry)
+        (ip / 'shared.txt').write_text('one\nresolved\nthree\n', encoding='utf-8')
+        self.capture(entry, ip, 'integration', 'feature/b')
+        built = self.rebuild(entry)
+        self.integrate.write_lock(self.ws, manifest, {'alpha': built},
+                                  self.ws / 'integration.json')
+        [live] = self.entries()
+
+        orphan = self.ws / self.integrate.RESOLUTIONS_REL / 'alpha' / ('0' * 64)
+        orphan.mkdir(parents=True)
+        (orphan / 'index.json').write_text(json.dumps({
+            'schema_version': 1, 'repo': 'alpha',
+            'target': 'integration', 'part': 'gone', 'paths': {},
+        }), encoding='utf-8')
+
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(
+                self.integrate.cmd_prune_resolutions(self.ws, manifest, apply=False), 0)
+        self.assertIn('would remove alpha/' + '0' * 64, out.getvalue())
+        self.assertNotIn(live.name, out.getvalue())
+        self.assertTrue(orphan.is_dir())
+
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(
+                self.integrate.cmd_prune_resolutions(self.ws, manifest, apply=True), 0)
+        self.assertIn('removed alpha/' + '0' * 64, out.getvalue())
+        self.assertFalse(orphan.exists())
+        self.assertTrue(live.is_dir())
+
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(
+                self.integrate.cmd_prune_resolutions(self.ws, manifest, apply=False), 0)
+        self.assertIn('no unused resolution entries', out.getvalue())
+
     def test_check_lock_detects_a_changed_store(self) -> None:
         self.conflict_topics()
         entry = self.entry('feature/a', 'feature/b')
@@ -564,8 +708,8 @@ class ResolutionStoreTest(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(self.integrate.cmd_check_lock(self.ws), 0)
 
-        stored = (self.ws / self.integrate.RESOLUTIONS_REL
-                  / 'alpha/integration/feature-b/files/shared.txt')
+        [entry_dir] = self.entries()
+        stored = entry_dir / 'files/shared.txt'
         stored.write_text('one\nchanged-by-hand\nthree\n', encoding='utf-8')
         out = io.StringIO()
         with redirect_stdout(out):
@@ -573,9 +717,78 @@ class ResolutionStoreTest(unittest.TestCase):
         self.assertIn('resolutions_sha256', out.getvalue())
 
 
+class ManifestValidationTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.integrate = integrate
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ws = Path(self.tmp.name)
+
+    def write(self, *entries: dict) -> None:
+        doc = {'schema_version': 2, 'history_since': '2020-01-01',
+               'repos': list(entries)}
+        (self.ws / 'integration.json').write_text(json.dumps(doc), encoding='utf-8')
+
+    def write_raw(self, doc: dict) -> None:
+        (self.ws / 'integration.json').write_text(json.dumps(doc), encoding='utf-8')
+
+    def repo_entry(self, topics: list[dict], **fields) -> dict:
+        entry = {'name': 'alpha', 'role': 'libreecho',
+                 'base': 'upstream/main',
+                 'bases': {'base/fixes': {'branches': ['fix/a']}},
+                 'topics': topics}
+        entry.update(fields)
+        return entry
+
+    def test_a_topic_base_that_names_nothing_is_rejected(self) -> None:
+        self.write(self.repo_entry([{'branch': 'feature/a', 'base': 'nowhere'}]))
+        with self.assertRaisesRegex(self.integrate.Fail, 'base .* is not the repo base'):
+            self.integrate.load_manifest(self.ws)
+
+    def test_repo_and_generated_bases_and_earlier_topics_are_accepted(self) -> None:
+        self.write(self.repo_entry([
+            {'branch': 'feature/a'},
+            {'branch': 'feature/b', 'base': 'feature/a'},
+            {'branch': 'feature/c', 'base': 'base/fixes'},
+            {'branch': 'feature/d', 'base': 'upstream/main'},
+        ]))
+        self.integrate.load_manifest(self.ws)
+
+    def test_a_later_topic_is_not_a_valid_base(self) -> None:
+        self.write(self.repo_entry([
+            {'branch': 'feature/a', 'base': 'feature/b'},
+            {'branch': 'feature/b'},
+        ]))
+        with self.assertRaisesRegex(self.integrate.Fail, 'base .* is not the repo base'):
+            self.integrate.load_manifest(self.ws)
+
+    def test_schema_1_is_rejected(self) -> None:
+        self.write_raw({'schema_version': 1, 'history_since': '2020-01-01',
+                        'repos': [self.repo_entry([])]})
+        with self.assertRaisesRegex(repo.Fail, 'schema_version 1 is no longer supported'):
+            repo.load_manifest(self.ws)
+
+    def test_a_missing_role_is_rejected(self) -> None:
+        entry = self.repo_entry([])
+        del entry['role']
+        self.write(entry)
+        with self.assertRaisesRegex(repo.Fail, "missing 'role'"):
+            repo.load_manifest(self.ws)
+
+    def test_an_unknown_role_is_rejected(self) -> None:
+        self.write(self.repo_entry([], role='router'))
+        with self.assertRaisesRegex(repo.Fail, "role 'router' is not one of"):
+            repo.load_manifest(self.ws)
+
+    def test_a_duplicate_role_is_rejected(self) -> None:
+        self.write(self.repo_entry([]), self.repo_entry([], name='beta'))
+        with self.assertRaisesRegex(repo.Fail, "duplicate role 'libreecho'"):
+            repo.load_manifest(self.ws)
+
+
 class ManifestDirtyTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.integrate = load_integrate()
+        self.integrate = integrate
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.ws = Path(self.tmp.name)
@@ -612,7 +825,7 @@ class ManifestDirtyTest(unittest.TestCase):
 
 class BuildGuardTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.integrate = load_integrate()
+        self.integrate = integrate
 
     def workspace(self, tmp: str) -> Path:
         ws = Path(tmp)

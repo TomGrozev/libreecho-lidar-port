@@ -55,7 +55,7 @@ From a fresh clone:
 4. **Build the lab OTA.**
 
    ```sh
-   python3 tools/lab-build.py build
+   python3 tools/lab_build.py build
    ```
 
    The build runs in the pinned image and writes the deliverables under
@@ -69,7 +69,7 @@ From a fresh clone:
 5. **Build the chain images (optional).**
 
    ```sh
-   python3 tools/lab-build.py boot-chain --backup-dir private/unit1/backup --out private/unit1/chain
+   python3 tools/lab_build.py boot-chain --backup-dir private/unit1/backup --out private/unit1/chain
    ```
 
    This builds Kaeru and Koboreru from the `lk_a.bin` and `tee1.bin` of the `backup` stage
@@ -78,13 +78,13 @@ From a fresh clone:
    inspection and records. The preloader is the backup's BOOT0 when it matches the pinned
    2019 digest, or a file supplied with `--lidar-preloader` that matches it; a unit whose
    BOOT0 holds another generation needs that owner-supplied file. See
-   [What `lab-build.py boot-chain` runs](#what-lab-buildpy-boot-chain-runs) and
+   [What `lab_build.py boot-chain` runs](#what-lab_buildpy-boot-chain-runs) and
    [docs/install-new-lidar.md](docs/install-new-lidar.md).
 
 6. **Deploy (optional; writes the device).**
 
    ```sh
-   python3 tools/lab-build.py deploy <version> --host <device>:5555 --yes
+   python3 tools/lab_build.py deploy <version> --host <device>:5555 --yes
    ```
 
    This installs the OTA on the device's inactive boot slot over Wi-Fi adb, reboots, and
@@ -97,8 +97,8 @@ From a fresh clone:
 not need a local podman. Two commands start a build and collect its result:
 
 ```sh
-python3 tools/lab-build.py push
-python3 tools/lab-build.py fetch          # latest successful run
+python3 tools/lab_build.py push
+python3 tools/lab_build.py fetch          # latest successful run
 ```
 
 `push` fast-forwards each fork and the port's `main`, then dispatches the workflow. The job
@@ -158,9 +158,9 @@ A build refuses to start without the key pair. The signing key never leaves the 
 that holds it: in CI the runner mounts it read-only and a guard refuses to upload its
 exact bytes. The OTA the build produces is public.
 
-## What `lab-build.py build` runs
+## What `lab_build.py build` runs
 
-`python3 tools/lab-build.py build` holds a lock on `work/builds/.build.lock`, rebuilds the
+`python3 tools/lab_build.py build` holds a lock on `work/builds/.build.lock`, rebuilds the
 per-repo integration branches with `tools/integrate.py` and verifies the lock, then drives
 the product's own build (`build/build.sh --target lidar --profile ota --no-publish`) from
 the LibreEcho integration worktree inside the pinned image. It writes the signed OTA and its
@@ -192,9 +192,9 @@ the generation from the signed manifest without network access, installs the OTA
 inactive slot, reboots and polls until the device reports the expected generation. Each
 deploy is a hardware write and reboot; the command refuses without `--yes`.
 
-## What `lab-build.py boot-chain` runs
+## What `lab_build.py boot-chain` runs
 
-`python3 tools/lab-build.py boot-chain --backup-dir DIR --out OUT` builds the chain
+`python3 tools/lab_build.py boot-chain --backup-dir DIR --out OUT` builds the chain
 images from a stock backup directory. The product installer builds the same chain itself
 with `--build-lidar-chain`; this command stages it separately for lab inspection and
 records. The Amonet fork's `makedist.sh` has no Lidar or mt8167 case; it is not the Lidar

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-Platform",
+  "target": "integration",
+  "part": "feat/audio-engine-build-flags",
+  "paths": {
+    "tools/mt8163-arm32/airplay/build_airplay.sh": {
+      "mode": "100755",
+      "stages": [
+        [
+          "100755",
+          "5f9ef66dd37eb425db7a0089a92c9a8d116fe26d",
+          "1"
+        ],
+        [
+          "100755",
+          "91013a64cad030751ccdf1d45195ea58c4d678cd",
+          "2"
+        ],
+        [
+          "100755",
+          "c487efba1afb0d20deefee7feda8c4b5f99b1af0",
+          "3"
+        ]
+      ]
+    }
+  }
+}

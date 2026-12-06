@@ -12,28 +12,10 @@ codebase.
 
 ## File structure
 
-Single-context repo; this tree is an excerpt, not the full listing:
-
-```
-/
-├── AGENTS.md
-├── BUILDING.md
-├── CODING_STANDARDS.md
-├── GLOSSARY.md
-├── NOTICE.md
-├── README.md
-├── SCRUB.md
-├── docs/
-│   ├── boot-chain-safety.md  ← the rules for every boot-chain write
-│   ├── plan.md               ← the frozen phase plan
-│   ├── status.md             ← current state and evidence
-│   └── agents/               ← working notes for the engineering skills
-├── .github/workflows/        ← CI checks
-├── lab-notes/                ← generated from private/scrub/export.py; never edit by hand
-├── private/                  ← git-ignored, maintainer-only lab material
-├── tools/                    ← Python stdlib CLI tools
-└── work/                     ← git-ignored, regenerable build workspace
-```
+The repository layout is tabled in [AGENTS.md](../../AGENTS.md), under "What lives where".
+This repo is single-context: `GLOSSARY.md` at the root, the top-level guides, `docs/`,
+`lab-notes/` (generated, never edit by hand), `tools/` and the git-ignored `private/` and
+`work/` trees.
 
 ## Use the glossary's vocabulary
 

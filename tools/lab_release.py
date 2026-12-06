@@ -27,6 +27,8 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
+import repo
+
 COMMIT = re.compile(r'[0-9a-f]{40}')
 SOURCE_NAMES = ('product', 'platform', 'linux', 'ui')
 # Product modules resolve each other by bare name, so a second product tree in
@@ -38,14 +40,6 @@ FEATURES = ('airplay2', 'tts', 'wakeword', 'stt', 'assistant')
 
 class Fail(RuntimeError):
     """The product run cannot become an installable release directory."""
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open('rb') as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b''):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def _regular(path: Path, label: str) -> Path:
@@ -79,6 +73,8 @@ def _product_path(ci: Path, extra: Path | None = None):
 
 
 def _load(name: str, path: Path):
+    # The product modules live in the fork's worktree, not beside this tool, so
+    # they need a path-based import.
     _regular(path, path.name)
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
@@ -118,7 +114,7 @@ def _product_tag_records(run: Path, plan: dict, assets: Path) -> list[dict]:
     for name in names:
         path = run / name
         records.append({'name': name, 'size': path.stat().st_size,
-                        'sha256': _sha256(path)})
+                        'sha256': repo.sha256_file(path)})
     return records
 
 

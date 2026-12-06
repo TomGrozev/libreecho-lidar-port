@@ -15,7 +15,9 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-ROOT = Path(__file__).resolve().parent.parent
+import repo
+
+ROOT = repo.workspace_from()
 SKIP_DIRS = {"lab-notes", "work", "private"}
 DOC_FORKS = Path("docs/agents/integration-and-builds.md")
 LINK_RE = re.compile(r"""(?<!!)\[[^\]]*\]\(\s*([^)\s]+)(?:\s+["'][^"']*["'])?\s*\)""")
@@ -116,9 +118,9 @@ def manifest_doc_problems(root=ROOT):
     doc_path = root / DOC_FORKS
     try:
         doc = doc_path.read_text(encoding="utf-8")
-        manifest = json.loads((root / "integration.json").read_text(encoding="utf-8"))
-        names = [repo["name"] for repo in manifest["repos"]]
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+        manifest = repo.load_manifest(root)
+        names = [entry["name"] for entry in manifest["repos"]]
+    except (OSError, repo.Fail, KeyError, TypeError) as exc:
         return None, [str(exc)]
 
     def named(name: str) -> bool:

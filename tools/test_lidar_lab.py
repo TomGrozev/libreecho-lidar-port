@@ -3,22 +3,16 @@
 """The Lidar lab gates identify, back up, drill and verify only reviewed areas."""
 
 import hashlib
-import importlib.util
 import json
 import struct
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parent.parent
-SPEC = importlib.util.spec_from_file_location("lidar_lab", ROOT / "tools/lidar_lab.py")
-LAB = importlib.util.module_from_spec(SPEC)
-sys.modules["lidar_lab"] = LAB
-SPEC.loader.exec_module(LAB)
+import lidar_lab as LAB
 
 IDENTITY = {
     "hwcode": "0x8167",
@@ -376,19 +370,19 @@ class ManifestTests(unittest.TestCase):
 class CheckTests(unittest.TestCase):
     def tool(self, pin, allowlist):
         return SimpleNamespace(PRELOADER_SHA256=pin, read_donor_table=lambda _path: allowlist,
-                               Fail=LAB.Refusal, DONOR_AREAS=LAB.build_tool().DONOR_AREAS,
+                               Fail=LAB.Refusal, DONOR_AREAS=LAB.lab_build.DONOR_AREAS,
                                LIDAR_DONOR_REPORT="https://example.invalid/report")
 
     def run_check(self, files, tool):
         with tempfile.TemporaryDirectory() as tmp:
             backup = write_backup(Path(tmp) / "backup", files).parent
             log = LAB.JsonlLog(Path(tmp) / "log.jsonl")
-            with mock.patch.object(LAB, "build_tool", return_value=tool):
+            with mock.patch.object(LAB, "lab_build", tool):
                 return LAB.stage_check(backup, backup / "backup-manifest.json",
                                        Path(tmp) / "donors.json", log)
 
     def donor_allowlist(self, files):
-        areas = LAB.build_tool().DONOR_AREAS
+        areas = LAB.lab_build.DONOR_AREAS
         return {area: {hashlib.sha256(files[area]).hexdigest()} for area in areas}
 
     def test_the_pinned_preloader_and_reviewed_donors_pass(self):

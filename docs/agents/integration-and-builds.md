@@ -1,8 +1,9 @@
 # Integration branches and lab OTA builds
 
 The forks and generated worktrees live under `work/`. The topic branches combine
-into an integration branch. `tools/integrate.py` and `tools/lab-build.py` build
-and install a lab OTA. `AGENTS.md` holds the rules and
+into an integration branch. `tools/integrate.py` and `tools/lab_build.py` build
+and install a lab OTA, with the shared helpers (git runner, hashing, workspace root,
+manifest and lock loading) in `tools/repo.py`. `AGENTS.md` holds the rules and
 [BUILDING.md](../../BUILDING.md) is the fresh-clone build guide; below are the
 layout, the commands and the recipes.
 
@@ -12,9 +13,9 @@ layout, the commands and the recipes.
 | --- | --- |
 | `work/forks/<repo>` | Your fork checkout, cloned by `tools/workspace.py init`. Extra worktrees may be attached for topic work. |
 | `work/integration/<repo>` | Generated worktree on branch `integration`. Rebuilds replace its contents. |
-| `integration.json` | Per-repo fork and upstream URLs, base, topic list in merge order, `in_ota`, and the `history_since` shallow boundary (top-level default, optional per-repo override). |
-| `integration/resolutions/` | Committed conflict resolutions, keyed by the merge's index stages. `capture-resolution` writes here; a rebuild replays it. |
-| `work/integration/integration.lock.json` | Written by a rebuild: each integration head, the base, the topic heads, the manifest sha256, and the resolution-store sha256. |
+| `integration.json` | Per-repo fork and upstream URLs, base, a required unique `role`, `in_ota`, and the topic list in merge order; each topic's `base` must be the repo base, a declared generated base, or an earlier topic in the same repo. The `history_since` shallow boundary is a top-level default with an optional per-repo override. A repo's fork checkout is `work/forks/<name>` and its integration worktree is `work/integration/<name>`; the tools find a repo by its `role`. |
+| `integration/resolutions/` | Committed conflict resolutions, content-addressed at `integration/resolutions/<repo>/<sha256>/`: the digest covers the sorted conflicted paths and each path's normalized `[mode, blob, stage]`. `capture-resolution` writes here; a rebuild replays the entry whose key matches. |
+| `work/integration/integration.lock.json` | Written by a rebuild: each integration head, the base, the topic heads, the manifest sha256, and per repo the replayed resolution keys (`resolutions`) with their digest (`resolutions_sha256`). |
 | `work/inputs/` | Public build inputs fetched and hash-verified by `workspace.py init`. |
 | `work/builds/v<version>/` | Build output: boot images, OTA bundle, logs, `provenance.json`, `SHA256SUMS`. |
 | `private/` | Private build inputs: `private/local.json` (input paths) and the OTA signing keys. Never published, never committed. |
@@ -24,30 +25,26 @@ from the manifest base and replays the topic merges.
 
 The manifest names these forks, each cloned under its `work/forks/` path:
 
-| Repo | Fork path |
+| Repo | `role` |
 | --- | --- |
-| `LibreEcho-Platform` | `work/forks/LibreEcho-Platform` |
-| `LibreEcho-UI` | `work/forks/LibreEcho-UI` |
-| `LibreEcho-Linux` | `work/forks/LibreEcho-Linux` |
-| `LibreEcho` | `work/forks/LibreEcho` |
-| `LibreEcho-Installer-Web` | `work/forks/LibreEcho-Installer-Web` |
-| `kaeru` | `work/forks/kaeru` |
-| `amonet` | `work/forks/amonet` |
-| `amonet-koboreru` | `work/forks/amonet-koboreru` |
+| `LibreEcho-Platform` | `platform` |
+| `LibreEcho-UI` | `ui` |
+| `LibreEcho-Linux` | `linux` |
+| `LibreEcho` | `libreecho` |
+| `LibreEcho-Installer-Web` | `installer-web` |
+| `kaeru` | `kaeru` |
+| `amonet` | `amonet` |
+| `amonet-koboreru` | `koboreru` |
 
 `tools/check.py` fails when a manifest repo has no row here.
 
 ## Prepare steps
 
-`python3 tools/workspace.py init` reads `integration.json`, clones each fork's manifest
-branches at its `history_since` boundary (shallow, no unrelated branches or tags),
-rebuilds the integration branches and their lock, prepares the build image, and fetches
-the public build inputs. It then builds the Amonet BROM payload
-(`work/integration/amonet/brom-payload/build/mt8167/payload.bin`), which needs no device
-data; `amonet`'s `.gitignore` keeps `build/`, so later rebuilds do not delete it. It also
-sets `core.hooksPath` to `.githooks`, so the versioned pre-commit hook
-(private-tree guard, identifier scan when `private/` is present, then `tools/check.py`)
-applies.
+`python3 tools/workspace.py init` clones the forks, rebuilds the integration branches and
+their lock, prepares the build image and fetches the public build inputs; the fresh-clone
+quickstart in [BUILDING.md](../../BUILDING.md) walks through `init`, `keygen`, `doctor` and
+the build. `python3 tools/workspace.py doctor` reports what a build still needs in one list
+and exits 1 while anything is missing.
 
 The flags:
 
@@ -56,15 +53,6 @@ The flags:
 - `--build-image` builds `libreecho-build:local` from the product's
   `build/container/Containerfile`, even when `tools/lab-build.json` pins a digest.
 - `--no-inputs` skips the input fetch.
-
-The image is the Ubuntu 24.04 CI runner baseline. It provides the compilers, the cross
-toolchains, the pinned host packages and CPython 3.11. The product's public inputs are
-staged separately under `work/inputs/`. With a digest, `init` pulls `name@digest`; with a
-null digest, it builds the local tag.
-
-`python3 tools/workspace.py doctor` reports what a build still needs in one list: host
-tools, podman and the image, free disk below 20 GB, clones, branches, inputs, the Amonet
-payload, and empty `private/local.json` entries. It exits 1 while anything is missing.
 
 ## Branch model
 
@@ -78,7 +66,12 @@ and PR.
 | `fix/<area>-<short>` | One fix per branch. It needs its own manifest entry and its own PR, so it can merge before or without the rest. |
 | `feat/<name>` | A general feature that is not Lidar-specific. It needs its own manifest entry and its own PR. |
 | `feature/lidar-support` | Lidar work, experimental. In Platform it stacks on `feat/image-control-plane`; in UI on the generated `base/lidar-support`; in Linux on the generated `base/lidar-fixes`; in LibreEcho on the repo base; in Installer-Web on `fix/install-hide-unaccepted-boards`. Its manifest `topics` entry sets `base` when it is not the repo base. |
-| `feat/lidar-radio` | Thread/Zigbee radio work, stacked on `feature/lidar-support` and merged after it. In Platform it sits on the generated `base/lidar-radio`, a merge of `feature/lidar-support` and `feat/radio-hooks`; in UI, LibreEcho and Linux it stacks directly on `feature/lidar-support`. It is its own later PR, not part of the first stack. |
+
+The Thread/Zigbee radio topic (`feat/lidar-radio`, which stacked on `feature/lidar-support`
+and on Platform's generated `base/lidar-radio`) is out of the manifest: the branches and
+their draft pull requests stay on the forks, but the integration build does not include
+them. The `radio-health` hooks it used (`feat/radio-health-gate`, `feat/radio-hooks`,
+`fix/wifi-activate-before-profile-gate`) stay in the build.
 
 ### Generated base branches
 
@@ -103,9 +96,8 @@ branch name, with the parts to merge onto the repo's `base`:
 
 - `upstream_prs`: upstream PR heads merged first (fetched like the repo's other PRs).
 - `branches`: local fix branches merged next, in order.
-- Platform's `base/lidar-radio` merges `feature/lidar-support` and `feat/radio-hooks`
-  and is the base for `feat/lidar-radio`. Platform's Lidar branch has no fix base: it
-  stacks on the `feat/target-descriptor-fields`, `feat/vendor-import-import-profile`,
+- Platform's Lidar branch has no fix base: it stacks on the
+  `feat/target-descriptor-fields`, `feat/vendor-import-import-profile`,
   `feat/image-control-plane` chain, and the other fix branches join it in the
   integration branch.
 - UI's `base/lidar-support` merges `feat/audio-profile`,
@@ -182,9 +174,15 @@ writes the lock (`write_lock`, run by `cmd_rebuild`):
   call passes `--allow-during-build`; an environment variable does not exempt a
   rebuild, so a stray export cannot skip the check.
 
-`python3 tools/integrate.py check-lock` verifies that the lock's manifest sha256 and
-resolution-store sha256 match the checkout, and that each recorded worktree exists, is
-clean, and has the recorded head (`cmd_check_lock`).
+`python3 tools/integrate.py check-lock` verifies that the lock's manifest sha256 matches
+the checkout, that each repo's `resolutions_sha256` matches its `resolutions` list, and
+that each recorded worktree exists, is clean, and has the recorded head
+(`cmd_check_lock`). It warns about resolution-store entries no merge replays.
+
+`python3 tools/integrate.py prune-resolutions` lists resolution-store entries no current
+merge replays, judged from the lock's per-repo replay record (a kept generated base
+carries its previous record forward). It is a dry run by default; `--apply` deletes the
+listed entries from the store.
 
 ### Conflict handling
 
@@ -192,8 +190,7 @@ A conflicting merge stops the rebuild and leaves the merge in progress. Resolve 
 one of two ways:
 
 1. Fix the commit on the topic branch, then rerun the rebuild. This is the normal fix
-   when the topic itself is wrong. A moved input makes any stored resolution stale, so
-   the rebuild fails closed until the store is refreshed.
+   when the topic itself is wrong.
 2. Resolve once in the worktree and record the resolution in the committed store:
    edit the files, then run:
 
@@ -204,16 +201,21 @@ one of two ways:
 
    The command reads the unmerged index stages, refuses conflict markers and worktree
    changes outside the unmerged set, writes
-   `integration/resolutions/<repo>/integration/<part>/`, stages the paths, and runs
+   `integration/resolutions/<repo>/<sha256>/`, stages the paths, and runs
    `git commit --no-edit`. Commit the store in the port repo, then rerun the rebuild.
 
 `capture-resolution` defaults `--worktree` to the repo's integration worktree and
 `--target` to `integration`. For a generated base, pass `--target base/<name>` and the
-temporary worktree the failed rebuild printed. The store key is the merge's stage 1/2/3
-entries (mode, blob, stage), not the conflict text: it is stable across clones and git
-versions, and changes exactly when the merge inputs change. On a rebuild, every
-unmerged path must match the stored signature. A missing entry keeps the old failure
-and names the capture command; a mismatch fails closed and names the stale path.
+temporary worktree the failed rebuild printed. The store is content-addressed: the key is
+a sha256 over the sorted conflicted paths and each path's normalized `[mode, blob,
+stage]`, with a virtual stage 1 from a criss-cross merge dropped before hashing, and the
+same conflict reached from a generated base and from `integration` is stored once. The
+key is stable across clones and git versions, and it changes exactly when the merge
+inputs change: a moved input hashes to a new key and needs a fresh `capture-resolution`.
+On a rebuild, every unmerged path must match the stored signature. A missing entry keeps
+the old failure and names the capture command; a mismatch fails closed and names the
+unmatched path. A failed rebuild keeps that repo's previous lock entry, and `rebuild` and
+`check-lock` warn about store entries nothing replays.
 
 Do not commit unrelated work in the integration worktree. `capture-resolution` records
 only the paths that are still unmerged.
@@ -222,9 +224,9 @@ only the paths that are still unmerged.
 (`MERGE_HEAD`). A store entry is reviewed data in the port repo, not a local cache, so
 a fresh clone replays it without any `rr-cache`.
 
-## tools/lab-build.py
+## tools/lab_build.py
 
-`python3 tools/lab-build.py build` produces a signed lab OTA from the integration
+`python3 tools/lab_build.py build` produces a signed lab OTA from the integration
 worktrees (`cmd_build`). It holds a non-blocking `flock` on
 `work/builds/.build.lock` for the whole build, including the container run, so a second
 build fails instead of corrupting the first. The steps are:
@@ -258,7 +260,7 @@ build fails instead of corrupting the first. The steps are:
    hosted-release admission checks are not.
 6. Write `provenance.json` and `SHA256SUMS`, and promote the attempt to
    `work/builds/v<version>/`. `provenance.json` records the release assets under
-   `release_assets`, `lab-install.py --release-dir work/builds/v<version>/release`
+   `release_assets`, `lab_install.py --release-dir work/builds/v<version>/release`
    and the install document use that directory.
 
 The build runs in the image named by `build_image` in `tools/lab-build.json`: with a
@@ -266,7 +268,8 @@ digest, `name@digest`; with a null digest, the local tag `libreecho-build:local`
 `LIBREECHO_BUILD_IMAGE` overrides the image. `--no-container` builds with the host
 toolchain instead. A promoted build refuses to overwrite an existing non-empty version
 directory. Failed attempts stay under `work/builds/` for inspection, and the five newest
-are kept.
+are kept. Retention also prunes leftover `.staging-*` directories and `*.superseded-*`
+build trees under `work/builds/`.
 
 The environment for the product build step (build roots, toolchain variables,
 the signing key paths, the OpenThread Border Router source) is the
@@ -301,7 +304,7 @@ installs it as `work/builds/v<version>/`, ready for `deploy`. `RUN` defaults to 
 successful run. The self-hosted runner, its mounts and the approval rule for fork
 pull-request workflows are set up outside this repository.
 
-`python3 tools/lab-build.py deploy VERSION --host HOST --yes` installs a finished build
+`python3 tools/lab_build.py deploy VERSION --host HOST --yes` installs a finished build
 over Wi-Fi adb (`cmd_deploy`). It refuses without `--yes`, rechecks the deliverables against
 `provenance.json`, pushes the signed tar and every `ota-assets/` file into
 `/data/libreecho/update/asset-cache/<sha256>.part`, and runs
@@ -321,10 +324,10 @@ device.
 Deploy writes the device and reboots it, so each run needs its own hardware approval.
 Build never talks to the device.
 
-`python3 tools/lab-build.py boot-chain --backup-dir DIR --out OUT` builds the Lidar
+`python3 tools/lab_build.py boot-chain --backup-dir DIR --out OUT` builds the Lidar
 boot-chain images from a stock backup directory such as the `backup/` stage of
 [tools/lidar_lab.py](../../tools/lidar_lab.py) (the lab gates that
-`tools/lab-install.py` runs) leaves under the session directory. Kaeru patches `DIR/lk_a.bin`
+`tools/lab_install.py` runs) leaves under the session directory. Kaeru patches `DIR/lk_a.bin`
 into `lidar-kaeru.bin` and Koboreru uses `DIR/tee1.bin` as its donor for
 `tee-payload.bin`. It refuses a missing donor, or one that does not match the backup
 manifest when the manifest is present. It also refuses a donor whose sha256 is not in the
@@ -350,7 +353,7 @@ each PR head, and `check-lock` verifies it. The manifest pins:
 
 | Repo | Base | Upstream PRs, in merge order |
 | --- | --- | --- |
-| LibreEcho-Platform | `upstream/release/0.15.0` | none; the Lidar topic sits on `feat/image-control-plane`, and `feat/lidar-radio` on the generated `base/lidar-radio` |
+| LibreEcho-Platform | `upstream/release/0.15.0` | none; the Lidar topic sits on `feat/image-control-plane` |
 | LibreEcho-UI | `upstream/release/0.15.0` | none; the Lidar topic sits on the generated `base/lidar-support` |
 | LibreEcho | `upstream/release/0.15.0` | #333; every topic, the Lidar one included, sits on `release/0.15.0` or on another topic |
 | LibreEcho-Linux | `upstream/release/0.15.0` | none; the Lidar topic sits on `base/lidar-fixes`, which starts from this base |
@@ -374,7 +377,7 @@ hardware.
 
 Publishing the forks is done by the maintainer's private tooling, which is not part of this
 repository. `integrate.py` only reads the local forks and writes under `work/`.
-`lab-build.py build` and `deploy` do not push; `lab-build.py push` is the maintainer's CI
+`lab_build.py build` and `deploy` do not push; `lab_build.py push` is the maintainer's CI
 entry point and runs `git push` on every manifest topic and on the port's `main` (with
 `--force-with-lease` when `--force` is given), then dispatches the workflow.
 
@@ -422,11 +425,11 @@ entry point and runs `git push` on every manifest topic and on the port's `main`
 ### Cut a lab OTA
 
 1. Run `python3 tools/integrate.py rebuild --only-in-ota` and `check-lock`.
-2. Run `python3 tools/lab-build.py build`. Note the version it prints.
+2. Run `python3 tools/lab_build.py build`. Note the version it prints.
 3. Read `work/builds/v<version>/build.log` and `provenance.json`; every
    check must pass.
 4. Install only after separate hardware approval:
-   `python3 tools/lab-build.py deploy <version> --host <device>:5555 --yes`.
+   `python3 tools/lab_build.py deploy <version> --host <device>:5555 --yes`.
 
 The build is host evidence. A new integration kernel is untested on hardware until a
 deploy confirms the slot.

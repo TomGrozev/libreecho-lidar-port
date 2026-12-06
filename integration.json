@@ -1,21 +1,14 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "history_since": "2026-08-01",
-  "integration_branch": "integration",
   "repos": [
     {
       "name": "LibreEcho-Platform",
       "fork_url": "https://github.com/TomGrozev/LibreEcho-Platform.git",
       "upstream_url": "https://github.com/aslater3/LibreEcho-Platform.git",
-      "path": "work/forks/LibreEcho-Platform",
-      "integration_path": "work/integration/LibreEcho-Platform",
+      "role": "platform",
       "history_since": "2026-11-01",
       "base": "upstream/release/0.15.0",
-      "bases": {
-        "base/lidar-radio": {
-          "branches": ["feature/lidar-support", "feat/radio-hooks"]
-        }
-      },
       "in_ota": true,
       "topics": [
         {"branch": "fix/test-lab-paths", "scope": "general"},
@@ -37,16 +30,14 @@
         {"branch": "feat/audio-engine-build-flags", "scope": "general"},
         {"branch": "feat/wpa-supplicant-build-config", "scope": "general"},
         {"branch": "feat/audio-profile-harness", "scope": "general"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "feat/image-control-plane"},
-        {"branch": "feat/lidar-radio", "scope": "lidar", "base": "base/lidar-radio"}
+        {"branch": "feature/lidar-support", "scope": "lidar", "base": "feat/image-control-plane"}
       ]
     },
     {
       "name": "LibreEcho-UI",
       "fork_url": "https://github.com/TomGrozev/LibreEcho-UI.git",
       "upstream_url": "https://github.com/aslater3/LibreEcho-UI.git",
-      "path": "work/forks/LibreEcho-UI",
-      "integration_path": "work/integration/LibreEcho-UI",
+      "role": "ui",
       "history_since": "2026-11-01",
       "base": "upstream/release/0.15.0",
       "bases": {
@@ -66,16 +57,14 @@
         {"branch": "fix/esphomed-mac-fallback", "scope": "general"},
         {"branch": "feat/target-hooks", "scope": "general", "base": "feat/audio-profile"},
         {"branch": "feat/about-device-table", "scope": "general", "base": "feat/target-hooks"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-support"},
-        {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
+        {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-support"}
       ]
     },
     {
       "name": "LibreEcho-Linux",
       "fork_url": "https://github.com/TomGrozev/LibreEcho-Linux.git",
       "upstream_url": "https://github.com/aslater3/LibreEcho-Linux.git",
-      "path": "work/forks/LibreEcho-Linux",
-      "integration_path": "work/integration/LibreEcho-Linux",
+      "role": "linux",
       "history_since": "2026-11-01",
       "base": "upstream/release/0.15.0",
       "bases": {
@@ -94,16 +83,14 @@
         {"branch": "feat/amz-privacy-state-line", "scope": "general",
          "base": "fix/amz-privacy-style"},
         {"branch": "fix/mt8163-consys-build-contract", "scope": "general"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-fixes"},
-        {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
+        {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-fixes"}
       ]
     },
     {
       "name": "LibreEcho",
       "fork_url": "https://github.com/TomGrozev/LibreEcho.git",
       "upstream_url": "https://github.com/aslater3/LibreEcho.git",
-      "path": "work/forks/LibreEcho",
-      "integration_path": "work/integration/LibreEcho",
+      "role": "libreecho",
       "history_since": "2026-10-15",
       "base": "upstream/release/0.15.0",
       "upstream_prs": [333],
@@ -116,16 +103,14 @@
         {"branch": "feat/build-private-source-offers", "scope": "general"},
         {"branch": "fix/build-service-profile-after-cli", "scope": "general"},
         {"branch": "fix/ui-cache-key-target", "scope": "general"},
-        {"branch": "feature/lidar-support", "scope": "lidar"},
-        {"branch": "feat/lidar-radio", "scope": "lidar", "base": "feature/lidar-support"}
+        {"branch": "feature/lidar-support", "scope": "lidar"}
       ]
     },
     {
       "name": "LibreEcho-Installer-Web",
       "fork_url": "https://github.com/TomGrozev/LibreEcho-Installer-Web.git",
       "upstream_url": "https://github.com/aslater3/LibreEcho-Installer-Web.git",
-      "path": "work/forks/LibreEcho-Installer-Web",
-      "integration_path": "work/integration/LibreEcho-Installer-Web",
+      "role": "installer-web",
       "history_since": "2026-10-15",
       "base": "upstream/main",
       "in_ota": false,
@@ -138,8 +123,7 @@
       "name": "kaeru",
       "fork_url": "https://github.com/TomGrozev/kaeru.git",
       "upstream_url": "https://github.com/R0rt1z2/kaeru.git",
-      "path": "work/forks/kaeru",
-      "integration_path": "work/integration/kaeru",
+      "role": "kaeru",
       "history_since": "2026-11-01",
       "base": "upstream/main",
       "in_ota": false,
@@ -151,8 +135,7 @@
       "name": "amonet",
       "fork_url": "https://github.com/TomGrozev/amonet.git",
       "upstream_url": "https://github.com/R0rt1z2/amonet.git",
-      "path": "work/forks/amonet",
-      "integration_path": "work/integration/amonet",
+      "role": "amonet",
       "base": "upstream/mt8163-echo-show",
       "in_ota": false,
       "topics": [
@@ -163,8 +146,7 @@
       "name": "amonet-koboreru",
       "fork_url": "https://github.com/TomGrozev/amonet-koboreru.git",
       "upstream_url": "https://github.com/R0rt1z2/amonet-koboreru.git",
-      "path": "work/forks/amonet-koboreru",
-      "integration_path": "work/integration/amonet-koboreru",
+      "role": "koboreru",
       "history_since": "2026-10-01",
       "base": "upstream/main",
       "in_ota": false,

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Unit tests for tools/lab-build.py. Run with python3 tools/check.py."""
+"""Unit tests for tools/lab_build.py. Run with python3 tools/check.py."""
 
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import io
 import json
 import os
@@ -18,6 +17,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import lab_build
 import test_lab_release as release_fixtures
 
 TOOLS = Path(__file__).resolve().parent
@@ -30,6 +30,22 @@ HEADS = {
     'LibreEcho-Installer-Web': 'e' * 40,
 }
 
+
+def manifest_doc(extra_repos=()) -> dict:
+    """A schema-2 manifest fixture matching HEADS."""
+    repos = [
+        {'name': name, 'role': role, 'base': 'main', 'in_ota': in_ota,
+         'topics': []}
+        for name, role, in_ota in (
+            ('LibreEcho-Platform', 'platform', True),
+            ('LibreEcho-UI', 'ui', True),
+            ('LibreEcho-Linux', 'linux', True),
+            ('LibreEcho', 'libreecho', True),
+            *extra_repos,
+        )
+    ]
+    return {'schema_version': 2, 'history_since': '2026-08-01', 'repos': repos}
+
 # The sandbox git shim asks a grant server for every commit; tests run real git
 # with signing pinned off, so drop the shim from PATH for child processes.
 GIT_ENV = dict(
@@ -41,13 +57,6 @@ GIT_ENV = dict(
     GIT_CONFIG_KEY_1='user.name', GIT_CONFIG_VALUE_1='Test',
     GIT_CONFIG_KEY_2='user.email', GIT_CONFIG_VALUE_2='test@example.invalid',
 )
-
-
-def load_lab_build():
-    spec = importlib.util.spec_from_file_location('lab_build', TOOLS / 'lab-build.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -103,34 +112,36 @@ class FakeLog:
 
 class ReleaseTagTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
 
     def lock(self) -> dict:
         return {'repos': {name: {'head': head} for name, head in HEADS.items()}}
 
     def test_tag_shape_and_product_commit(self) -> None:
-        tag = self.lab_build.release_tag(self.lock(), '0.2.46')
+        tag = self.lab_build.release_tag(self.lock(), '0.2.46', manifest_doc())
         self.assertRegex(tag, r'^radar-puffin-build-[0-9a-f]{7}-'
                               r'[0-9a-f]{16}-[0-9a-f]{16}$')
         self.assertTrue(tag.startswith('radar-puffin-build-' + 'a' * 7))
 
     def test_tag_changes_with_version_and_source_set(self) -> None:
-        first = self.lab_build.release_tag(self.lock(), '0.2.46')
-        self.assertNotEqual(first, self.lab_build.release_tag(self.lock(), '0.2.47'))
+        first = self.lab_build.release_tag(self.lock(), '0.2.46', manifest_doc())
+        self.assertNotEqual(
+            first, self.lab_build.release_tag(self.lock(), '0.2.47', manifest_doc()))
         changed = self.lock()
         changed['repos']['LibreEcho-UI']['head'] = '9' * 40
-        self.assertNotEqual(first, self.lab_build.release_tag(changed, '0.2.46'))
+        self.assertNotEqual(
+            first, self.lab_build.release_tag(changed, '0.2.46', manifest_doc()))
 
     def test_tag_requires_every_build_source(self) -> None:
         lock = self.lock()
         del lock['repos']['LibreEcho-Linux']
         with self.assertRaisesRegex(self.lab_build.Fail, 'LibreEcho-Linux'):
-            self.lab_build.release_tag(lock, '0.2.46')
+            self.lab_build.release_tag(lock, '0.2.46', manifest_doc())
 
 
 class NextVersionTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
@@ -164,7 +175,7 @@ class SourceAttemptTest(unittest.TestCase):
     SID = 'a' * 16
 
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.builds = Path(self.temporary.name) / 'builds'
@@ -199,7 +210,7 @@ class SourceAttemptTest(unittest.TestCase):
 
 class LocalConfigTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
@@ -238,7 +249,7 @@ class LocalConfigTest(unittest.TestCase):
 
 class ProductEnvTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         root = Path(self.temporary.name)
@@ -309,7 +320,7 @@ class ContainerTest(unittest.TestCase):
     """The build re-execs inside the pinned image unless told otherwise."""
 
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.root = Path('/workspace/libreecho')
 
     def test_podman_argv_runs_the_build_inside_the_workspace(self) -> None:
@@ -325,7 +336,7 @@ class ContainerTest(unittest.TestCase):
         self.assertIn('HOME=/home/builder', argv)
         self.assertEqual(argv[argv.index('-w') + 1], str(self.root))
         self.assertEqual(argv[-4:], ['python3',
-                                     str(self.root / 'tools/lab-build.py'),
+                                     str(self.root / 'tools/lab_build.py'),
                                      '--version', '0.2.99'])
 
     def test_docker_argv_maps_the_host_user_instead_of_userns(self) -> None:
@@ -337,7 +348,7 @@ class ContainerTest(unittest.TestCase):
         self.assertNotIn('--userns=keep-id', argv)
         self.assertIn('HOME=/tmp', argv)
         self.assertEqual(argv[-2:], ['python3',
-                                     str(self.root / 'tools/lab-build.py')])
+                                     str(self.root / 'tools/lab_build.py')])
 
     def test_image_name_from_environment(self) -> None:
         with mock.patch.dict('os.environ',
@@ -377,8 +388,8 @@ class ContainerTest(unittest.TestCase):
 
     def test_build_lock_refuses_a_concurrent_build(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            lock = Path(tmp) / '.build.lock'
-            with mock.patch.object(self.lab_build, 'BUILD_LOCK', lock), \
+            lock = Path(tmp) / 'work/builds/.build.lock'
+            with mock.patch.object(self.lab_build, 'ROOT', Path(tmp)), \
                     mock.patch.dict('os.environ', {}, clear=True):
                 handle = self.lab_build.open_build_lock()
                 try:
@@ -391,8 +402,7 @@ class ContainerTest(unittest.TestCase):
 
     def test_build_lock_is_released_by_closing_the_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            lock = Path(tmp) / '.build.lock'
-            with mock.patch.object(self.lab_build, 'BUILD_LOCK', lock), \
+            with mock.patch.object(self.lab_build, 'ROOT', Path(tmp)), \
                     mock.patch.dict('os.environ', {}, clear=True):
                 handle = self.lab_build.open_build_lock()
                 self.lab_build.close_build_lock(handle)
@@ -403,27 +413,27 @@ class ContainerTest(unittest.TestCase):
 
     def test_mbedtls_venv_is_staged_under_the_build_root(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            venv = Path(tmp) / 'mbedtls-build-venv'
+            root = Path(tmp)
+            venv = root / 'work/product-build/mbedtls-build-venv'
             calls = []
-            fake = SimpleNamespace(
-                stage_mbedtls_venv=lambda path, wheels: calls.append((path, wheels)))
-            with mock.patch.dict('sys.modules', {'workspace': fake}), \
-                    mock.patch.object(self.lab_build, 'MBEDTLS_VENV', venv), \
-                    mock.patch.object(self.lab_build, 'PUBLIC_DEPS',
-                                      Path(tmp) / 'public-deps'):
+            stage = mock.Mock(side_effect=lambda path, wheels: calls.append(
+                (path, wheels)))
+            with mock.patch.object(self.lab_build, 'ROOT', root), \
+                    mock.patch.object(self.lab_build.workspace,
+                                      'stage_mbedtls_venv', stage):
                 python = self.lab_build.ensure_mbedtls_venv()
         self.assertEqual(python, venv / 'bin/python')
-        self.assertEqual(calls, [(venv, Path(tmp) / 'public-deps' / 'python-wheels')])
+        self.assertEqual(calls, [(venv, root / 'work/inputs/public-deps/python-wheels')])
 
     def test_cross_tool_preflight_names_the_missing_library(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            tool = Path(tmp) / 'usr/bin/armv7-alpine-linux-musleabihf-ar'
+            tool = Path(tmp) / 'work/inputs/toolchain/usr/bin/armv7-alpine-linux-musleabihf-ar'
             tool.parent.mkdir(parents=True)
             tool.write_text('')
             failed = subprocess.CompletedProcess(
                 [str(tool)], 127, '',
                 'libfl.so.2: cannot open shared object file: No such file\n')
-            with mock.patch.object(self.lab_build, 'MUSL_ROOT', Path(tmp)), \
+            with mock.patch.object(self.lab_build, 'ROOT', Path(tmp)), \
                     mock.patch.object(self.lab_build.subprocess, 'run',
                                       return_value=failed):
                 with self.assertRaises(self.lab_build.Fail) as caught:
@@ -433,7 +443,7 @@ class ContainerTest(unittest.TestCase):
 
     def test_cross_tool_preflight_skips_unstaged_inputs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp, \
-                mock.patch.object(self.lab_build, 'MUSL_ROOT', Path(tmp)):
+                mock.patch.object(self.lab_build, 'ROOT', Path(tmp)):
             self.lab_build.check_cross_tools()
 
     def test_reexec_passes_the_subcommand_first(self) -> None:
@@ -475,11 +485,69 @@ class ContainerTest(unittest.TestCase):
                 SimpleNamespace(no_container=True)))
 
 
+class PruneAttemptsTest(unittest.TestCase):
+    """prune_attempts keeps recent builds and live staging trees only."""
+
+    def setUp(self) -> None:
+        self.lab_build = lab_build
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.builds = Path(self.temporary.name)
+        self.lab_build = lab_build
+
+    def attempt(self, stamp: str, sid: str = '0' * 16) -> Path:
+        path = self.builds / f'{stamp}-v0.2.1-{sid}'
+        path.mkdir()
+        return path
+
+    def test_keeps_the_newest_attempts(self) -> None:
+        attempts = [self.attempt(f'2026112{index}-000000', f'{index:016x}')
+                    for index in range(1, 8)]
+        self.lab_build.prune_attempts(self.builds, keep=5)
+        self.assertEqual(sorted(path.name for path in self.builds.iterdir()),
+                         sorted(path.name for path in attempts[-5:]))
+
+    def test_current_attempt_survives_even_when_old(self) -> None:
+        oldest = self.attempt('20261120-000000', '0' * 16)
+        for index in range(1, 7):
+            self.attempt(f'2026112{index}-000000', f'{index:016x}')
+        self.lab_build.prune_attempts(self.builds, keep=2, current=oldest)
+        self.assertTrue(oldest.is_dir())
+
+    def test_live_staging_tree_is_kept_and_dead_one_removed(self) -> None:
+        live = self.builds / f'.staging-{os.getpid()}'
+        live.mkdir()
+        proc = subprocess.Popen(['true'])
+        proc.wait()
+        dead = self.builds / f'.staging-{proc.pid}'
+        dead.mkdir()
+        superseded = self.builds / 'v0.2.1.superseded-20261120'
+        superseded.mkdir()
+        self.lab_build.prune_attempts(self.builds, keep=5)
+        self.assertTrue(live.is_dir())
+        self.assertFalse(dead.exists())
+        self.assertFalse(superseded.exists())
+
+    def test_current_build_and_marker_files_are_untouched(self) -> None:
+        current = self.builds / 'v0.2.1'
+        current.mkdir()
+        for index in range(1, 4):
+            self.attempt(f'2026112{index}-000000', f'{index:016x}')
+        lock = self.builds / '.build.lock'
+        lock.write_text('lock\n', encoding='utf-8')
+        last = self.builds / '.last-build'
+        last.write_text('work/builds/v0.2.1\n', encoding='utf-8')
+        self.lab_build.prune_attempts(self.builds, keep=1, current=current)
+        self.assertTrue(current.is_dir())
+        self.assertEqual(lock.read_text(encoding='utf-8'), 'lock\n')
+        self.assertEqual(last.read_text(encoding='utf-8'), 'work/builds/v0.2.1\n')
+
+
 class BuildCommandTest(unittest.TestCase):
     """cmd_build hands build.sh the mapped local.json and work/ environment."""
 
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
@@ -488,16 +556,16 @@ class BuildCommandTest(unittest.TestCase):
         overlay = mock.patch.multiple(
             self.lab_build,
             ROOT=self.root,
-            BUILD_ROOT=self.root / 'work/product-build',
             ensure_mbedtls_venv=mock.Mock(return_value=Path('/venv/bin/python')),
             ensure_ota_gate_python=mock.Mock(return_value=Path('/gate/bin/python')),
             check_cross_tools=mock.Mock(),
-            workspace_module=mock.Mock(return_value=SimpleNamespace(
-                stage_qemu_arm=mock.Mock(return_value=Path('/qemu/bin')),
-                Fail=RuntimeError)),
         )
         overlay.start()
         self.addCleanup(overlay.stop)
+        qemu = mock.patch.object(self.lab_build.workspace, 'stage_qemu_arm',
+                                 return_value=Path('/qemu/bin'))
+        qemu.start()
+        self.addCleanup(qemu.stop)
 
         self.product = self.root / 'work/integration/LibreEcho'
         (self.product / 'build').mkdir(parents=True)
@@ -525,7 +593,7 @@ class BuildCommandTest(unittest.TestCase):
             'builds_dir': 'work/builds',
             'values': {'target': 'lidar', 'profile': 'ota'},
         })
-        write_json(self.root / 'integration.json', {'repos': []})
+        write_json(self.root / 'integration.json', manifest_doc())
         private = self.root / 'private'
         private.mkdir()
         self.signing = private / 'seed.hex'
@@ -541,9 +609,7 @@ class BuildCommandTest(unittest.TestCase):
         write_json(self.root / 'lock.json', {
             'schema_version': 1,
             'generated': '2026-11-26T00:00:00Z',
-            'repos': {name: {'head': head,
-                             'integration_path': f'work/integration/{name}'}
-                      for name, head in HEADS.items()},
+            'repos': {name: {'head': head} for name, head in HEADS.items()},
         })
         self.run_dir = self.root / 'work/product-build/out/runs/run-1'
         self.run_dir.mkdir(parents=True)
@@ -589,8 +655,6 @@ class BuildCommandTest(unittest.TestCase):
 
         self.log = FakeLog()
         self.log.runs_env = None
-        self.release = release_fixtures.load_lab_release()
-        self.lab_build.release_module = mock.Mock(return_value=self.release)
 
         def build_log(path: Path) -> FakeLog:
             self.log.handle = open(path, 'a', encoding='utf-8')
@@ -634,7 +698,7 @@ class BuildCommandTest(unittest.TestCase):
         self.assertEqual(env['LIBREECHO_BUILD_ROOT'],
                          str(self.root / 'work/product-build'))
         self.assertEqual(env['LIBREECHO_INPUTS_ROOT'],
-                         str(self.lab_build.PUBLIC_DEPS))
+                         str(self.lab_build.public_deps_root()))
         self.assertTrue(env['LIBREECHO_TARGET_RELEASE_TAG'].startswith(
             'radar-puffin-build-'))
 
@@ -686,7 +750,7 @@ class BuildCommandTest(unittest.TestCase):
 
 class DeployChecksTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.build_dir = Path(self.temporary.name)
@@ -717,7 +781,7 @@ class CiSetupTest(unittest.TestCase):
     """`work` is a symlink to the runner cache, so every derived path follows it."""
 
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
@@ -814,7 +878,7 @@ class PushTest(unittest.TestCase):
     """push is fast-forward only unless --force leases the fetched head."""
 
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
@@ -839,9 +903,8 @@ class PushTest(unittest.TestCase):
         configure_repo(self.fork)
         run_git(self.fork, 'switch', '-q', 'feature/one')
         write_json(self.ws / 'integration.json', {
-            'schema_version': 1, 'repos': [{
-                'name': 'alpha', 'fork_url': str(self.fork_bare), 'path': 'work/forks/alpha',
-                'integration_path': 'work/integration/alpha', 'base': 'main',
+            'schema_version': 2, 'history_since': '2026-08-01', 'repos': [{
+                'name': 'alpha', 'role': 'libreecho', 'base': 'main',
                 'topics': [{'branch': 'feature/one'}],
             }]})
         self.bin = self.root / 'bin'
@@ -929,7 +992,7 @@ class FetchTest(unittest.TestCase):
     """fetch downloads the public artifact, verifies SHA256SUMS and installs it."""
 
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
@@ -1041,13 +1104,15 @@ class BootChainTest(unittest.TestCase):
     """boot-chain refuses bad donors and public output paths, and records its outputs."""
 
     def setUp(self) -> None:
-        self.lab_build = load_lab_build()
+        self.lab_build = lab_build
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.tmp = Path(self.temporary.name).resolve()
         self.root = self.tmp / 'port'
         self.root.mkdir()
-        self.lab_build.set_workspace(self.root)
+        self.root_patch = mock.patch.object(self.lab_build, 'ROOT', self.root)
+        self.root_patch.start()
+        self.addCleanup(self.root_patch.stop)
         self.backup = self.tmp / 'backup'
         self.backup.mkdir()
         (self.backup / 'lk_a.bin').write_bytes(b'stock lk')
@@ -1103,7 +1168,7 @@ class BootChainTest(unittest.TestCase):
                        for area in ('lk_a', 'tee1')}})
         with mock.patch.object(self.lab_build, 'integration_source',
                                return_value=FakeSource(product)):
-            allowlist = self.lab_build.load_donor_allowlist({})
+            allowlist = self.lab_build.load_donor_allowlist({}, manifest_doc())
         self.assertEqual(allowlist, {area: {'a' * 64} for area in ('lk_a', 'tee1')})
 
     def test_out_inside_a_checkout_must_be_under_its_private_tree(self) -> None:
@@ -1125,6 +1190,12 @@ class BootChainTest(unittest.TestCase):
     def test_outputs_are_recorded_and_no_stale_flags_printed(self) -> None:
         write_json(self.root / 'work/integration/integration.lock.json',
                    {'schema_version': 1, 'repos': {}})
+        write_json(self.root / 'integration.json', manifest_doc())
+
+        def integration_source(lock, manifest, role):
+            return sources[{'kaeru': 'kaeru', 'koboreru': 'amonet-koboreru',
+                            'amonet': 'amonet'}[role]]
+
         sources = {name: FakeSource(self.root / name)
                    for name in ('kaeru', 'amonet-koboreru', 'amonet')}
         sources['amonet'].path = self.amonet
@@ -1134,7 +1205,7 @@ class BootChainTest(unittest.TestCase):
         (self.backup / 'boot0.bin').write_bytes(b'pinned')
 
         def build(pinned: bool) -> None:
-            scratch = self.lab_build.BOOT_CHAIN_ROOT
+            scratch = self.lab_build.boot_chain_root()
             for repo, name in (('kaeru', 'lidar-kaeru.bin'),
                                ('amonet-koboreru', 'tee-payload-lidar.img')):
                 (scratch / repo).mkdir(parents=True, exist_ok=True)
@@ -1142,14 +1213,15 @@ class BootChainTest(unittest.TestCase):
 
         out = self.tmp / 'out dir'
         stdout = io.StringIO()
+        prepare = mock.Mock()
         with mock.patch.multiple(
                 self.lab_build,
                 host_toolchain_record=mock.Mock(return_value={}),
-                integration_source=lambda lock, name: sources[name],
-                load_donor_allowlist=lambda lock: {
+                integration_source=integration_source,
+                load_donor_allowlist=lambda lock, manifest: {
                     'lk_a': {sha256(self.backup / 'lk_a.bin')},
                     'tee1': {sha256(self.backup / 'tee1.bin')}},
-                prepare_boot_chain=mock.Mock(),
+                prepare_boot_chain=prepare,
                 build_boot_chain=build), \
                 mock.patch.dict('os.environ', {}, clear=False), \
                 mock.patch('sys.stdout', stdout):
@@ -1171,6 +1243,13 @@ class BootChainTest(unittest.TestCase):
         self.assertEqual(provenance['donors']['lk_a']['sha256'], sha256(self.backup / 'lk_a.bin'))
         self.assertEqual(provenance['preloader']['source'], 'unit-boot0')
         self.assertEqual(provenance['preloader']['sha256'], sha256_bytes(b'pinned'))
+        # The scratch tree and the record stay keyed by repo name, not role.
+        self.assertEqual(set(prepare.call_args.args[0]),
+                         {'kaeru', 'amonet-koboreru'})
+        self.assertEqual(set(provenance['sources']),
+                         {'kaeru', 'amonet-koboreru', 'amonet'})
+        self.assertEqual(set(provenance['lock']['heads']),
+                         {'kaeru', 'amonet-koboreru', 'amonet'})
 
 
 def sha256_bytes(data: bytes) -> str:

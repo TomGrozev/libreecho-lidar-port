@@ -93,21 +93,8 @@ builds, the restore drill, the boot-chain install, the product installer and val
 Parts of it are not hardware-proven, and the guide marks which.
 
 The build from a fresh clone is [BUILDING.md](BUILDING.md). It uses a pinned container image,
-so a Linux host needs podman and a few standard tools, not a full toolchain.
-
-## Repository layout
-
-| Path | What it holds |
-| --- | --- |
-| [docs/status.md](docs/status.md) | What works, what does not, and the evidence. |
-| [docs/plan.md](docs/plan.md) | The port plan: scope, phases, gates, decisions. |
-| [docs/boot-chain-safety.md](docs/boot-chain-safety.md) | The rules for every boot-chain write. |
-| `lab-notes/` | The phase records: notes, logs and results. Generated; do not edit by hand. |
-| [BUILDING.md](BUILDING.md), [docs/agents/](docs/agents/) | The build guide and the contributor documentation. |
-| [integration.json](integration.json), `tools/` | The fork and branch manifest, and the scripts that use it. |
-| [PRESERVATION.md](PRESERVATION.md), [AGENTS.md](AGENTS.md) | The project's purpose and the contributor contract. |
-| [GLOSSARY.md](GLOSSARY.md), [SCRUB.md](SCRUB.md) | Project terms; the redaction record and placeholders. |
-| [NOTICE.md](NOTICE.md), `LICENSES/` | Third-party licence notes and full licence texts. |
+so a Linux host needs podman and a few standard tools, not a full toolchain. The repository
+layout is tabled in [AGENTS.md](AGENTS.md), under "What lives where".
 
 ## License
 
