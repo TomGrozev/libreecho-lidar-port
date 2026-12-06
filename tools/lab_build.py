@@ -2075,10 +2075,14 @@ def cmd_deploy(args) -> int:
                  '/data/libreecho/incoming/local-manifest/manifest.sig')
         current = adb.shell('cat /data/libreecho/update/current 2>/dev/null',
                             timeout=20).strip()
-        for item in inventory:
+        total = len(inventory)
+        for index, item in enumerate(inventory, 1):
+            progress = f'[{index}/{total}]'
             if asset_on_device(adb, current, item):
-                log.line('INFO', f'on device {item["name"]}')
+                log.line('INFO', f'{progress} on device {item["name"]}')
                 continue
+            log.line('INFO', f'{progress} pushing {item["name"]} '
+                             f'({item["size"] / 1e6:.1f} MB)')
             adb.push(run / 'ota-assets' / item['name'],
                      f'/data/libreecho/update/asset-cache/{item["sha256"]}.part')
         assemble = adb.shell(
