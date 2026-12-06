@@ -54,6 +54,27 @@ The flags:
   `build/container/Containerfile`, even when `tools/lab-build.json` pins a digest.
 - `--no-inputs` skips the input fetch.
 
+## The build image
+
+The image is built from the product's `build/container/Containerfile` and pinned by
+digest in `tools/lab-build.json`. It installs its host packages from the regular Ubuntu
+mirrors, so a build does not depend on the snapshot origin.
+
+- `python3 tools/workspace.py image build` builds `libreecho-build:local` and
+  `<name>:inputs-<digest>` from the integration worktree. It refuses uncommitted changes
+  under the image input paths.
+- `python3 tools/workspace.py image push` pushes the inputs tag, pins the digest that
+  `podman push` reports, and writes `tools/build-image-packages.txt` from the image.
+- `python3 tools/workspace.py image pin [--tag TAG]` resolves a ghcr tag to its digest
+  and reads its `org.libreecho.image.inputs` label. `TAG` defaults to the current inputs
+  digest.
+
+The digest of the image inputs is the output of the product's
+`build/container/inputs-digest.sh`. Each image carries it as
+`org.libreecho.image.inputs`, and every push is tagged `inputs-<digest>`. `doctor`
+reports a pin whose `inputs` value differs from the current digest. The product fork's
+`.github/workflows/build-image.yml` builds and pushes the image on a push to the fork.
+
 ## Branch model
 
 Each repository has one base ref in `integration.json`. A topic branch starts
@@ -264,7 +285,8 @@ build fails instead of corrupting the first. The steps are:
    and the install document use that directory.
 
 The build runs in the image named by `build_image` in `tools/lab-build.json`: with a
-digest, `name@digest`; with a null digest, the local tag `libreecho-build:local`.
+digest, `name@digest`; the digest is the reproducibility pin. With a null digest it uses
+the local tag `libreecho-build:local`.
 `LIBREECHO_BUILD_IMAGE` overrides the image. `--no-container` builds with the host
 toolchain instead. A promoted build refuses to overwrite an existing non-empty version
 directory. Failed attempts stay under `work/builds/` for inspection, and the five newest
@@ -282,7 +304,8 @@ and `--ota-public-key` override the `private/local.json` paths.
 
 What `lab-build.json` holds:
 
-- `build_image`: the image name and digest, or a null digest for the local tag.
+- `build_image`: the image name, digest and input digest, or a null digest for the local
+  tag.
 - `builds_dir`: the output root, `work/builds`.
 - `values`: the product build arguments, `target` and `profile`.
 

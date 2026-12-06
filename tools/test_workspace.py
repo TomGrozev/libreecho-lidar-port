@@ -9,6 +9,7 @@ import io
 import json
 import os
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -427,6 +428,216 @@ class DoctorTest(unittest.TestCase):
         self.assertFalse(any("ota_signing_key" in problem for problem in problems))
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(workspace.main(["doctor", "--workspace", str(self.ws)]), 1)
+
+
+class FakeResponse:
+    def __init__(self, body: bytes, headers: dict) -> None:
+        self._body = body
+        self.headers = headers
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self) -> FakeResponse:
+        return self
+
+    def __exit__(self, *exc) -> bool:
+        return False
+
+
+def tar_layer(members: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w") as archive:
+        for name, data in members.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+    return buffer.getvalue()
+
+
+class ImageRegistryTest(unittest.TestCase):
+    NAME = "ghcr.io/owner/repo"
+    CLIENT = ("ghcr.io", "owner/repo", "token")
+
+    def resolve(self, responses: dict[str, tuple[bytes, dict]], tag="inputs-x"):
+        def fake_urlopen(request, timeout=None):
+            body, headers = responses[request.full_url]
+            return FakeResponse(body, headers)
+
+        with mock.patch.object(workspace.urllib.request, "urlopen", fake_urlopen):
+            return workspace.resolve_image_tag(self.CLIENT, tag)
+
+    def test_a_single_manifest_pins_its_header_digest(self) -> None:
+        digest = "sha256:" + "a" * 64
+        manifest = {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "config": {"digest": "sha256:" + "b" * 64},
+            "layers": [{"digest": "sha256:" + "c" * 64}],
+        }
+        url = "https://ghcr.io/v2/owner/repo/manifests/inputs-x"
+        pinned, document = self.resolve({
+            url: (json.dumps(manifest).encode(), {
+                "Docker-Content-Digest": digest,
+                "Content-Type": manifest["mediaType"],
+            }),
+        })
+        self.assertEqual(pinned, digest)
+        self.assertEqual(document["layers"], manifest["layers"])
+
+    def test_an_index_pins_the_index_and_reads_the_amd64_manifest(self) -> None:
+        index_digest = "sha256:" + "d" * 64
+        child_digest = "sha256:" + "e" * 64
+        index = {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "manifests": [
+                {"digest": "sha256:" + "f" * 64,
+                 "platform": {"os": "linux", "architecture": "arm64"}},
+                {"digest": child_digest,
+                 "platform": {"os": "linux", "architecture": "amd64"}},
+            ],
+        }
+        child = {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "config": {"digest": "sha256:" + "b" * 64},
+            "layers": [{"digest": "sha256:" + "c" * 64}],
+        }
+        tag_url = "https://ghcr.io/v2/owner/repo/manifests/inputs-x"
+        child_url = f"https://ghcr.io/v2/owner/repo/manifests/{child_digest}"
+        pinned, document = self.resolve({
+            tag_url: (json.dumps(index).encode(), {
+                "Docker-Content-Digest": index_digest,
+                "Content-Type": index["mediaType"],
+            }),
+            child_url: (json.dumps(child).encode(), {
+                "Docker-Content-Digest": child_digest,
+                "Content-Type": child["mediaType"],
+            }),
+        })
+        self.assertEqual(pinned, index_digest)
+        self.assertEqual(document["layers"], child["layers"])
+
+
+class ImageLayerTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.packages = tar_layer({
+            workspace.HOST_PACKAGES_REL: b"libfoo\nlibbar\n",
+        })
+        self.other = tar_layer({"usr/bin/other": b"x"})
+
+    def fetch(self, blobs):
+        return lambda digest: blobs[digest]
+
+    def test_finds_the_file_in_a_layer_below_the_top(self) -> None:
+        blobs = {"sha256:packages": self.packages, "sha256:other": self.other}
+        text = workspace.layer_host_packages(
+            [{"digest": "sha256:packages"}, {"digest": "sha256:other"}],
+            self.fetch(blobs),
+        )
+        self.assertEqual(text, "libfoo\nlibbar\n")
+
+    def test_a_whiteout_means_the_file_was_deleted(self) -> None:
+        blobs = {
+            "sha256:packages": self.packages,
+            "sha256:whiteout": tar_layer({".wh.host-packages.txt": b""}),
+        }
+        with self.assertRaisesRegex(workspace.Fail, "deleted"):
+            workspace.layer_host_packages(
+                [{"digest": "sha256:packages"}, {"digest": "sha256:whiteout"}],
+                self.fetch(blobs),
+            )
+
+
+class ImagePinFileTest(unittest.TestCase):
+    def test_rewrite_keeps_other_keys_and_json_formatting(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            path = ws / workspace.LAB_BUILD_CONFIG_REL
+            path.parent.mkdir(parents=True)
+            config = {
+                "schema_version": 1,
+                "builds_dir": "work/builds",
+                "build_image": {
+                    "name": "ghcr.io/owner/repo",
+                    "digest": "sha256:" + "0" * 64,
+                },
+                "values": {"target": "lidar", "profile": "ota"},
+            }
+            path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+            new_digest = "sha256:" + "1" * 64
+            inputs = "2" * 64
+            previous = workspace.write_image_pin(
+                ws, "ghcr.io/owner/repo", new_digest, inputs)
+            self.assertEqual(previous, "sha256:" + "0" * 64)
+            rewritten = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(rewritten["builds_dir"], "work/builds")
+            self.assertEqual(rewritten["values"], config["values"])
+            self.assertEqual(rewritten["build_image"], {
+                "name": "ghcr.io/owner/repo",
+                "digest": new_digest,
+                "inputs": inputs,
+            })
+            self.assertEqual(path.read_text(encoding="utf-8"),
+                             json.dumps(rewritten, indent=2) + "\n")
+
+
+class ImagePinDoctorTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ws = Path(self.tmp.name)
+        write_manifest(self.ws, [
+            entry("LibreEcho", Path("/fork"), Path("/upstream"),
+                  "upstream/main", [], role="libreecho"),
+        ])
+        (self.ws / workspace.LAB_BUILD_CONFIG_REL).parent.mkdir(parents=True)
+        (self.ws / workspace.LAB_BUILD_CONFIG_REL).write_text(json.dumps({
+            "schema_version": 1,
+            "build_image": {
+                "name": "ghcr.io/owner/repo",
+                "digest": "sha256:" + "0" * 64,
+                "inputs": "0" * 64,
+            },
+        }), encoding="utf-8")
+        script = (self.ws / "work/integration/LibreEcho" /
+                  workspace.INPUTS_DIGEST_SUFFIX)
+        script.parent.mkdir(parents=True)
+        script.write_text("#!/bin/sh\necho " + "f" * 64 + "\n", encoding="utf-8")
+        script.chmod(0o755)
+
+    def problems(self) -> str:
+        real_which = workspace.shutil.which
+        with mock.patch.object(
+                workspace.shutil, "which",
+                side_effect=lambda name: None if name == "podman" else real_which(name)):
+            return "\n".join(workspace.collect_problems(self.ws))
+
+    def test_reports_a_stale_inputs_pin(self) -> None:
+        problems = self.problems()
+        self.assertIn("build image pin is stale", problems)
+        self.assertIn("python3 tools/workspace.py image pin", problems)
+        self.assertIn("f" * 12, problems)
+
+    def test_reports_a_pin_without_inputs_as_unverified(self) -> None:
+        path = self.ws / workspace.LAB_BUILD_CONFIG_REL
+        config = json.loads(path.read_text(encoding="utf-8"))
+        del config["build_image"]["inputs"]
+        path.write_text(json.dumps(config), encoding="utf-8")
+        problems = self.problems()
+        self.assertIn("no inputs digest", problems)
+        self.assertIn("image pin", problems)
+
+
+class ImageInputsTest(unittest.TestCase):
+    def test_missing_digest_script_asks_for_an_integration_rebuild(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            write_manifest(ws, [
+                entry("LibreEcho", Path("/fork"), Path("/upstream"),
+                      "upstream/main", [], role="libreecho"),
+            ])
+            with self.assertRaisesRegex(workspace.Fail,
+                                        "tools/integrate.py rebuild"):
+                workspace.image_inputs_digest(ws)
 
 
 if __name__ == "__main__":

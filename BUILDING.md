@@ -27,11 +27,18 @@ From a fresh clone:
    steps load in every BROM session. The payload needs no data from the device.
 
    The build image comes from `build_image` in [tools/lab-build.json](tools/lab-build.json).
-   With a digest it is pulled as `name@digest`. With a null digest, `init` builds the local
-   tag `libreecho-build:local` from the product's
+   With a digest the build pulls `name@digest`; the digest is the reproducibility pin.
+   The image installs its host packages from the regular Ubuntu mirrors,
+   `archive.ubuntu.com` and `security.ubuntu.com`. With a null digest, `init` builds the
+   local tag `libreecho-build:local` from the product's
    `build/container/Containerfile`. `--build-image` forces the local build;
    `--no-image` skips this step and builds the Amonet payload with host tools. The image
    carries the Ubuntu 24.04 CI runner baseline, the host packages, and CPython 3.11.
+
+   To refresh the pin after the image inputs change, run
+   `python3 tools/workspace.py image pin` once CI has pushed the new image, or
+   `image build` then `image push` locally. See
+   [The build image](docs/agents/integration-and-builds.md#the-build-image).
 
 2. **Generate the OTA signing key pair.**
 
@@ -48,9 +55,9 @@ From a fresh clone:
    python3 tools/workspace.py doctor
    ```
 
-   You get one list of everything still missing: host tools, podman and the build image,
-   free disk below 20 GB, clones, branches, inputs, and empty `private/local.json` entries.
-   Keep running it until the list is empty.
+   You get one list of everything still missing: host tools, podman, the build image and
+   its pin, free disk below 20 GB, clones, branches, inputs, and empty `private/local.json`
+   entries. Keep running it until the list is empty.
 
 4. **Build the lab OTA.**
 

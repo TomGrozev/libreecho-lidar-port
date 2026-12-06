@@ -16,18 +16,28 @@ Commands:
                            private/local.json
   doctor                   report what a build still needs; exits 1 when
                            anything is missing
+  image build              build the image locally, tagged with the product's
+                           inputs digest
+  image push               push that tag and pin the returned digest, writing
+                           tools/build-image-packages.txt
+  image pin [--tag TAG]    resolve a ghcr tag to its digest, read its inputs
+                           label and package list, and pin them
 
 Paths are resolved against the workspace root (the parent of tools/). Override
 with --workspace or LIBREECHO_WORKSPACE.
 """
 
 import argparse
+import io
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from integrate import (
@@ -63,7 +73,21 @@ LOCAL_EXAMPLE = "tools/local.example.json"
 INPUTS_REL = "work/inputs"
 PRODUCT_BUILD_SUFFIX = "build"
 CONTAINERFILE_SUFFIX = "build/container/Containerfile"
+INPUTS_DIGEST_SUFFIX = "build/container/inputs-digest.sh"
 PLATFORM_SENDSPIN_SUFFIX = "tools/mt8163-arm32/sendspin"
+
+# The image inputs are defined by the product's build/container/inputs-digest.sh,
+# which owns the digest. This list only lets `image build` refuse uncommitted
+# changes to the same paths; keep it in step with that script.
+IMAGE_INPUTS_PATHS = (
+    "build/container",
+    "build/ci/provision-host.sh",
+    "build/inputs/reviewed/python-wheels",
+)
+HOST_PACKAGES_REL = "usr/local/share/libreecho/host-packages.txt"
+HOST_PACKAGES_IN_IMAGE = "/" + HOST_PACKAGES_REL
+BUILD_IMAGE_PACKAGES_REL = "tools/build-image-packages.txt"
+IMAGE_INPUTS_LABEL = "org.libreecho.image.inputs"
 
 LAB_BUILD_CONFIG_REL = "tools/lab-build.json"
 BUILD_IMAGE_NAME = "ghcr.io/tomgrozev/libreecho-build"
@@ -770,6 +794,73 @@ def pinned_image_ref(name, digest):
     return f"{name}@{digest}" if digest else LOCAL_BUILD_IMAGE
 
 
+def build_image_inputs(ws):
+    """The `inputs` digest recorded beside the image pin, or None."""
+    path = ws / LAB_BUILD_CONFIG_REL
+    if not path.is_file():
+        return None
+    config = load_json(path)
+    image = config.get("build_image") or {}
+    value = image.get("inputs")
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return None
+
+
+def is_sha256_digest(value):
+    return (
+        isinstance(value, str)
+        and len(value) == 71
+        and value.startswith("sha256:")
+        and all(char in "0123456789abcdef" for char in value[7:])
+    )
+
+
+def image_inputs_digest(ws):
+    """The product's image inputs digest from build/container/inputs-digest.sh."""
+    product = repo_path(ws, "libreecho")
+    script = product / INPUTS_DIGEST_SUFFIX
+    if not script.is_file():
+        raise Fail(f"{rel_to_ws(ws, script)} is missing; run "
+                   "`python3 tools/integrate.py rebuild` first")
+    proc = run([script], capture=True, cwd=product)
+    digest = proc.stdout.strip()
+    if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+        raise Fail(f"{rel_to_ws(ws, script)} did not print a sha256 digest")
+    return digest
+
+
+def build_local_image(ws):
+    """Build the image from the product's Containerfile, tagged with its inputs.
+
+    `init --build-image` and `image build` share this path. The inputs digest
+    must describe the tree the build copies, so uncommitted input files are
+    refused rather than hidden behind the HEAD digest.
+    """
+    name, _ = build_image_config(ws)
+    product = repo_path(ws, "libreecho")
+    containerfile = product / CONTAINERFILE_SUFFIX
+    script = product / INPUTS_DIGEST_SUFFIX
+    if not containerfile.is_file():
+        raise Fail(f"{rel_to_ws(ws, containerfile)} is missing; run "
+                   "`python3 tools/integrate.py rebuild` first")
+    if not script.is_file():
+        raise Fail(f"{rel_to_ws(ws, script)} is missing; run "
+                   "`python3 tools/integrate.py rebuild` first")
+    dirty = git(product, "diff", "--quiet", "HEAD", "--", *IMAGE_INPUTS_PATHS,
+                check=False)
+    if dirty.returncode != 0:
+        raise Fail("the build image inputs have uncommitted changes; commit "
+                   "them so the inputs digest names what the image contains")
+    digest = image_inputs_digest(ws)
+    tag = f"{name}:inputs-{digest}"
+    print(f"image: building {LOCAL_BUILD_IMAGE} and {tag} from "
+          f"{rel_to_ws(ws, containerfile)}")
+    run(["podman", "build", "--network=host", "-f", str(containerfile),
+         "--build-arg", f"LIBREECHO_IMAGE_INPUTS={digest}",
+         "-t", LOCAL_BUILD_IMAGE, "-t", tag, str(product)])
+
+
 def ensure_build_image(ws, build):
     """Pull the pinned image, or build it locally when there is no digest.
 
@@ -780,19 +871,269 @@ def ensure_build_image(ws, build):
         raise Fail("podman is required to prepare the build image")
     name, digest = build_image_config(ws)
     if build or not digest:
-        product = repo_path(ws, "libreecho")
-        containerfile = product / CONTAINERFILE_SUFFIX
-        if not containerfile.is_file():
-            raise Fail(f"{rel_to_ws(ws, containerfile)} is missing; run "
-                       "`tools/integrate.py rebuild` first")
-        print(f"image: building {LOCAL_BUILD_IMAGE} from "
-              f"{rel_to_ws(ws, containerfile)}")
-        run(["podman", "build", "--network=host", "-f", containerfile,
-             "-t", LOCAL_BUILD_IMAGE, product])
+        build_local_image(ws)
     else:
         ref = pinned_image_ref(name, digest)
         print(f"image: pulling {ref}")
         run(["podman", "pull", ref])
+
+
+# --------------------------------------------------------------------------
+# image: build, push, pin
+
+
+MANIFEST_INDEX_TYPES = (
+    "application/vnd.oci.image.index.v1+json",
+    "application/vnd.docker.distribution.manifest.list.v2+json",
+)
+MANIFEST_TYPES = (
+    "application/vnd.oci.image.manifest.v1+json",
+    "application/vnd.docker.distribution.manifest.v2+json",
+)
+MANIFEST_ACCEPT = ", ".join(MANIFEST_INDEX_TYPES + MANIFEST_TYPES)
+ZSTD_MAGIC = b"\x28\xb5\x2f\xfd"
+HOST_PACKAGES_BASENAME = HOST_PACKAGES_REL.rsplit("/", 1)[-1]
+HOST_PACKAGES_WHITEOUT = ".wh." + HOST_PACKAGES_BASENAME
+
+
+def split_image_name(name):
+    if "/" not in name:
+        raise Fail(f"image name {name!r} has no registry host and repository")
+    return name.split("/", 1)
+
+
+class RegistryNotFound(Fail):
+    pass
+
+
+def registry_request(url, token, accept):
+    """GET `url` with the pull token; return (body, response headers)."""
+    headers = {"Accept": accept}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            return response.read(), response.headers
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise RegistryNotFound(f"{url}: HTTP 404") from None
+        raise Fail(f"{url}: HTTP {exc.code}") from None
+    except urllib.error.URLError as exc:
+        raise Fail(f"{url}: {exc.reason}") from None
+
+
+def registry_token(host, repository):
+    url = f"https://{host}/token?scope=repository:{repository}:pull"
+    body, _ = registry_request(url, None, "application/json")
+    try:
+        document = json.loads(body)
+    except ValueError as exc:
+        raise Fail(f"{url}: invalid JSON: {exc}") from None
+    token = document.get("token") or document.get("access_token")
+    if not token:
+        raise Fail(f"{url}: the registry returned no pull token")
+    return token
+
+
+def registry_client(name):
+    host, repository = split_image_name(name)
+    return host, repository, registry_token(host, repository)
+
+
+def fetch_blob(client, digest):
+    host, repository, token = client
+    body, _ = registry_request(
+        f"https://{host}/v2/{repository}/blobs/{digest}", token, "*/*")
+    return body
+
+
+def content_media_type(headers):
+    return (headers.get("Content-Type") or "").split(";", 1)[0].strip()
+
+
+def resolve_image_tag(client, tag):
+    """Resolve `tag` to (digest, linux/amd64 manifest) through the registry API.
+
+    The returned digest is the one the tag points at, so an index digest stays
+    the pin; the manifest is the amd64 child, whose config and layers the caller
+    reads.
+    """
+    host, repository, token = client
+    url = f"https://{host}/v2/{repository}/manifests/{tag}"
+    body, headers = registry_request(url, token, MANIFEST_ACCEPT)
+    digest = headers.get("Docker-Content-Digest")
+    if not digest:
+        raise Fail(f"{url}: the registry returned no Docker-Content-Digest")
+    try:
+        document = json.loads(body)
+    except ValueError as exc:
+        raise Fail(f"{url}: invalid manifest JSON: {exc}") from None
+    media = document.get("mediaType") or content_media_type(headers)
+    if media in MANIFEST_INDEX_TYPES or "manifests" in document:
+        chosen = None
+        for candidate in document.get("manifests") or []:
+            platform = candidate.get("platform") or {}
+            if (platform.get("os"), platform.get("architecture")) == ("linux", "amd64"):
+                chosen = candidate
+                break
+        if chosen is None:
+            raise Fail(f"{url}: the image index has no linux/amd64 manifest")
+        child = chosen.get("digest")
+        if not child:
+            raise Fail(f"{url}: the image index entry has no digest")
+        body, _ = registry_request(
+            f"https://{host}/v2/{repository}/manifests/{child}", token,
+            MANIFEST_ACCEPT)
+        try:
+            document = json.loads(body)
+        except ValueError as exc:
+            raise Fail(f"{url}: invalid manifest JSON: {exc}") from None
+    return digest, document
+
+
+def image_inputs_label(client, manifest):
+    config = (manifest.get("config") or {}).get("digest")
+    if not config:
+        raise Fail("the image manifest has no config digest")
+    body = fetch_blob(client, config)
+    try:
+        document = json.loads(body)
+    except ValueError as exc:
+        raise Fail(f"image config {config}: invalid JSON: {exc}") from None
+    labels = (document.get("config") or {}).get("Labels") or {}
+    return labels.get(IMAGE_INPUTS_LABEL)
+
+
+def packages_in_layer(blob):
+    """host-packages.txt from one layer tar, or None when the layer lacks it."""
+    if blob.startswith(ZSTD_MAGIC):
+        raise Fail("the image layer is zstd-compressed; the pin tool reads "
+                   "gzip and uncompressed tar layers only")
+    try:
+        with tarfile.open(fileobj=io.BytesIO(blob), mode="r:*") as archive:
+            found = None
+            for member in archive:
+                name = member.name
+                while name.startswith("./"):
+                    name = name[2:]
+                if name.rsplit("/", 1)[-1] == HOST_PACKAGES_WHITEOUT:
+                    raise Fail("host-packages.txt was deleted by an image layer")
+                if name == HOST_PACKAGES_REL and member.isfile():
+                    handle = archive.extractfile(member)
+                    found = handle.read()
+            if found is not None:
+                return found.decode("utf-8")
+    except tarfile.TarError as exc:
+        raise Fail(f"cannot read the image layer: {exc}") from None
+    return None
+
+
+def layer_host_packages(layers, fetch):
+    """Walk the layers from the last one backwards to the package list."""
+    for layer in reversed(layers):
+        digest = layer.get("digest")
+        if not digest:
+            raise Fail("an image layer has no digest")
+        packages = packages_in_layer(fetch(digest))
+        if packages is not None:
+            return packages
+    raise Fail(f"the image has no {HOST_PACKAGES_IN_IMAGE}")
+
+
+def image_host_packages(client, manifest):
+    return layer_host_packages(
+        manifest.get("layers") or [], lambda digest: fetch_blob(client, digest))
+
+
+def write_image_pin(ws, name, digest, inputs):
+    """Write the pin, keeping the other lab-build.json keys and formatting."""
+    path = ws / LAB_BUILD_CONFIG_REL
+    config = load_json(path)
+    if not isinstance(config, dict):
+        raise Fail(f"{LAB_BUILD_CONFIG_REL}: expected a JSON object")
+    image = config.get("build_image")
+    if not isinstance(image, dict):
+        image = {}
+        config["build_image"] = image
+    previous = image.get("digest")
+    image["name"] = name
+    image["digest"] = digest
+    image["inputs"] = inputs
+    path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    return previous
+
+
+def write_package_list(ws, packages):
+    path = ws / BUILD_IMAGE_PACKAGES_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(packages, encoding="utf-8")
+
+
+def cmd_image_build(ws):
+    if shutil.which("podman") is None:
+        raise Fail("podman is required to build the image")
+    build_local_image(ws)
+    return 0
+
+
+def cmd_image_push(ws):
+    if shutil.which("podman") is None:
+        raise Fail("podman is required to push the image")
+    name, previous = build_image_config(ws)
+    inputs = image_inputs_digest(ws)
+    tag = f"{name}:inputs-{inputs}"
+    print(f"image: pushing {tag}")
+    handle, digest_path = tempfile.mkstemp(prefix="libreecho-push-")
+    os.close(handle)
+    try:
+        run(["podman", "push", "--digestfile", digest_path, tag])
+        digest = Path(digest_path).read_text(encoding="utf-8").strip()
+    finally:
+        try:
+            os.unlink(digest_path)
+        except FileNotFoundError:
+            pass
+    if not is_sha256_digest(digest):
+        raise Fail(f"podman push wrote no sha256 digest to {digest_path}")
+    ref = f"{name}@{digest}"
+    proc = run(["podman", "run", "--rm", ref, "cat", HOST_PACKAGES_IN_IMAGE],
+               capture=True)
+    write_package_list(ws, proc.stdout)
+    write_image_pin(ws, name, digest, inputs)
+    print(f"{LAB_BUILD_CONFIG_REL}: {previous or 'none'} -> {digest}")
+    print(f"wrote {BUILD_IMAGE_PACKAGES_REL}")
+    return 0
+
+
+def cmd_image_pin(ws, args):
+    name, previous = build_image_config(ws)
+    explicit = bool(args.tag)
+    inputs_digest = None if explicit else image_inputs_digest(ws)
+    tag = args.tag or f"inputs-{inputs_digest}"
+    print(f"image: resolving {name}:{tag}")
+    client = registry_client(name)
+    try:
+        digest, manifest = resolve_image_tag(client, tag)
+    except RegistryNotFound:
+        if explicit:
+            raise
+        raise Fail(f"no image is published for the current inputs ({tag}); push the "
+                   "product's feat/build-container branch so CI builds it, or run "
+                   "`image build` and `image push`") from None
+    inputs = image_inputs_label(client, manifest)
+    if not explicit and inputs != inputs_digest:
+        raise Fail(f"{name}:{tag} carries {IMAGE_INPUTS_LABEL}={inputs}, not "
+                   f"{inputs_digest}; refusing to pin it")
+    if inputs is None:
+        print(f"warning: {name}:{tag} has no {IMAGE_INPUTS_LABEL} label; the "
+              "pin records no inputs digest", file=sys.stderr)
+    packages = image_host_packages(client, manifest)
+    write_package_list(ws, packages)
+    write_image_pin(ws, name, digest, inputs)
+    print(f"{LAB_BUILD_CONFIG_REL}: {previous or 'none'} -> {digest}")
+    print(f"wrote {BUILD_IMAGE_PACKAGES_REL}")
+    return 0
 
 
 def airplay_sysroot_ready(ws):
@@ -1194,12 +1535,30 @@ def collect_problems(ws):
             problems.append(f"host tool missing: {tool}")
     if shutil.which("podman") is None:
         problems.append("podman is not installed (needed to run the build image)")
+    try:
+        name, digest = build_image_config(ws)
+    except Fail as exc:
+        problems.append(str(exc))
     else:
-        try:
-            name, digest = build_image_config(ws)
-        except Fail as exc:
-            problems.append(str(exc))
+        pinned_inputs = build_image_inputs(ws)
+        if pinned_inputs is None:
+            problems.append(
+                f"{LAB_BUILD_CONFIG_REL}: the build image pin has no inputs "
+                "digest, so it cannot be matched to the tree; run "
+                "`python3 tools/workspace.py image pin`")
         else:
+            try:
+                current = image_inputs_digest(ws)
+            except Fail as exc:
+                problems.append(str(exc))
+            else:
+                if current != pinned_inputs:
+                    problems.append(
+                        f"{LAB_BUILD_CONFIG_REL}: the build image pin is stale "
+                        f"(inputs {pinned_inputs[:12]} != {current[:12]}); run "
+                        "`python3 tools/workspace.py image pin`, or "
+                        "`image build` and `image push`")
+        if shutil.which("podman") is not None:
             ref = pinned_image_ref(name, digest)
             proc = subprocess.run(["podman", "image", "inspect", ref],
                                   capture_output=True, text=True)
@@ -1280,6 +1639,30 @@ def main(argv=None):
     sub.add_parser("doctor", parents=[common],
                    help="report missing clones, inputs and private inputs")
 
+    p_image = sub.add_parser(
+        "image", parents=[common],
+        help="build, push and pin the build image",
+    )
+    image_sub = p_image.add_subparsers(dest="image_cmd", required=True)
+    image_sub.add_parser(
+        "build", parents=[common],
+        help="build the image locally from the product Containerfile, tagged "
+             "with the inputs digest",
+    )
+    image_sub.add_parser(
+        "push", parents=[common],
+        help="push the inputs-tagged local image and pin the returned digest",
+    )
+    p_pin = image_sub.add_parser(
+        "pin", parents=[common],
+        help="resolve a ghcr tag to its digest and record it in "
+             "tools/lab-build.json",
+    )
+    p_pin.add_argument(
+        "--tag", default=None,
+        help="tag to resolve (default: inputs-<current inputs digest>)",
+    )
+
     args = parser.parse_args(argv)
     ws = workspace_from(args)
     try:
@@ -1287,6 +1670,12 @@ def main(argv=None):
             return cmd_init(ws, args)
         if args.cmd == "keygen":
             return cmd_keygen(ws)
+        if args.cmd == "image":
+            if args.image_cmd == "build":
+                return cmd_image_build(ws)
+            if args.image_cmd == "push":
+                return cmd_image_push(ws)
+            return cmd_image_pin(ws, args)
         return cmd_doctor(ws)
     except Fail as exc:
         print(f"error: {exc}", file=sys.stderr)
