@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """The lab gates run before the one-shot installer, in the reviewed order."""
 
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -128,32 +129,46 @@ class SessionLocationTests(unittest.TestCase):
 
 
 class MainTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        integration = self.root / "work/integration"
+        self.paths = LAB.Paths(
+            ws=self.root,
+            lab_tool=ROOT / "tools/lidar_lab.py",
+            amonet=integration / "amonet",
+            installer=integration / "LibreEcho/tools/libreecho-install.py",
+            run_one_shot=integration / "LibreEcho/tools/run-one-shot.sh",
+            donor_table=integration / "LibreEcho/release/lidar-donors.json",
+        )
+        # main() refuses to start without these integration files, which a fresh
+        # clone only gets from tools/workspace.py init.
+        for path in (self.paths.installer, self.paths.run_one_shot, self.paths.donor_table):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+
+    def main(self, *extra):
+        session = self.root / "session"
+        with mock.patch.object(LAB, "workspace_paths", return_value=self.paths), \
+                mock.patch.object(LAB, "require_private_output",
+                                  side_effect=lambda path, root=None: path.resolve()), \
+                mock.patch.object(LAB.subprocess, "run") as run, \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as stderr:
+            code = LAB.main([str(session), "--release-dir", "/builds/v1",
+                             "--release-tag", "lidar-build-abc1234", *extra])
+        return code, run, stderr.getvalue()
+
     def test_dry_run_runs_nothing(self):
-        calls = []
-        original = LAB.subprocess.run
-        LAB.subprocess.run = lambda *a, **k: calls.append(a) or SimpleNamespace(returncode=0)
-        try:
-            with tempfile.TemporaryDirectory() as temporary, \
-                    mock.patch.object(LAB, "workspace_paths", return_value=PATHS), \
-                    mock.patch.object(LAB, "require_private_output",
-                                      side_effect=lambda path, root=None: path.resolve()):
-                code = LAB.main([
-                    temporary, "--release-dir", "/builds/v1",
-                    "--release-tag", "lidar-build-abc1234", "--dry-run"])
-        finally:
-            LAB.subprocess.run = original
+        code, run, _ = self.main("--dry-run")
         self.assertEqual(code, 0)
-        self.assertEqual(calls, [])
+        run.assert_not_called()
 
     def test_write_stages_need_yes(self):
-        with tempfile.TemporaryDirectory() as temporary, \
-                mock.patch.object(LAB, "workspace_paths", return_value=PATHS), \
-                mock.patch.object(LAB, "require_private_output",
-                                  side_effect=lambda path, root=None: path.resolve()):
-            code = LAB.main([
-                temporary, "--release-dir", "/builds/v1",
-                "--release-tag", "lidar-build-abc1234"])
+        code, run, stderr = self.main()
         self.assertEqual(code, 1)
+        self.assertIn("--yes", stderr)
+        run.assert_not_called()
 
 
 if __name__ == "__main__":
