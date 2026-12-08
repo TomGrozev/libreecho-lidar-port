@@ -56,6 +56,7 @@
         {"branch": "fix/audiod-pga-mute-gain", "scope": "general", "base": "feat/audio-profile"},
         {"branch": "fix/esphomed-mac-fallback", "scope": "general"},
         {"branch": "fix/waked-kill-switch", "scope": "general"},
+        {"branch": "fix/waked-deaf-recovery", "scope": "general", "base": "feat/wake-word-selection"},
         {"branch": "feat/target-hooks", "scope": "general", "base": "feat/audio-profile"},
         {"branch": "feat/about-device-table", "scope": "general", "base": "feat/target-hooks"},
         {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-support"}
