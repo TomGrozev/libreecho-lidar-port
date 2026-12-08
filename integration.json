@@ -52,6 +52,7 @@
         {"branch": "fix/timed-epoch", "scope": "general"},
         {"branch": "fix/config-import", "scope": "general"},
         {"branch": "feat/wake-word-selection", "scope": "general"},
+        {"branch": "feat/voice-log", "scope": "general", "base": "feat/wake-word-selection"},
         {"branch": "feat/audio-profile", "scope": "general"},
         {"branch": "fix/audiod-pga-mute-gain", "scope": "general", "base": "feat/audio-profile"},
         {"branch": "fix/esphomed-mac-fallback", "scope": "general"},
