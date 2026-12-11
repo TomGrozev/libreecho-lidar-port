@@ -60,23 +60,25 @@ Terms are in [GLOSSARY.md](GLOSSARY.md). The rules that apply to every hardware 
 ## Forks and pull requests
 
 The port lives in one branch per fix on my GitHub forks: each fix has its own
-`fix/<area>-<short>` branch, manifest entry and pull request. The Lidar topics sit on the
-local merge refs `base/lidar-support` (UI) and `base/lidar-fixes` (Linux), or straight on
-the fix branches they need (Platform). The merge order and
-the upstream pull-request dependencies are in [integration.json](integration.json) and
+`fix/<area>-<short>` branch, manifest entry and pull request. The Lidar support, its fixes,
+the boot-chain-independent work and the Lidar radio have merged upstream into
+`release/0.15.0` (Platform, UI, Linux and LibreEcho) and `main` (Installer-Web's board
+filter). aslater3 carried the radio commits over in LibreEcho #458, Platform #373, UI #627
+and Linux #36. The manifest now holds only the branches whose pull requests are still
+open, each on the upstream base. The merge
+order is in [integration.json](integration.json) and
 [docs/agents/integration-and-builds.md](docs/agents/integration-and-builds.md). Upstream
-adoption is tracked in aslater3/LibreEcho#394, and the upstream pull requests are open;
-merging the stack is the acceptance gate. Lidar stays `hardware_accepted: false` until
+adoption is tracked in aslater3/LibreEcho#394. Lidar stays `hardware_accepted: false` until
 [docs/acceptance-test.md](docs/acceptance-test.md) passes on the owner-built
 chain. [docs/plan.md](docs/plan.md), Phase 8, records the earlier stacked plan.
 
-| Fork | Upstream | Upstream PRs it sits on |
+| Fork | Upstream | Open topics in the manifest |
 | --- | --- | --- |
-| [LibreEcho](https://github.com/TomGrozev/LibreEcho) | [aslater3/LibreEcho](https://github.com/aslater3/LibreEcho) | #333 |
-| [LibreEcho-Platform](https://github.com/TomGrozev/LibreEcho-Platform) | [aslater3/LibreEcho-Platform](https://github.com/aslater3/LibreEcho-Platform) | none; #329 to #332 landed on `release/0.15.0` |
-| [LibreEcho-UI](https://github.com/TomGrozev/LibreEcho-UI) | [aslater3/LibreEcho-UI](https://github.com/aslater3/LibreEcho-UI) | none; #577 to #582 landed on `release/0.15.0` |
-| [LibreEcho-Linux](https://github.com/TomGrozev/LibreEcho-Linux) | [aslater3/LibreEcho-Linux](https://github.com/aslater3/LibreEcho-Linux) | none; the base is `upstream/release/0.15.0` |
-| [LibreEcho-Installer-Web](https://github.com/TomGrozev/LibreEcho-Installer-Web) | [aslater3/LibreEcho-Installer-Web](https://github.com/aslater3/LibreEcho-Installer-Web) | conflicts with upstream #15; unchanged |
+| [LibreEcho](https://github.com/TomGrozev/LibreEcho) | [aslater3/LibreEcho](https://github.com/aslater3/LibreEcho) | `feat/micro-wake-word` (#401), `feat/build-container` (#402) |
+| [LibreEcho-Platform](https://github.com/TomGrozev/LibreEcho-Platform) | [aslater3/LibreEcho-Platform](https://github.com/aslater3/LibreEcho-Platform) | `feat/micro-wake-word` (#341) |
+| [LibreEcho-UI](https://github.com/TomGrozev/LibreEcho-UI) | [aslater3/LibreEcho-UI](https://github.com/aslater3/LibreEcho-UI) | `feat/wake-word-selection` (#592), and with no PR yet `feat/voice-log`, `fix/waked-kill-switch`, `fix/waked-deaf-recovery` |
+| [LibreEcho-Linux](https://github.com/TomGrozev/LibreEcho-Linux) | [aslater3/LibreEcho-Linux](https://github.com/aslater3/LibreEcho-Linux) | none; everything merged into `release/0.15.0` |
+| [LibreEcho-Installer-Web](https://github.com/TomGrozev/LibreEcho-Installer-Web) | [aslater3/LibreEcho-Installer-Web](https://github.com/aslater3/LibreEcho-Installer-Web) | `feature/lidar-support` (#30) |
 | [kaeru](https://github.com/TomGrozev/kaeru) | upstream Kaeru | none planned |
 | [amonet](https://github.com/TomGrozev/amonet) | upstream Amonet | none planned; the chain writer and BROM payload are built from source |
 | [amonet-koboreru](https://github.com/TomGrozev/amonet-koboreru) | upstream Amonet Koboreru | none; it stays downstream (its upstream `AGENTS.md` requires `SLOPWARE:` markers on LLM commits) |

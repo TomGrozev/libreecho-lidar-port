@@ -11,26 +11,7 @@
       "base": "upstream/release/0.15.0",
       "in_ota": true,
       "topics": [
-        {"branch": "fix/test-lab-paths", "scope": "general"},
-        {"branch": "fix/cross-link-sysroot", "scope": "general"},
-        {"branch": "fix/ui-bundle-target", "scope": "general"},
-        {"branch": "fix/kernel-6.18-label", "scope": "general"},
-        {"branch": "fix/airplay-session-marker", "scope": "general"},
-        {"branch": "feat/micro-wake-word", "scope": "general"},
-        {"branch": "feat/target-descriptor-fields", "scope": "general"},
-        {"branch": "feat/vendor-import-import-profile", "scope": "general",
-         "base": "feat/target-descriptor-fields"},
-        {"branch": "feat/image-control-plane", "scope": "general",
-         "base": "feat/vendor-import-import-profile"},
-        {"branch": "fix/wifi-activate-before-profile-gate", "scope": "general",
-         "base": "feat/image-control-plane"},
-        {"branch": "feat/radio-health-gate", "scope": "general",
-         "base": "fix/wifi-activate-before-profile-gate"},
-        {"branch": "feat/radio-hooks", "scope": "general", "base": "feat/radio-health-gate"},
-        {"branch": "feat/audio-engine-build-flags", "scope": "general"},
-        {"branch": "feat/wpa-supplicant-build-config", "scope": "general"},
-        {"branch": "feat/audio-profile-harness", "scope": "general"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "feat/image-control-plane"}
+        {"branch": "feat/micro-wake-word", "scope": "general"}
       ]
     },
     {
@@ -40,27 +21,12 @@
       "role": "ui",
       "history_since": "2026-11-01",
       "base": "upstream/release/0.15.0",
-      "bases": {
-        "base/lidar-support": {
-          "branches": ["feat/audio-profile", "fix/audiod-pga-mute-gain", "fix/esphomed-mac-fallback",
-                       "feat/target-hooks", "feat/about-device-table"]
-        }
-      },
       "in_ota": true,
       "topics": [
-        {"branch": "fix/buttond-privacy-latch", "scope": "general"},
-        {"branch": "fix/timed-epoch", "scope": "general"},
-        {"branch": "fix/config-import", "scope": "general"},
         {"branch": "feat/wake-word-selection", "scope": "general"},
         {"branch": "feat/voice-log", "scope": "general", "base": "feat/wake-word-selection"},
-        {"branch": "feat/audio-profile", "scope": "general"},
-        {"branch": "fix/audiod-pga-mute-gain", "scope": "general", "base": "feat/audio-profile"},
-        {"branch": "fix/esphomed-mac-fallback", "scope": "general"},
-        {"branch": "fix/waked-kill-switch", "scope": "general"},
-        {"branch": "fix/waked-deaf-recovery", "scope": "general", "base": "feat/wake-word-selection"},
-        {"branch": "feat/target-hooks", "scope": "general", "base": "feat/audio-profile"},
-        {"branch": "feat/about-device-table", "scope": "general", "base": "feat/target-hooks"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-support"}
+        {"branch": "fix/waked-kill-switch", "scope": "general", "base": "feat/wake-word-selection"},
+        {"branch": "fix/waked-deaf-recovery", "scope": "general", "base": "feat/wake-word-selection"}
       ]
     },
     {
@@ -70,24 +36,8 @@
       "role": "linux",
       "history_since": "2026-11-01",
       "base": "upstream/release/0.15.0",
-      "bases": {
-        "base/lidar-fixes": {
-          "branches": ["fix/aic32x4", "fix/musb-fixes", "fix/amz-privacy-style",
-                       "feat/amz-privacy-state-line"]
-        }
-      },
       "in_ota": true,
-      "topics": [
-        {"branch": "fix/8250-mtk-serial", "scope": "general"},
-        {"branch": "fix/iio-ambient-light", "scope": "general"},
-        {"branch": "fix/aic32x4", "scope": "general"},
-        {"branch": "fix/musb-fixes", "scope": "general"},
-        {"branch": "fix/amz-privacy-style", "scope": "general"},
-        {"branch": "feat/amz-privacy-state-line", "scope": "general",
-         "base": "fix/amz-privacy-style"},
-        {"branch": "fix/mt8163-consys-build-contract", "scope": "general"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "base/lidar-fixes"}
-      ]
+      "topics": []
     },
     {
       "name": "LibreEcho",
@@ -96,17 +46,10 @@
       "role": "libreecho",
       "history_since": "2026-10-15",
       "base": "upstream/release/0.15.0",
-      "upstream_prs": [333],
       "in_ota": true,
       "topics": [
         {"branch": "feat/micro-wake-word", "scope": "general"},
-        {"branch": "feat/build-container", "scope": "general"},
-        {"branch": "fix/release-notes-kernel-base", "scope": "general"},
-        {"branch": "feat/release-donor-asset-gate", "scope": "general"},
-        {"branch": "feat/build-private-source-offers", "scope": "general"},
-        {"branch": "fix/build-service-profile-after-cli", "scope": "general"},
-        {"branch": "fix/ui-cache-key-target", "scope": "general"},
-        {"branch": "feature/lidar-support", "scope": "lidar"}
+        {"branch": "feat/build-container", "scope": "general"}
       ]
     },
     {
@@ -118,8 +61,7 @@
       "base": "upstream/main",
       "in_ota": false,
       "topics": [
-        {"branch": "fix/install-hide-unaccepted-boards", "scope": "general"},
-        {"branch": "feature/lidar-support", "scope": "lidar", "base": "fix/install-hide-unaccepted-boards"}
+        {"branch": "feature/lidar-support", "scope": "lidar"}
       ]
     },
     {

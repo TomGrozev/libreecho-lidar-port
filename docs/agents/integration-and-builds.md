@@ -87,51 +87,37 @@ and PR.
 | --- | --- |
 | `fix/<area>-<short>` | One fix per branch. It needs its own manifest entry and its own PR, so it can merge before or without the rest. |
 | `feat/<name>` | A general feature that is not Lidar-specific. It needs its own manifest entry and its own PR. |
-| `feature/lidar-support` | Lidar work, experimental. In Platform it stacks on `feat/image-control-plane`; in UI on the generated `base/lidar-support`; in Linux on the generated `base/lidar-fixes`; in LibreEcho on the repo base; in Installer-Web on `fix/install-hide-unaccepted-boards`. Its manifest `topics` entry sets `base` when it is not the repo base. |
+| `feature/lidar-support` | Lidar work, experimental. The Platform, UI, Linux and LibreEcho Lidar branches merged upstream and left the manifest. Installer-Web's branch is still open and sits on `upstream/main`. |
 
-The Thread/Zigbee radio topic (`feat/lidar-radio`, which stacked on `feature/lidar-support`
-and on Platform's generated `base/lidar-radio`) is out of the manifest: the branches and
-their draft pull requests stay on the forks, but the integration build does not include
-them. The `radio-health` hooks it used (`feat/radio-health-gate`, `feat/radio-hooks`,
-`fix/wifi-activate-before-profile-gate`) stay in the build.
+The Lidar radio (`feat/lidar-radio`, and Platform's `feat/radio-hooks`) merged upstream on
+2026-12-11 through aslater3's takeover PRs (LibreEcho #458, Platform #373, UI #627, Linux
+#36), so the integration build gets it from the repo base.
+
+Most topics merged upstream on 2026-12-08 and 2026-12-09. The manifest keeps a topic only
+while its pull request is open: a merged topic is removed from `topics`, and the topics
+that stacked on it are rebased onto the repo base. UI's `feat/voice-log`,
+`fix/waked-kill-switch` and `fix/waked-deaf-recovery` stack on `feat/wake-word-selection`.
 
 ### Generated base branches
 
-A base branch is a merge of the fix branches and upstream PR heads that a Lidar
-topic stacks on. It is a **local build artifact, never pushed and never a PR**:
-the manifest declares it and `rebuild` generates it, so anyone who clones the
-port repo and runs `rebuild` gets the same base. The fork carries only the topic
-branches.
+A base branch is a merge of the fix branches and upstream PR heads that a topic stacks on.
+It is a **local build artifact, never pushed and never a PR**: the manifest declares it
+and `rebuild` generates it, so anyone who clones the port repo and runs `rebuild` gets the
+same base. No repo declares a base now; the tools keep the support for the next stack.
 
-Each base is declared in the repo's `bases` block in `integration.json`, keyed by
-branch name, with the parts to merge onto the repo's `base`:
+A base is declared in the repo's `bases` block in `integration.json`, keyed by branch
+name, with the parts to merge onto the repo's `base`:
 
 ```json
 "bases": {
   "base/lidar-support": {
-    "branches": ["feat/audio-profile", "fix/audiod-pga-mute-gain",
-                 "fix/esphomed-mac-fallback", "feat/target-hooks",
-                 "feat/about-device-table"]
+    "branches": ["feat/audio-profile", "feat/target-hooks"]
   }
 }
 ```
 
 - `upstream_prs`: upstream PR heads merged first (fetched like the repo's other PRs).
 - `branches`: local fix branches merged next, in order.
-- Platform's Lidar branch has no fix base: it stacks on the
-  `feat/target-descriptor-fields`, `feat/vendor-import-import-profile`,
-  `feat/image-control-plane` chain, and the other fix branches join it in the
-  integration branch.
-- UI's `base/lidar-support` merges `feat/audio-profile`,
-  `fix/audiod-pga-mute-gain`, `fix/esphomed-mac-fallback`, `feat/target-hooks`
-  and `feat/about-device-table`.
-  `feat/wake-word-selection` sits on `release/0.15.0`.
-- Linux's `base/lidar-fixes` merges `fix/aic32x4`, `fix/musb-fixes`,
-  `fix/amz-privacy-style` and `feat/amz-privacy-state-line`.
-- LibreEcho declares no base. Its `feature/lidar-support` stacks on `release/0.15.0`
-  directly.
-- Installer-Web declares no base. Its `feature/lidar-support` stacks on
-  `fix/install-hide-unaccepted-boards`.
 
 `rebuild` keeps a base that still holds every input with only merges on top, so
 the topics stacked on it (and a signed rewrite of it) stay valid. When an input
