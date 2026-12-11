@@ -281,12 +281,16 @@ def add_remote_if_missing(repo, name, url, refspecs=None):
     if refspecs is not None:
         # `git remote add` installs the wildcard refspec; the clone only ever
         # needs the manifest's branches, so pin the config to those.
-        run(["git", "-C", str(repo), "config", "--unset-all",
-             f"remote.{name}.fetch"])
-        for refspec in refspecs:
-            run(["git", "-C", str(repo), "config", "--add",
-                 f"remote.{name}.fetch", refspec])
+        set_refspecs(repo, name, refspecs)
     return True
+
+
+def set_refspecs(repo, name, refspecs):
+    # Exit 5 means there was no entry to unset.
+    git(repo, "config", "--unset-all", f"remote.{name}.fetch", check=False)
+    for refspec in refspecs:
+        run(["git", "-C", str(repo), "config", "--add",
+             f"remote.{name}.fetch", refspec])
 
 
 def base_is_fork_branch(entry):
@@ -365,6 +369,14 @@ def ensure_remotes(ws, entry):
             (UPSTREAM_REMOTE, entry["upstream_url"], upstream_refspecs(entry))):
         if add_remote_if_missing(path, name, url, refspecs):
             print(f"{rel_to_ws(ws, path)}: added remote {name}")
+            continue
+        # A topic that left the manifest (merged upstream, its fork branch
+        # deleted) would otherwise stay pinned and fail every fetch.
+        current = git(path, "config", "--get-all", f"remote.{name}.fetch",
+                      check=False).stdout.split()
+        if current != refspecs:
+            set_refspecs(path, name, refspecs)
+            print(f"{rel_to_ws(ws, path)}: {name} fetch refspecs set to the manifest")
 
 
 def checked_out_branches(path):
