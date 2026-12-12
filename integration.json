@@ -11,7 +11,8 @@
       "base": "upstream/release/0.15.0",
       "in_ota": true,
       "topics": [
-        {"branch": "feat/micro-wake-word", "scope": "general"}
+        {"branch": "feat/micro-wake-word", "scope": "general"},
+        {"branch": "feat/voice-log", "scope": "general"}
       ]
     },
     {
