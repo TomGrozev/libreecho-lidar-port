@@ -314,6 +314,31 @@ class UpstreamPrTest(unittest.TestCase):
                                     r'history_since.*override'):
             self.integrate.rebuild_repo(self.ws, entry, do_fetch=False)
 
+    def test_a_fetch_survives_a_shallow_entry_with_no_commit(self) -> None:
+        src = self.ws / 'stale-src'
+        src.mkdir()
+        git(src, 'init', '-q', '-b', 'main')
+        git(src, 'config', 'user.name', 'Test')
+        git(src, 'config', 'user.email', 'test@example.invalid')
+        git(src, 'config', 'commit.gpgsign', 'false')
+        commit_at(src, 'README', 'base\n', 'base', '2020-01-01T00:00:00Z')
+        commit_at(src, 'b.txt', 'b\n', 'in window', '2026-06-01T00:00:00Z')
+        clone = self.ws / 'work/forks/stale'
+        clone.mkdir(parents=True)
+        git(clone, 'init', '-q')
+        git(clone, 'remote', 'add', 'origin', src.as_uri())
+        entry = {'name': 'stale', 'history_since': '2026-03-01'}
+        refspecs = ['+refs/heads/main:refs/remotes/origin/main']
+        self.integrate.fetch_shallow(clone, entry, 'origin', refspecs)
+        absent = commit_at(src, 'c.txt', 'c\n', 'never fetched',
+                           '2026-07-01T00:00:00Z')
+        head = commit_at(src, 'd.txt', 'd\n', 'tip', '2026-08-01T00:00:00Z')
+        with (clone / '.git/shallow').open('a', encoding='utf-8') as fh:
+            fh.write(absent + '\n')
+        self.integrate.fetch_shallow(clone, entry, 'origin', refspecs)
+        self.assertEqual(git_out(clone, 'rev-parse', 'refs/remotes/origin/main'),
+                         head)
+
     def lock(self, entry: dict) -> dict:
         manifest = {'schema_version': 2, 'history_since': '2020-01-01',
                     'repos': [entry]}

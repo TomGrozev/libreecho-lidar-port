@@ -132,6 +132,10 @@ def fetch_shallow(repo_dir, repo, remote, refspecs):
     if not refspecs:
         return
     since = history_since(repo)
+    # A `.git/shallow` entry whose commit is absent locally makes the fetch die
+    # with "error in object: unshallow <sha>" once the server deepens past it.
+    # `git prune` drops such entries; `--expire=never` keeps every object.
+    git(repo_dir, "prune", "--expire=never")
     proc = git(repo_dir, "fetch", "--no-tags", "--force",
                f"--shallow-since={since}", remote, *refspecs, check=False)
     if proc.returncode != 0:
