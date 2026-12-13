@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "repo": "LibreEcho-UI",
+  "target": "integration",
+  "part": "fix/waked-vad-floor",
+  "paths": {
+    "init/libreecho-waked.init": {
+      "stages": [
+        [
+          "100755",
+          "f2a388727143e01e41d2838b9f64b2ed74966587",
+          "1"
+        ],
+        [
+          "100755",
+          "f81fad20c6ae237ab40efb4f2f2914b6d643fa25",
+          "2"
+        ],
+        [
+          "100755",
+          "482f5e87501846c6ff87c64cc8e290ccc6a3daa4",
+          "3"
+        ]
+      ],
+      "mode": "100755"
+    },
+    "src/adapter/waked.c": {
+      "stages": [
+        [
+          "100644",
+          "f0daf2325d591380f28db47ec7fb16f6bc5bd29a",
+          "1"
+        ],
+        [
+          "100644",
+          "808b3a4847c656a3184e36f288450dc9721a32de",
+          "2"
+        ],
+        [
+          "100644",
+          "f9f51cc097dea2bf0259dd77c8d3c69d37117014",
+          "3"
+        ]
+      ],
+      "mode": "100644"
+    }
+  }
+}
