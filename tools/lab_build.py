@@ -2381,6 +2381,14 @@ def cmd_deploy(args) -> int:
                 log.line('PASS', f'CONFIRMED slot {slot} state installed tx {txn}')
                 confirmed = True
                 break
+            # The bootloader or the boot health check gave up on the new slot and
+            # the device is back on the old one; it never retries on its own.
+            if slot == start and fields.get('state') == 'rolled-back' \
+                    and fields.get('detail') == target:
+                (out / 'state-after.log').write_text(state, encoding='utf-8')
+                raise Fail(f'device rolled back to slot {start}; slot {target} did not boot '
+                           f'(features_error={fields.get("features_error") or "none"}); '
+                           'see deploy/polls.log and the panic log in /sys/fs/pstore')
             time.sleep(15)
         if not confirmed:
             raise Fail('new slot did not confirm within 20 minutes; see deploy/polls.log')

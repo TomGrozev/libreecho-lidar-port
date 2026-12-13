@@ -12,7 +12,8 @@
       "in_ota": true,
       "topics": [
         {"branch": "feat/micro-wake-word", "scope": "general"},
-        {"branch": "feat/voice-log", "scope": "general"}
+        {"branch": "feat/voice-log", "scope": "general"},
+        {"branch": "fix/ota-v3-rollback-race", "scope": "general"}
       ]
     },
     {
@@ -38,7 +39,9 @@
       "history_since": "2026-11-01",
       "base": "upstream/release/0.15.0",
       "in_ota": true,
-      "topics": []
+      "topics": [
+        {"branch": "fix/lidar-codec-dac-mix-regmap", "scope": "lidar"}
+      ]
     },
     {
       "name": "LibreEcho",
