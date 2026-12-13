@@ -13,7 +13,8 @@
       "topics": [
         {"branch": "feat/micro-wake-word", "scope": "general"},
         {"branch": "feat/voice-log", "scope": "general"},
-        {"branch": "fix/ota-v3-rollback-race", "scope": "general"}
+        {"branch": "fix/ota-v3-rollback-race", "scope": "general"},
+        {"branch": "fix/sendspin-uncalibrated-finish", "scope": "general"}
       ]
     },
     {
@@ -28,7 +29,9 @@
         {"branch": "feat/wake-word-selection", "scope": "general"},
         {"branch": "feat/voice-log", "scope": "general", "base": "feat/wake-word-selection"},
         {"branch": "fix/waked-kill-switch", "scope": "general", "base": "feat/wake-word-selection"},
-        {"branch": "fix/waked-deaf-recovery", "scope": "general", "base": "feat/wake-word-selection"}
+        {"branch": "fix/waked-deaf-recovery", "scope": "general", "base": "feat/wake-word-selection"},
+        {"branch": "fix/sendspin-uncalibrated-finish", "scope": "general"},
+        {"branch": "fix/sendspin-host-lane-led-audit", "scope": "general"}
       ]
     },
     {
