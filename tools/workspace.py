@@ -67,6 +67,7 @@ from repo import (
     repo_by_role,
     rev,
     sha256_file,
+    upstream_pr_numbers,
     workspace_from,
 )
 
@@ -323,11 +324,11 @@ def upstream_refspecs(entry):
 
 def ensure_upstream_pr_refs(path, entry):
     """Fetch each upstream PR head into the local ref integrate.py merges."""
-    refspecs = [pr_refspec(number) for number in entry.get("upstream_prs", [])]
-    if not refspecs:
+    numbers = upstream_pr_numbers(entry)
+    if not numbers:
         return
-    fetch_shallow(path, entry, UPSTREAM_REMOTE, refspecs)
-    for number in entry["upstream_prs"]:
+    fetch_shallow(path, entry, UPSTREAM_REMOTE, [pr_refspec(number) for number in numbers])
+    for number in numbers:
         print(f"   {entry['name']}: upstream PR #{number} -> {upstream_pr_ref(number)}")
 
 

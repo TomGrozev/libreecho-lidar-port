@@ -57,6 +57,7 @@ from repo import (
     rel_to_ws,
     rev,
     sha256_file,
+    upstream_pr_numbers,
     workspace_from,
 )
 
@@ -1033,12 +1034,7 @@ def rebuild_repo(ws, repo, do_fetch, previous=None):
             # A generated base merges the PR heads declared under `bases`, so
             # they are fetched here too; otherwise generate_bases fails on a
             # fresh clone with "ref ... is missing; fetch first".
-            numbers = dict.fromkeys([
-                *repo.get("upstream_prs", []),
-                *(number for spec in repo.get("bases", {}).values()
-                  for number in spec.get("upstream_prs", [])),
-            ])
-            refspecs += [pr_refspec(n) for n in numbers]
+            refspecs += [pr_refspec(n) for n in upstream_pr_numbers(repo)]
             fetch_shallow(repo_dir, repo, remote, refspecs)
     elif rev(repo_dir, f"{base}^{{commit}}"):
         print(f"   base {base} is a tag/local ref: skipping fetch")

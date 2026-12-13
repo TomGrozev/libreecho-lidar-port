@@ -66,6 +66,20 @@ def repo_by_role(manifest, role):
     return None
 
 
+def upstream_pr_numbers(repo):
+    """Every upstream PR head a repo merges, deduplicated, in merge order.
+
+    The repo's own `upstream_prs` come first, then each declared base's. Both
+    fetch paths need the whole list: `workspace.py init` primes the clone and
+    `rebuild` regenerates the bases, which merge the same heads.
+    """
+    return list(dict.fromkeys([
+        *repo.get("upstream_prs", []),
+        *(number for spec in repo.get("bases", {}).values()
+          for number in spec.get("upstream_prs", [])),
+    ]))
+
+
 def sha256_file(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:

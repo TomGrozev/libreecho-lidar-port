@@ -103,7 +103,9 @@ that stacked on it are rebased onto the repo base. UI's `feat/voice-log`,
 A base branch is a merge of the fix branches and upstream PR heads that a topic stacks on.
 It is a **local build artifact, never pushed and never a PR**: the manifest declares it
 and `rebuild` generates it, so anyone who clones the port repo and runs `rebuild` gets the
-same base. No repo declares a base now; the tools keep the support for the next stack.
+same base. UI is the one repo that declares one now: `base/waked-vad-floor` merges
+upstream PR #562 for the `fix/waked-vad-floor` topic, while UI's own `upstream_prs`
+list stays empty.
 
 A base is declared in the repo's `bases` block in `integration.json`, keyed by branch
 name, with the parts to merge onto the repo's `base`:
@@ -116,7 +118,8 @@ name, with the parts to merge onto the repo's `base`:
 }
 ```
 
-- `upstream_prs`: upstream PR heads merged first (fetched like the repo's other PRs).
+- `upstream_prs`: upstream PR heads merged first, fetched the same way as the repo's own
+  `upstream_prs`, on both `init` and `rebuild`.
 - `branches`: local fix branches merged next, in order.
 
 `rebuild` keeps a base that still holds every input with only merges on top, so
@@ -397,7 +400,7 @@ each PR head, and `check-lock` verifies it. The manifest pins:
 | Repo | Base | Upstream PRs, in merge order |
 | --- | --- | --- |
 | LibreEcho-Platform | `upstream/release/0.15.0` | none; the Lidar topic sits on `feat/image-control-plane` |
-| LibreEcho-UI | `upstream/release/0.15.0` | none; the Lidar topic sits on the generated `base/lidar-support` |
+| LibreEcho-UI | `upstream/release/0.15.0` | none; `fix/waked-vad-floor` sits on the generated `base/waked-vad-floor`, which merges #562 |
 | LibreEcho | `upstream/release/0.15.0` | #333; every topic, the Lidar one included, sits on `release/0.15.0` or on another topic |
 | LibreEcho-Linux | `upstream/release/0.15.0` | none; the Lidar topic sits on `base/lidar-fixes`, which starts from this base |
 

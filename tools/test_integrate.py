@@ -433,6 +433,21 @@ class UpstreamPrTest(unittest.TestCase):
         self.assertIn('resolutions', after['repos']['alpha'])
 
 
+class UpstreamPrNumbersTest(unittest.TestCase):
+    """The fetch list is the repo's PRs plus every base's, deduplicated."""
+
+    def test_base_declared_numbers_join_the_repo_list_once(self) -> None:
+        entry = {
+            'name': 'alpha',
+            'upstream_prs': [7, 577],
+            'bases': {
+                'base/fixes': {'upstream_prs': [562]},
+                'base/wake': {'upstream_prs': [577, 580]},
+            },
+        }
+        self.assertEqual(repo.upstream_pr_numbers(entry), [7, 577, 562, 580])
+
+
 class ResolutionStoreTest(unittest.TestCase):
     """A conflict replays from integration/resolutions/, never from rerere."""
 

@@ -167,6 +167,22 @@ class InitTest(unittest.TestCase):
         self.assertEqual(git_out(alpha, "rev-parse", "upstream-pr/7"), pr)
         self.assertEqual(git_out(alpha, "rev-parse", "refs/heads/upstream-pr/7"), pr)
 
+    def test_fetches_the_pull_refs_a_generated_base_declares(self) -> None:
+        base = git_out(self.upstream, "rev-parse", "main")
+        tree = git_out(self.upstream, "rev-parse", "main^{tree}")
+        pr = git_out(self.upstream, "commit-tree", tree, "-p", base, "-m", "PR 562")
+        git(self.upstream, "update-ref", "refs/pull/562/head", pr)
+        # The repo-level list is empty: only the base declares the head, which
+        # `rebuild --no-fetch` must find on a fresh clone.
+        write_manifest(self.ws, [
+            entry("alpha", self.fork, self.upstream, "upstream/main",
+                  ["feature/one"])
+            | {"bases": {"base/fixes": {"upstream_prs": [562]}}},
+        ])
+        self.assertEqual(self.init(), 0)
+        clone = self.ws / "work/forks/alpha"
+        self.assertEqual(git_out(clone, "rev-parse", "upstream-pr/562"), pr)
+
     def test_a_shallow_clone_fetches_only_the_listed_branches(self) -> None:
         root = Path(self.tmp.name)
         fork = source_repo(root / "shallow", "gamma",
