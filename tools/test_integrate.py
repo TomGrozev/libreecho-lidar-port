@@ -269,6 +269,31 @@ class UpstreamPrTest(unittest.TestCase):
             git_out(self.repo, 'rev-parse', 'refs/remotes/upstream/main'), self.base)
         self.assertEqual(built['upstream_prs'], [{'number': 7, 'sha': pr_sha}])
 
+    def test_rebuild_fetches_the_pr_heads_a_generated_base_merges(self) -> None:
+        pr_sha = self.pr(9)
+        upstream = self.ws / 'upstream.git'
+        upstream.mkdir()
+        git(upstream, 'init', '--bare', '-q')
+        git(self.repo, 'remote', 'add', 'upstream', upstream.as_uri())
+        git(self.repo, 'push', '-q', 'upstream', 'main:main',
+            'refs/heads/upstream-pr/9:refs/pull/9/head')
+        git(self.repo, 'switch', '-q', 'main')
+        git(self.repo, 'update-ref', '-d', 'refs/heads/upstream-pr/9')
+        # No repo-level upstream_prs: the PR head to fetch is declared only by
+        # the generated base, which is the gap a fresh clone hit.
+        entry = {
+            'name': 'alpha',
+            'role': 'libreecho',
+            'base': 'upstream/main',
+            'history_since': '2020-01-01',
+            'bases': {'base/fixes': {'upstream_prs': [9]}},
+            'topics': [],
+        }
+        self.integrate.rebuild_repo(self.ws, entry, do_fetch=True)
+        self.assertEqual(
+            git_out(self.repo, 'rev-parse', 'refs/heads/upstream-pr/9'), pr_sha)
+        self.assertEqual(git_out(self.repo, 'show', 'base/fixes:pr-9.txt'), 'pr')
+
     def test_a_missing_pr_ref_fails_before_merging(self) -> None:
         git(self.repo, 'switch', '-q', '-c', 'feature/a')
         commit(self.repo, 'topic.txt', 'topic\n', 'topic change')
