@@ -25,13 +25,19 @@
       "history_since": "2026-11-01",
       "base": "upstream/release/0.15.0",
       "in_ota": true,
+      "bases": {
+        "base/waked-vad-floor": {
+          "upstream_prs": [562]
+        }
+      },
       "topics": [
         {"branch": "feat/wake-word-selection", "scope": "general"},
         {"branch": "feat/voice-log", "scope": "general", "base": "feat/wake-word-selection"},
         {"branch": "fix/waked-kill-switch", "scope": "general", "base": "feat/wake-word-selection"},
         {"branch": "fix/waked-deaf-recovery", "scope": "general", "base": "feat/wake-word-selection"},
         {"branch": "fix/sendspin-uncalibrated-finish", "scope": "general"},
-        {"branch": "fix/sendspin-host-lane-led-audit", "scope": "general"}
+        {"branch": "fix/sendspin-host-lane-led-audit", "scope": "general"},
+        {"branch": "fix/waked-vad-floor", "scope": "general", "base": "base/waked-vad-floor"}
       ]
     },
     {
