@@ -14,7 +14,8 @@
         {"branch": "feat/micro-wake-word", "scope": "general"},
         {"branch": "feat/voice-log", "scope": "general"},
         {"branch": "fix/ota-v3-rollback-race", "scope": "general"},
-        {"branch": "fix/sendspin-uncalibrated-finish", "scope": "general"}
+        {"branch": "fix/sendspin-uncalibrated-finish", "scope": "general"},
+        {"branch": "fix/lidar-sendspin-output-latency", "scope": "general"}
       ]
     },
     {
